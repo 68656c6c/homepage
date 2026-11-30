@@ -21,6 +21,7 @@
   --serif: "VT323", ui-monospace, monospace;
   --mono: "Departure Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
   --pixel: "VT323", ui-monospace, monospace;
+  --times: Times, "Times New Roman", "Liberation Serif", "Noto Serif", serif;
   --measure: 72ch;
   --radius: 0;
   --wide: .28em;
@@ -190,7 +191,7 @@ hr { border: 0; border-top: 2px solid var(--red-dim); margin: 2.5em 0; }
 /* home */
 
 .hero { padding: 0 0 28px; text-align: center; border-bottom: 2px solid var(--red-dim); }
-.hero h1 { font-size: clamp(2.2rem, 1.4rem + 4.5vw, 3.8rem); letter-spacing: .35em; margin: .2em 0 0; padding-left: .35em; line-height: 1.1; }
+.hero h1 { font-family: var(--times); font-size: clamp(2.2rem, 1.4rem + 4.5vw, 3.8rem); letter-spacing: .35em; margin: .2em 0 0; padding-left: .35em; line-height: 1.1; }
 .decode { font: 10px/1 var(--mono); letter-spacing: .5em; color: var(--dim); margin: 12px 0 26px; }
 .lede { max-width: 62ch; margin: 0 auto; color: var(--fg-2); }
 .lede p:first-child { color: var(--fg); }
