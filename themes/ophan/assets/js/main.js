@@ -10,7 +10,7 @@ const scene = $(".scene"), seedOut = $(".seed b");
 const pageSeed = [...location.pathname].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 16) % 65536 || 16;
 let runs = [];
 const spark = async (run) => {
-  const spans = [...run.children], back = Math.random() < 0.3, per = 90 + Math.random() * 700;
+  const spans = [...run], back = Math.random() < 0.3, per = 90 + Math.random() * 700;
   if (back) spans.reverse();
   const path = back ? [{ strokeDashoffset: -1, opacity: 1 }, { strokeDashoffset: 0.12, opacity: 1 }] : [{ strokeDashoffset: 0.12, opacity: 1 }, { strokeDashoffset: -1, opacity: 1 }];
   for (const s of spans) await s.animate(path, { duration: per, easing: "linear" }).finished;
@@ -19,12 +19,14 @@ const render = (seed) => {
   if (!scene) return;
   scene.innerHTML = draw(seed);
   if (seedOut) seedOut.textContent = `0x${seed.toString(16).padStart(4, "0")}`;
-  runs = still ? [] : [...scene.querySelectorAll(".run")];
+  const lines = {};
+  if (!still) for (const z of scene.querySelectorAll(".zap")) (lines[z.dataset.run] ??= []).push(z);
+  runs = Object.values(lines).map((l) => l.sort((a, b) => a.dataset.k - b.dataset.k));
   queueMicrotask(() => hauntAll());
   for (const run of runs)
     (async () => {
       await wait(Math.random() * 5000);
-      while (run.isConnected) {
+      while (run[0].isConnected) {
         if (!document.hidden) await spark(run);
         await wait(3000 + Math.random() * 12000);
       }

@@ -164,8 +164,19 @@ export const draw = (seed) => {
     for (let k = 0; k <= 16; k++) { const [x, y] = at(k / 16); d += `${k ? "L" : "M"}${n(x)} ${n(y)}`; }
     return { d, at, zAt, c };
   };
-  const zaps = [], perch = [];
-  for (const poles of rows) {
+  const perch = [];
+  rows.forEach((poles, ri) => {
+    // wires first as data, one list per span; they are laid between the poles below
+    const spans = [];
+    for (let i = 0; i < 4; i++) {
+      for (let k = 0; k < 7; k++) {
+        const w = wire(poles[k], poles[k + 1], i, cls(poles[k + 1].z), 0.34 + ((k * 3 + i * 5) % 5) * 0.03);
+        (spans[k] ??= []).push(`<path class="wire ${w.c}" d="${w.d}"/>`);
+        // its spark rides directly on top of it, so sparks are covered by nearer poles too
+        spans[k].push(`<path class="zap" data-run="${ri}-${i}" data-k="${k}" pathLength="1" d="${w.d}"/>`);
+        if (k <= 5) perch.push(w);
+      }
+    }
     for (let k = 7; k >= 0; k--) {
       const p = poles[k];
       // its reflection in the polished floor, and the shadow where it stands
@@ -181,18 +192,11 @@ export const draw = (seed) => {
         const [kx, ky] = pr(p.wx + 3.5 * p.sn + 0.5 * Math.cos(th), 3.62, p.z + 0.5 * Math.sin(th));
         o.push(`<g class="lamp ${cls(p.z)}"><circle class="lampglow" cx="${n(tx)}" cy="${n(ty + 6 * st)}" r="${n(60 * st)}" fill="url(#glow)"/><path class="arm" style="stroke-width:${n(Math.max(1, 4 * p.s))}" d="M${n(bx)} ${n(by)} Q${n(kx)} ${n(ky)} ${n(tx)} ${n(ty)}"/><path class="shade" d="M${n(tx - 13 * st)} ${n(ty + 4 * st)} Q${n(tx)} ${n(ty - 12 * st)} ${n(tx + 13 * st)} ${n(ty + 4 * st)}Z"/><circle class="bulb" cx="${n(tx)}" cy="${n(ty + 5 * st)}" r="${n(Math.max(1.1, 3.4 * st))}"/></g>`);
       }
+      // the span from the next pole toward the viewer comes after this pole, so
+      // a nearer pole always covers the wires behind it
+      if (k > 0) o.push(spans[k - 1].join(""));
     }
-    for (let i = 0; i < 4; i++) {
-      const run = [];
-      for (let k = 0; k < 7; k++) {
-        const w = wire(poles[k], poles[k + 1], i, cls(poles[k + 1].z), 0.34 + ((k * 3 + i * 5) % 5) * 0.03);
-        o.push(`<path class="wire ${w.c}" d="${w.d}"/>`);
-        run.push(`<path class="zap" pathLength="1" d="${w.d}"/>`);
-        if (k <= 5) perch.push(w);
-      }
-      zaps.push(`<g class="run">${run.join("")}</g>`);
-    }
-  }
+  });
   // Sixteen crows along the whole length of the lines. A crow's place is
   // picked evenly along the wire as it appears on screen (not along its real
   // length, which would bunch them at the far pole), and never on top of
@@ -252,6 +256,5 @@ export const draw = (seed) => {
 <path class="aerial" d="M${d / 2 - 3} -116 L${d / 2 - 34} -172 M${d / 2 + 3} -116 L${d / 2 + 26} -180"/><circle class="tip" cx="${d / 2 - 34}" cy="-172" r="2.6"/><circle class="tip" cx="${d / 2 + 26}" cy="-180" r="2.6"/><path class="base" d="M${d / 2 - 10} -114 a10 7 0 0 1 20 0z"/>
 <circle class="tvglow" cx="-12" cy="-59" r="95" fill="url(#glow)"/></g></g>`);
   }
-  o.push(`<g class="zaps">${zaps.join("")}</g>`);
   return o.join("");
 };
