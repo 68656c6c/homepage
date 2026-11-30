@@ -30,7 +30,7 @@ Attic reachable from GitHub-hosted runners, which live in someone else's datacen
   <text class="small" x="46" y="99">ephemeral, tag:github-ci</text>
   <rect class="box hot" x="410" y="56" width="140" height="58" rx="2"/>
   <text x="426" y="81">attic</text>
-  <text class="small" x="426" y="99">tcp/443 only</text>
+  <text class="small" x="426" y="99">port 443 only</text>
   <path class="edge push" d="M210 85 L406 85" marker-end="url(#ap)"/>
   <text class="small" x="236" y="76">attic push</text>
   <text class="small" x="236" y="104">WireGuard</text>
@@ -66,20 +66,19 @@ Tailscale's official GitHub Action does the joining. It takes an OAuth client ra
 
 The OAuth client is created in the Tailscale admin console with permission to write auth keys for `tag:github-ci` and nothing else. Its ID and secret go into the repository as `TS_OAUTH_CLIENT_ID` and `TS_OAUTH_SECRET`. The `ping` input makes the step wait until attic answers, so the next step isn't racing the connection.
 
-The policy side is short. The tag needs an owner, and one grant opens the single port:
+The policy side is short. Attic joins the tailnet as `tag:attic`, both tags need an owner, and one grant opens the single port:
 
 ```json
 {
   "tagOwners": {
-    "tag:github-ci": ["autogroup:admin"]
+    "tag:github-ci": ["autogroup:admin"],
+    "tag:attic": ["autogroup:admin"]
   },
   "grants": [
-    { "src": ["tag:github-ci"], "dst": ["attic"], "ip": ["tcp:443"] }
+    { "src": ["tag:github-ci"], "dst": ["tag:attic"], "ip": ["443"] }
   ]
 }
 ```
-
-<!-- TODO: check this against the real policy in the homelab repo; "attic" here needs a matching entry under "hosts" or should be attic's tag. -->
 
 Nothing else in the tailnet grants anything to `tag:github-ci`, so a compromised workflow gets a device that can talk to a binary cache and that's it.
 
