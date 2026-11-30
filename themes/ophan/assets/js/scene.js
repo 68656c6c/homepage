@@ -176,7 +176,8 @@ export const draw = (seed) => {
     // the side panel faces the road, so the set reads as a box
     const d = t.side * 26;
     o.push(`<g class="tv" data-ch="${t.ch}" transform="translate(${n(t.px)} ${n(t.py)}) rotate(${n(t.a)}) scale(${t.s.toFixed(3)})">
-<ellipse class="shadow" cx="${d / 2}" cy="2" rx="86" ry="9"/>
+<ellipse class="shadow" cx="${d / 2}" cy="-4" rx="92" ry="11"/>
+<g transform="translate(0 -12)"><path class="legs" d="M${-50 + d} -20 l-9 20 M${50 + d} -20 l9 20"/>
 <path class="side" d="M${t.side * 66} -8 l${d} -12 v-100 l${-d} 12z"/><path class="lidtop" d="M-66 -108 h132 l${d} -12 h-132z"/>
 <rect class="body" x="-66" y="-108" width="132" height="100"/>
 <rect class="bezel" x="-56" y="-99" width="88" height="80" rx="12"/>
@@ -191,9 +192,9 @@ export const draw = (seed) => {
 <g class="ch c7"><text text-anchor="middle"><tspan x="-12" y="-62">NO</tspan><tspan x="-12" y="-48">SIGNAL</tspan></text></g>
 <rect class="hold" x="-51" y="-94" width="78" height="70"/>
 <rect class="glass" x="-51" y="-94" width="78" height="70" rx="13"/></g>
-<circle class="knob" cx="48" cy="-84" r="7"/><circle class="knob" cx="48" cy="-62" r="7"/><path class="grille" d="M40 -44h17M40 -38h17M40 -32h17M40 -26h17"/>
-<path class="legs" d="M-52 -8v8M52 -8v8"/><path class="aerial" d="M${d / 2} -114 l-30 -50 M${d / 2} -114 l30 -50"/><circle class="knob" cx="${d / 2}" cy="-114" r="5"/>
-<circle class="tvglow" cx="-12" cy="-59" r="95" fill="url(#glow)"/></g>`);
+<circle class="tvknob" cx="48" cy="-84" r="7"/><circle class="tvknob" cx="48" cy="-62" r="7"/><path class="grille" d="M40 -44h17M40 -38h17M40 -32h17M40 -26h17"/>
+<path class="legs" d="M-50 -8 l-9 20 M50 -8 l9 20"/><path class="aerial" d="M${d / 2} -114 l-30 -50 M${d / 2} -114 l30 -50"/><circle class="tvknob" cx="${d / 2}" cy="-114" r="5"/>
+<circle class="tvglow" cx="-12" cy="-59" r="95" fill="url(#glow)"/></g></g>`);
   }
   o.push(`<g class="zaps">${zaps.join("")}</g>`);
   return o.join("");
