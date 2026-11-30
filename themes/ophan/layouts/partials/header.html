@@ -1,0 +1,24 @@
+<header class="top">
+  <div class="frame">
+    <svg class="scene" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"></svg>
+    <span class="frame-tag tl">FIG. 16 // OPHAN, OPERATING</span>
+    <span class="frame-tag tr">16 POLES · 16 CROWS · 16 EYES</span>
+    <div class="ident">
+      <a class="brand" href="/" aria-label="{{ site.Params.handle }}, home"><span>ID:</span>0x68 0x65 0x6c 0x6c</a>
+      <nav aria-label="main">
+        {{ $cur := . }}
+        {{ range $i, $m := site.Menus.main }}
+        {{ $active := or ($cur.IsMenuCurrent "main" $m) (and (eq $m.Identifier "blog") (eq $cur.Section "post")) (and (eq $m.Identifier "work") (eq $cur.Section "work")) (and (eq $m.Identifier "about") (eq $cur.RelPermalink "/about/")) }}
+        <a href="{{ $m.URL }}"{{ if $active }} aria-current="page"{{ end }}><i>layer:{{ printf "%02d" (add $i 1) }}</i>{{ $m.Name }}</a>
+        {{ end }}
+      </nav>
+    </div>
+  </div>
+  <div class="strip">
+    <div class="cell radio"><span class="label">radio</span><span class="band">FM</span><b class="freq">88.0</b>
+      <span class="knob" role="slider" tabindex="0" aria-label="radio dial" aria-valuemin="87.5" aria-valuemax="108" aria-valuenow="88" title="turn the dial: drag, scroll or arrow keys"><i></i></span>
+      <span class="needle" aria-hidden="true"><i></i></span><span class="heard" aria-live="polite"></span></div>
+    <div class="cell"><span class="label">present day / present time</span><time class="clock"></time></div>
+    <div class="cell seed"><span class="label">seed</span><b>0x0010</b><button class="reenter" type="button">re-enter the wired</button></div>
+  </div>
+</header>

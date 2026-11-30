@@ -1,0 +1,7 @@
+{{ with .GetTerms "tags" }}
+<ul class="tags">
+  {{ range . }}{{ if .Title }}{{ $parts := split .Title "/" }}
+  <li><a href="{{ .RelPermalink }}" title="{{ .Title }}">#{{ index $parts (sub (len $parts) 1) }}</a></li>
+  {{ end }}{{ end }}
+</ul>
+{{ end }}

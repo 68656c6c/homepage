@@ -1,0 +1,6 @@
+{{ define "main" }}
+<section class="panel" data-name="layer:04 // tags">
+  <header class="head"><h1>{{ .Title }}</h1></header>
+  <ul class="cloud">{{ range .Data.Terms.Alphabetical }}{{ if .Page.Title }}<li><a href="{{ .Page.RelPermalink }}">#{{ .Page.Title }}</a> <span>{{ .Count }}</span></li>{{ end }}{{ end }}</ul>
+</section>
+{{ end }}

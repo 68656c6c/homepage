@@ -1,0 +1,12 @@
+{{ define "main" }}
+<section class="panel" data-name="layer:00 // connected">
+  <div class="lede">{{ .Content }}</div>
+</section>
+<section class="panel" data-name="layer:01 // work">
+  <ul class="rows">{{ range (where site.RegularPages "Section" "work").ByWeight }}{{ partial "row.html" . }}{{ end }}</ul>
+</section>
+<section class="panel" data-name="layer:02 // blog">
+  <ul class="rows">{{ range first 6 (where site.RegularPages "Section" "post").ByDate.Reverse }}{{ partial "row.html" . }}{{ end }}</ul>
+  <p class="more"><a href="/post/">all posts →</a></p>
+</section>
+{{ end }}

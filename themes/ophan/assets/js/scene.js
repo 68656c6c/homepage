@@ -1,0 +1,152 @@
+// The scene in the frame at the top of each page: a checkerboard avenue
+// between two rows of eight power poles, running to a red horizon where a
+// wheel-within-wheels machine hangs with sixteen eyes. Sixteen poles, sixteen
+// crows, sixteen eyes. One seed draws one scene.
+
+const DEFS = `<defs>
+<symbol id="pole" viewBox="0 0 60 400" width="60" height="400" overflow="visible"><rect x="27" y="0" width="6" height="400"/><rect x="0" y="28" width="60" height="5"/><rect x="8" y="68" width="44" height="4"/><rect x="1" y="20" width="3" height="9"/><rect x="56" y="20" width="3" height="9"/><rect x="9" y="61" width="3" height="8"/><rect x="48" y="61" width="3" height="8"/><rect x="22" y="110" width="16" height="22"/></symbol>
+<symbol id="crow" width="1" height="1" overflow="visible"><path d="M-7.6 3.6 L-5.4 -1.2 C-6.2 -5.2 -4.4 -9.2 -1.4 -11.2 C-0.2 -14 3 -15.4 5.4 -14 C6.8 -13.7 8.2 -13 9.6 -12.1 C8.4 -11.5 7.2 -11.2 6.2 -11.1 L6 -10.1 L5.3 -9.5 L5.8 -8.6 C5.7 -5.9 4.9 -3.6 3 -2.2 C1.5 -1.4 -1.5 -1.2 -3.4 -1.4 Z"/></symbol>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030102"/><stop offset=".7" stop-color="#1a0506"/><stop offset="1" stop-color="#6a1719"/></linearGradient>
+<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0d0f"/><stop offset=".22" stop-color="#0a0304" stop-opacity="0"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ff8a80" stop-opacity=".5"/><stop offset="1" stop-color="#e0413f" stop-opacity="0"/></radialGradient>
+</defs>`;
+
+const seeded = (seed) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+export const draw = (seed) => {
+  const rand = seeded(seed);
+  const rnd = (lo, hi) => lo + rand() * (hi - lo);
+  const int = (k) => Math.floor(rand() * k);
+  const n = (v) => v.toFixed(1);
+  const HZ = 430, F = 600, CAM = 1.6, CX = 800;
+  const gy = (z) => HZ + (F * CAM) / z;
+  const gx = (x, z) => CX + (F * x) / z;
+  const o = [DEFS];
+
+  // sky, a few fixed stars, the floor
+  o.push(`<rect x="0" y="0" width="1600" height="${HZ}" fill="url(#sky)"/>`);
+  let stars = "";
+  for (let i = 0; i < 60; i++) stars += `<circle cx="${n(rnd(0, 1600))}" cy="${n(rnd(0, 300))}" r="${n(rnd(0.4, 1.3))}"/>`;
+  o.push(`<g class="stars">${stars}</g>`);
+  let tiles = "";
+  for (let zi = 0; zi < 24; zi++) {
+    const z0 = 1.3 + zi * 2, z1 = z0 + 2, half = Math.ceil((900 * z1) / F / 2) + 1;
+    for (let xi = -half; xi < half; xi++) {
+      if ((xi + zi) & 1) continue;
+      tiles += `M${n(gx(xi * 2, z0))} ${n(gy(z0))}L${n(gx(xi * 2 + 2, z0))} ${n(gy(z0))}L${n(gx(xi * 2 + 2, z1))} ${n(gy(z1))}L${n(gx(xi * 2, z1))} ${n(gy(z1))}Z`;
+    }
+  }
+  o.push(`<rect x="0" y="${HZ}" width="1600" height="300" fill="#070203"/><path class="tiles" d="${tiles}"/><rect x="0" y="${HZ}" width="1600" height="300" fill="url(#haze)"/><rect class="horizon" x="0" y="${HZ - 1}" width="1600" height="2"/>`);
+
+  // the machine, hanging over the vanishing point
+  const mx = CX, my = 228, R = 178;
+  const pol = (r, a) => [mx + r * Math.cos(a), my + r * Math.sin(a)];
+  const eye = (x, y, s, rot) => `<g class="eye" style="--d:-${n(rnd(0, 19))}s" transform="translate(${n(x)} ${n(y)}) rotate(${n(rot)}) scale(${s.toFixed(2)})"><path class="lid" d="M-22 0 Q0 -17 22 0 Q0 17 -22 0Z"/><g class="ball"><circle class="iris" r="8.5"/><circle class="pupil" r="3.6"/></g></g>`;
+  const m = [`<circle class="aura" cx="${mx}" cy="${my}" r="${R * 1.9}" fill="url(#glow)"/>`];
+  let rays = "";
+  for (let i = 0; i < 72; i++) {
+    const a = (i / 72) * Math.PI * 2, len = i % 4 === 0 ? 70 : i % 2 === 0 ? 36 : 16;
+    const [x1, y1] = pol(R + 14, a), [x2, y2] = pol(R + 14 + len, a);
+    rays += `M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}`;
+  }
+  m.push(`<path class="rays" d="${rays}"/>`);
+  for (const side of [-1, 1])
+    for (let i = 0; i < 9; i++) {
+      const a = ((-70 + i * 13 + rnd(-2, 2)) * Math.PI) / 180, len = 330 - Math.abs(i - 3) * 26 + rnd(-10, 10);
+      const ox = mx + side * 60, oy = my + 30, ex = ox + side * len * Math.cos(a), ey = oy + len * Math.sin(a);
+      const nx = -Math.sin(a) * 15, ny = Math.cos(a) * 15 * side, hx = (ox + ex) / 2, hy = (oy + ey) / 2;
+      m.push(`<path class="feather" d="M${n(ox)} ${n(oy)} Q${n(hx + side * nx)} ${n(hy + ny)} ${n(ex)} ${n(ey)} Q${n(hx - side * nx)} ${n(hy - ny)} ${n(ox)} ${n(oy)}"/>`);
+    }
+  let teeth = "";
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 2, b = a + 0.04;
+    const [x1, y1] = pol(R, a), [x2, y2] = pol(R + 8, a), [x3, y3] = pol(R + 8, b), [x4, y4] = pol(R, b);
+    teeth += `M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}L${n(x3)} ${n(y3)}L${n(x4)} ${n(y4)}`;
+  }
+  m.push(`<g class="turn t1"><circle cx="${mx}" cy="${my}" r="${R}"/><path d="${teeth}"/></g>`);
+  const r2 = R * 0.78, off = rnd(0, Math.PI);
+  let ring2 = `<circle class="dash" cx="${mx}" cy="${my}" r="${n(r2)}"/>`;
+  for (let i = 0; i < 8; i++) {
+    const a = off + (i / 8) * Math.PI * 2, [x, y] = pol(r2, a);
+    ring2 += eye(x, y, 0.62, (a * 180) / Math.PI + 90);
+  }
+  m.push(`<g class="turn t2">${ring2}</g>`);
+  const r3 = R * 0.5;
+  m.push(`<g class="turn t3"><path id="ins" fill="none" stroke="none" d="M${n(mx - r3)} ${my}a${n(r3)} ${n(r3)} 0 1 1 ${n(2 * r3)} 0a${n(r3)} ${n(r3)} 0 1 1 ${n(-2 * r3)} 0"/><circle cx="${mx}" cy="${my}" r="${n(r3 + 9)}"/><circle class="thin" cx="${mx}" cy="${my}" r="${n(r3 - 12)}"/><text class="script"><textPath href="#ins">${"BE NOT AFRAID ✦ 0x68 0x65 0x6c 0x6c ✦ THE LINE IS OPEN ✦ ".repeat(2)}</textPath></text></g>`);
+  for (const tilt of [rnd(16, 30), -rnd(16, 30)]) {
+    const rx = R * 1.32, ry = R * rnd(0.24, 0.36), t = (tilt * Math.PI) / 180;
+    let ring = `<ellipse cx="${mx}" cy="${my}" rx="${n(rx)}" ry="${n(ry)}" transform="rotate(${n(tilt)} ${mx} ${my})"/>`;
+    for (let i = 0; i < 4; i++) {
+      const p = rnd(0.2, 0.9) + (i / 4) * Math.PI * 2, ex = rx * Math.cos(p), ey = ry * Math.sin(p);
+      const x = mx + ex * Math.cos(t) - ey * Math.sin(t), y = my + ex * Math.sin(t) + ey * Math.cos(t);
+      ring += `<path class="star" transform="translate(${n(x)} ${n(y)}) rotate(${n(rnd(-20, 20))})" d="M0 -34 Q4 -4 34 0 Q4 4 0 34 Q-4 4 -34 0 Q-4 -4 0 -34Z"/>` + eye(x, y, 0.5, tilt);
+    }
+    m.push(`<g class="tilt">${ring}</g>`);
+  }
+  m.push(`<g class="core"><circle cx="${mx}" cy="${my}" r="22"/><circle class="heart" cx="${mx}" cy="${my}" r="7"/></g>`);
+  o.push(`<g class="mach">${m.join("")}</g>`);
+
+  // two rows of eight poles down the avenue
+  const AU = [2, 58, 10, 50], AV = [30, 30, 70, 70];
+  const rows = [-1, 1].map((side) => {
+    const poles = [];
+    for (let k = 0; k < 8; k++) {
+      const z = 2.4 * 1.52 ** k * rnd(0.93, 1.07), hf = rnd(0.85, 1.2), a = rnd(-5, 5);
+      const s = (F * 5 * hf) / z / 400, x = gx(side * (5.6 + rnd(-0.4, 0.4)), z), foot = gy(z);
+      poles.push({ z, s, x, foot, a, c: Math.cos((a * Math.PI) / 180), sn: Math.sin((a * Math.PI) / 180), lamp: z > 3 && z < 30 && rand() < 0.4 });
+    }
+    return poles;
+  });
+  const pt = (p, i) => {
+    const dx = (AU[i] - 30) * p.s, dy = (AV[i] - 400) * p.s;
+    return [p.x + dx * p.c - dy * p.sn, p.foot + dx * p.sn + dy * p.c];
+  };
+  const cls = (z) => (z < 5 ? "near" : z < 14 ? "mid" : "far");
+  const wire = (p, q, i, c, sagK) => {
+    const [ax, ay] = pt(p, i), [bx, by] = pt(q, i), sag = (26 * (p.s + q.s) + 3) * sagK;
+    return { d: `M${n(ax)} ${n(ay)} Q ${n((ax + bx) / 2)} ${n(Math.max(ay, by) + sag)} ${n(bx)} ${n(by)}`, ax, ay, bx, by, cy: Math.max(ay, by) + sag, c };
+  };
+  const zaps = [], perch = [];
+  for (const poles of rows) {
+    for (let k = 7; k >= 0; k--) {
+      const p = poles[k];
+      o.push(`<use class="pole ${cls(p.z)}" href="#pole" transform="rotate(${n(p.a)} ${n(p.x)} ${n(p.foot)}) translate(${n(p.x - 30 * p.s)} ${n(p.foot - 400 * p.s)}) scale(${p.s.toFixed(3)})"/>`);
+      if (p.lamp) {
+        const [lx, ly] = pt(p, 0);
+        o.push(`<circle class="lampglow" cx="${n(lx)}" cy="${n(ly)}" r="${n(70 * p.s)}" fill="url(#glow)"/><circle class="bulb" cx="${n(lx)}" cy="${n(ly)}" r="${n(Math.max(1.4, 5 * p.s))}"/>`);
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      const run = [];
+      for (let k = 0; k < 7; k++) {
+        const w = wire(poles[k], poles[k + 1], i, cls(poles[k + 1].z), 0.7 + ((k * 3 + i * 5) % 9) / 10);
+        o.push(`<path class="wire ${w.c}" d="${w.d}"/>`);
+        run.push(`<path class="zap" pathLength="1" d="${w.d}"/>`);
+        if (k >= 1 && k <= 4 && i < 2) perch.push({ w, s: (poles[k].s + poles[k + 1].s) / 2 });
+      }
+      zaps.push(`<g class="run">${run.join("")}</g>`);
+    }
+  }
+  // sixteen crows, four wires
+  for (const count of [5, 4, 4, 3]) {
+    const { w, s } = perch.splice(int(perch.length), 1)[0];
+    for (let c = 0; c < count; c++) {
+      const t = 0.12 + (0.76 * (c + 0.5)) / count + rnd(-0.04, 0.04);
+      const x = (1 - t) ** 2 * w.ax + 2 * (1 - t) * t * ((w.ax + w.bx) / 2) + t ** 2 * w.bx;
+      const y = (1 - t) ** 2 * w.ay + 2 * (1 - t) * t * w.cy + t ** 2 * w.by;
+      o.push(`<use class="crow" href="#crow" transform="translate(${n(x)} ${n(y)}) scale(${rand() < 0.3 ? "-" : ""}${(s * 1.5).toFixed(3)} ${(s * 1.5).toFixed(3)})"/>`);
+    }
+  }
+  // televisions left out on the floor, off the middle of the road
+  for (let i = 0; i < 5; i++) {
+    const z = rnd(2.6, 8), x = (i % 2 ? 1 : -1) * rnd(1.4, 3.8), s = F / z / 110;
+    o.push(`<g class="tv" transform="translate(${n(gx(x, z))} ${n(gy(z))}) rotate(${n(rnd(-10, 10))}) scale(${s.toFixed(3)})"><rect x="-60" y="-96" width="120" height="96" rx="8"/><rect class="screen" style="--d:-${n(rnd(0, 9))}s" x="-48" y="-86" width="78" height="64" rx="10"/><circle cx="44" cy="-70" r="5"/><circle cx="44" cy="-52" r="5"/></g>`);
+  }
+  o.push(`<g class="zaps">${zaps.join("")}</g>`);
+  return o.join("");
+};
