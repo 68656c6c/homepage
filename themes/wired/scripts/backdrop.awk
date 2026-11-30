@@ -5,7 +5,8 @@
 # scene. Run from the theme folder:
 #   awk -f scripts/backdrop.awk > layouts/partials/wires.html
 
-function px(x, z) { return VX + F * x / z }
+# each row runs to its own vanishing point, out at the side of the page
+function px(r, x, z) { return VXR[r] + F * x / z }
 function top(z) { return VY - F * (H - CAM) / z }
 function sc(z) { return F * H / z / 400 }
 function depth(z) { return z < 5 ? "near" : (z < 20 ? "mid" : "far") }
@@ -16,18 +17,40 @@ function rnd(lo, hi) { return lo + rand() * (hi - lo) }
 function au(i) { return (i == 1 ? 2 : i == 2 ? 16 : i == 3 ? 44 : i == 4 ? 58 : i == 5 ? 10 : 50) }
 function av(i) { return (i <= 4 ? 30 : 70) }
 
-# screen position of point i on pole (r,k), after its lean about the foot
-function ptx(r, k, i,    s, dx, dy) {
-  s = S[r, k]; dx = (au(i) - 30) * s; dy = (av(i) - 400) * s
-  return X[r, k] + dx * C[r, k] - dy * N[r, k]
-}
-function pty(r, k, i,    s, dx, dy) {
-  s = S[r, k]; dx = (au(i) - 30) * s; dy = (av(i) - 400) * s
-  return T[r, k] + 400 * s + dx * N[r, k] + dy * C[r, k]
+# screen position of (u,v) on pole (r,k)'s symbol, after its lean about the foot
+function ux(r, k, u, v,    s) { s = S[r, k]; return X[r, k] + (u - 30) * s * C[r, k] - (v - 400) * s * N[r, k] }
+function uy(r, k, u, v,    s) { s = S[r, k]; return T[r, k] + 400 * s + (u - 30) * s * N[r, k] + (v - 400) * s * C[r, k] }
+function ptx(r, k, i) { return ux(r, k, au(i), av(i)) }
+function pty(r, k, i) { return uy(r, k, au(i), av(i)) }
+
+function place(r, k) {
+  return sprintf("rotate(%s %s %s) translate(%s %s) scale(%s)", f(A[r, k]), f(X[r, k]), f(T[r, k] + 400 * S[r, k]), f(X[r, k] - 30 * S[r, k]), f(T[r, k]), sprintf("%.3f", S[r, k]))
 }
 
-function pole(r, k) {
-  printf "  <use class=\"%s\" href=\"#pole\" transform=\"rotate(%s %s %s) translate(%s %s) scale(%s)\"/>\n", depth(Z[r, k]), f(A[r, k]), f(X[r, k]), f(T[r, k] + 400 * S[r, k]), f(X[r, k] - 30 * S[r, k]), f(T[r, k]), sprintf("%.3f", S[r, k])
+# a pole, plus whatever hangs off it: a transformer can, or a streetlight
+# whose glow flickers now and then
+function pole(r, k,    d) {
+  d = depth(Z[r, k])
+  printf "  <use class=\"%s\" href=\"#pole\" transform=\"%s\"/>\n", d, place(r, k)
+  if (TX[r, k]) printf "  <use class=\"%s\" href=\"#tx\" transform=\"%s\"/>\n", d, place(r, k)
+  if (LAMP[r, k]) {
+    printf "  <use class=\"%s\" href=\"#%s\" transform=\"%s\"/>\n", d, LSYM[r, k], place(r, k)
+    printf "  <circle class=\"glow\" style=\"animation-delay:-%ss\" cx=\"%s\" cy=\"%s\" r=\"%s\"/>\n", f(LAMP[r, k]), f(ux(r, k, LU[r, k], 166)), f(uy(r, k, LU[r, k], 166)), f(90 * S[r, k])
+  }
+}
+
+# crows sitting on the wire from point i of pole (r,k) to the next pole
+function birds(r, k, i, count,    ax, ay, bx, by, cx, cy, t, x, y, s, w, cs) {
+  ax = ptx(r, k, i); ay = pty(r, k, i); bx = ptx(r, k + 1, i); by = pty(r, k + 1, i)
+  cx = (ax + bx) / 2; cy = (ay > by ? ay : by) + (40 * (S[r, k] + S[r, k + 1]) + 6) * slack(r, k, i)
+  s = (S[r, k] + S[r, k + 1]) / 2
+  for (w = 1; w <= count; w++) {
+    t = .1 + .8 * (w - .5) / count + rnd(-.05, .05)
+    x = (1 - t) ^ 2 * ax + 2 * (1 - t) * t * cx + t ^ 2 * bx
+    y = (1 - t) ^ 2 * ay + 2 * (1 - t) * t * cy + t ^ 2 * by
+    cs = sprintf("%.3f", s * 1.5)
+    printf "  <use class=\"crow\" href=\"#crow\" transform=\"translate(%s %s) scale(%s %s)\"/>\n", f(x), f(y), (rand() < .3 ? "-" cs : cs), cs
+  }
 }
 
 function path(ax, ay, bx, by, sag, cls) {
@@ -49,21 +72,30 @@ BEGIN {
   # rows: world x offset, then distances from the viewer; 16 poles in all
   # rows: pole count, world x offset, first distance, and how far apart the
   # rest fall; each pole then wanders off its line a little. 16 poles in all.
+  # The rows run off to vanishing points in the side margins, left and
+  # right, so the poles stand where the page is empty and the wires
+  # between the rows cross behind the content.
   nrow = 3
-  n[1] = 7; rx[1] = -5; z0lo[1] = 1.1; z0hi[1] = 2.2; glo[1] = 1.3; ghi[1] = 2.8
-  n[2] = 6; rx[2] = 7;  z0lo[2] = 1.5; z0hi[2] = 3.5; glo[2] = 1.3; ghi[2] = 2.8
-  n[3] = 3; rx[3] = 24; z0lo[3] = 5;   z0hi[3] = 12;  glo[3] = 1.6; ghi[3] = 3
+  n[1] = 7; VXR[1] = 210;  rx[1] = -1.4; z0lo[1] = 1.1; z0hi[1] = 2.2; glo[1] = 1.3; ghi[1] = 2.6
+  n[2] = 6; VXR[2] = 1390; rx[2] = 1.4;  z0lo[2] = 1.5; z0hi[2] = 3.2; glo[2] = 1.3; ghi[2] = 2.6
+  n[3] = 3; VXR[3] = 1330; rx[3] = -1.2; z0lo[3] = 6;   z0hi[3] = 10;  glo[3] = 1.5; ghi[3] = 2.4
 
   for (r = 1; r <= nrow; r++) {
     d = rnd(z0lo[r], z0hi[r])
     for (k = 1; k <= n[r]; k++) {
       if (k > 1) d *= rnd(glo[r], ghi[r])
-      Z[r, k] = d; S[r, k] = sc(d); X[r, k] = px(rx[r] + rnd(-1.8, 1.8), d); T[r, k] = top(d)
+      Z[r, k] = d; S[r, k] = sc(d); X[r, k] = px(r, rx[r] + rnd(-.5, .5), d); T[r, k] = top(d)
       # most lean a little, every fifth one badly
       A[r, k] = ((r * 6 + k) % 5 == 0) ? rnd(-16, 16) : rnd(-6, 6)
       C[r, k] = cos(A[r, k] * 3.14159265 / 180); N[r, k] = sin(A[r, k] * 3.14159265 / 180)
     }
   }
+
+  # two transformer cans, and two streetlights leaning out over the road
+  # (the value is how far into its flicker cycle each lamp starts)
+  TX[1, 3] = 1; TX[2, 4] = 1
+  LAMP[1, 2] = 3.2; LU[1, 2] = 84;  LSYM[1, 2] = "lamp"
+  LAMP[2, 3] = 9.7; LU[2, 3] = -24; LSYM[2, 3] = "lampL"
 
   print "<svg class=\"backdrop\" viewBox=\"0 0 1600 1000\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\" focusable=\"false\">"
   print "  <defs>"
@@ -75,6 +107,19 @@ BEGIN {
   print "      <rect x=\"22\" y=\"110\" width=\"16\" height=\"22\"/>"
   print "      <path d=\"M6 33 L27 58 M54 33 L33 58\" stroke-width=\"2\" fill=\"none\"/>"
   print "    </symbol>"
+  print "    <symbol id=\"tx\" viewBox=\"0 0 60 400\" width=\"60\" height=\"400\" overflow=\"visible\">"
+  print "      <rect x=\"33\" y=\"86\" width=\"20\" height=\"32\" rx=\"5\"/><rect x=\"35\" y=\"81\" width=\"16\" height=\"6\"/><rect x=\"37\" y=\"76\" width=\"3\" height=\"6\"/><rect x=\"46\" y=\"76\" width=\"3\" height=\"6\"/>"
+  print "    </symbol>"
+  print "    <symbol id=\"lamp\" viewBox=\"0 0 60 400\" width=\"60\" height=\"400\" overflow=\"visible\">"
+  print "      <path d=\"M33 150 Q 62 136 84 160\" stroke-width=\"3\" fill=\"none\"/><path d=\"M74 159 h20 l-4 7 h-12 z\"/>"
+  print "    </symbol>"
+  print "    <symbol id=\"lampL\" viewBox=\"0 0 60 400\" width=\"60\" height=\"400\" overflow=\"visible\">"
+  print "      <path d=\"M27 150 Q -2 136 -24 160\" stroke-width=\"3\" fill=\"none\"/><path d=\"M-34 159 h20 l-4 7 h-12 z\"/>"
+  print "    </symbol>"
+  print "    <symbol id=\"crow\" width=\"1\" height=\"1\" overflow=\"visible\">"
+  print "      <path d=\"M-7.6 3.6 L-5.4 -1.2 C-6.2 -5.2 -4.4 -9.2 -1.4 -11.2 C-0.2 -14 3 -15.4 5.4 -14 C6.8 -13.7 8.2 -13 9.6 -12.1 C8.4 -11.5 7.2 -11.2 6.2 -11.1 L6 -10.1 L5.3 -9.5 L5.8 -8.6 C5.7 -5.9 4.9 -3.6 3 -2.2 C1.5 -1.4 -1.5 -1.2 -3.4 -1.4 Z\"/><path d=\"M0 -1.4 V0.5 M2.1 -1.8 V0.5 M-.8 .5 H1 M1.4 .5 H3.1\" stroke-width=\".9\" fill=\"none\"/>"
+  print "    </symbol>"
+  print "    <radialGradient id=\"lampglow\"><stop offset=\"0\" stop-color=\"#f3c4cf\" stop-opacity=\".55\"/><stop offset=\".25\" stop-color=\"#d2738a\" stop-opacity=\".2\"/><stop offset=\"1\" stop-color=\"#d2738a\" stop-opacity=\"0\"/></radialGradient>"
   print "  </defs>"
 
   # farthest first, so nearer poles and wires paint over them
@@ -90,6 +135,9 @@ BEGIN {
   span(1, 5, 4, 2, 4, 1, "mid"); span(1, 6, 4, 2, 5, 1, "far")
   span(2, 3, 4, 3, 1, 1, "mid"); span(2, 3, 3, 3, 1, 2, "mid")
   span(2, 5, 4, 3, 2, 1, "far")
+
+  # 16 crows, the darkest things in the scene
+  birds(2, 3, 2, 5); birds(1, 4, 1, 4); birds(1, 3, 5, 3); birds(2, 2, 6, 4)
 
   # 16 more, strung wherever: skipping poles, crossing the road, doubling back
   for (w = 1; w <= 16; w++) {

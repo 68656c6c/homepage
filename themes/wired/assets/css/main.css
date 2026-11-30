@@ -77,6 +77,36 @@ a:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px dashe
 .backdrop path.far { stroke: #2e1d26; stroke-width: .8; }
 .backdrop path.mid { stroke: #452a37; stroke-width: 1.2; }
 .backdrop path.near { stroke: #5e3441; stroke-width: 1.8; }
+.backdrop use.crow { fill: #0b0507; stroke: #0b0507; }
+/* streetlight glow: on, then a stutter, then dark for a beat, every 16s */
+.backdrop .glow { fill: url(#lampglow); animation: flicker 16s steps(1) infinite; }
+@keyframes flicker {
+  0%, 61%, 63.5%, 66%, 74%, 100% { opacity: 1; }
+  60%, 62%, 64%, 66.5%, 70% { opacity: .15; }
+  67% { opacity: .6; }
+}
+
+/* marginalia: a spine of text down each side, wide screens only */
+.margin { display: none; }
+@media (min-width: 1180px) {
+  .margin {
+    display: flex;
+    gap: 1.4em;
+    position: fixed;
+    top: 50%;
+    writing-mode: vertical-rl;
+    font: 10px/1 var(--mono);
+    letter-spacing: .38em;
+    text-transform: uppercase;
+    color: var(--dim);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .margin b { color: var(--red-dim); font-weight: 400; letter-spacing: 0; }
+  .margin.left { left: max(14px, calc(50% - 430px - 64px)); transform: translateY(-50%) rotate(180deg); }
+  .margin.right { right: max(14px, calc(50% - 430px - 64px)); transform: translateY(-50%); }
+}
 
 /* sparks: wired.js runs each one along its line. Hidden unless running, and
    dash lengths measured along the wire, so nothing is left behind. */
@@ -320,7 +350,7 @@ hr { border: 0; border-top: 2px solid var(--red-dim); margin: 2.5em 0; }
 }
 
 @media print {
-  body::before, body::after, .backdrop, .statusbar, .nav ul, .site-footer, .pager { display: none; }
+  body::before, body::after, .backdrop, .margin, .statusbar, .nav ul, .site-footer, .pager { display: none; }
   body { background: #fff; color: #000; }
   main { box-shadow: none; background: none; border: 0; }
 }
@@ -376,6 +406,7 @@ h1 { text-shadow: -1px 0 rgba(210,115,138,.55), 1px 0 rgba(120,190,180,.3); }
 @media (max-width: 760px) { .tuner .needle, .tuner .heard { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .backdrop .zaps { display: none; }
+  .backdrop .glow { animation: none; }
   body::before { animation: none; }
   .interfere .backdrop, .interfere h1 { animation: none; }
 }
