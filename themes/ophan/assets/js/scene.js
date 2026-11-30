@@ -246,7 +246,7 @@ export const draw = (seed) => {
 <g class="ch c15"><text class="big" x="-12" y="-45" text-anchor="middle">16</text></g>
 <rect class="hold" x="-51" y="-94" width="78" height="70"/>
 <rect class="glass" x="-51" y="-94" width="78" height="70" rx="13"/></g>
-<circle class="tvknob" cx="48" cy="-84" r="7"/><circle class="tvknob" cx="48" cy="-62" r="7"/><path class="mark" d="M48 -89v5M48 -62h5"/><circle class="led" cx="36" cy="-96" r="2.2"/><circle class="hit power" cx="48" cy="-85" r="12"><title>power</title></circle><circle class="hit chan" cx="48" cy="-61" r="12"><title>channel</title></circle><path class="grille" d="M40 -44h17M40 -38h17M40 -32h17M40 -26h17"/>
+<circle class="led" cx="36" cy="-96" r="2.2"/><g class="btn"><circle class="tvknob" cx="48" cy="-84" r="7"/><path class="mark" d="M48 -89v5"/><circle class="hit power" cx="48" cy="-84" r="11"><title>power</title></circle></g><g class="btn"><circle class="tvknob" cx="48" cy="-62" r="7"/><path class="mark" d="M48 -62h5"/><circle class="hit chan" cx="48" cy="-62" r="11"><title>channel</title></circle></g><path class="grille" d="M40 -44h17M40 -38h17M40 -32h17M40 -26h17"/>
 <path class="aerial" d="M${d / 2 - 3} -116 L${d / 2 - 34} -172 M${d / 2 + 3} -116 L${d / 2 + 26} -180"/><circle class="tip" cx="${d / 2 - 34}" cy="-172" r="2.6"/><circle class="tip" cx="${d / 2 + 26}" cy="-180" r="2.6"/><path class="base" d="M${d / 2 - 10} -114 a10 7 0 0 1 20 0z"/>
 <circle class="tvglow" cx="-12" cy="-59" r="95" fill="url(#glow)"/></g></g>`);
   }
