@@ -2,7 +2,7 @@
 title: "About"
 description: "Who runs this site, what they work on, and how to reach them."
 ---
-I'm a DevOps engineer at a managed service provider. Most days that means automation for clients who need their infrastructure to keep working without anyone looking at it, which is the same thing I want from my own machines.
+I'm a DevOps engineer at a managed service provider. Most days that means automation for clients who need their infrastructure to keep working without anyone looking at it, which is the same thing I want from my own machines. Those machines have run Linux for close to thirteen years.
 
 ## The homelab
 
