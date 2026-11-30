@@ -34,11 +34,14 @@ export const draw = (seed) => {
   // sky, a few fixed stars, the floor
   o.push(`<rect x="0" y="0" width="1600" height="${HZ}" fill="url(#sky)"/>`);
   let stars = "";
-  for (let i = 0; i < 60; i++) stars += `<circle cx="${n(rnd(0, 1600))}" cy="${n(rnd(0, 300))}" r="${n(rnd(0.4, 1.3))}"/>`;
+  for (let i = 0; i < 260; i++) {
+    const big = rand() < 0.12;
+    stars += `<circle${rand() < 0.14 ? ` class="tw" style="--d:-${n(rnd(0, 9))}s"` : ""} cx="${n(rnd(0, 1600))}" cy="${n(rnd(0, 410) ** 1.0)}" r="${n(big ? rnd(0.9, 1.5) : rnd(0.25, 0.7))}" opacity="${rnd(0.25, 0.9).toFixed(2)}"/>`;
+  }
   o.push(`<g class="stars">${stars}</g>`);
   // a moon low in the sky behind everything, to one side of the machine
   {
-    const r = rnd(54, 82), x = rand() < 0.5 ? rnd(170, 430) : rnd(1170, 1430), y = rnd(90, 190);
+    const r = rnd(54, 82), x = rnd(170, 430), y = rnd(90, 190);
     let craters = "";
     for (let i = 0; i < 6; i++) {
       const a = rnd(0, Math.PI * 2), d = rnd(0, r * 0.7), cr = rnd(r * 0.07, r * 0.2);
@@ -134,7 +137,7 @@ export const draw = (seed) => {
       // evenly spaced along a tile line, so they recede in step with the floor
       const z = 3.3 + k * 4, hf = rnd(0.97, 1.05), a = rnd(-2, 2);
       const s = (F * 5 * hf) / z / 400, x = gx(side * 6, z), foot = gy(z);
-      poles.push({ z, s, x, foot, a, c: Math.cos((a * Math.PI) / 180), sn: Math.sin((a * Math.PI) / 180), lamp: z > 5 && z < 30 && rand() < 0.45 });
+      poles.push({ side, z, s, x, foot, a, c: Math.cos((a * Math.PI) / 180), sn: Math.sin((a * Math.PI) / 180), lamp: z > 5 && z < 30 && rand() < 0.45 });
     }
     return poles;
   });
@@ -155,8 +158,9 @@ export const draw = (seed) => {
       o.push(`<use class="pole refl" href="#pole" transform="translate(${n(p.x - 30 * p.s)} ${n(p.foot + 400 * p.s * 0.55)}) scale(${p.s.toFixed(3)} ${(-p.s * 0.55).toFixed(3)})"/><ellipse class="foot" cx="${n(p.x)}" cy="${n(p.foot)}" rx="${n(34 * p.s)}" ry="${n(7 * p.s)}"/>`);
       o.push(`<use class="pole ${cls(p.z)}" href="#pole" transform="rotate(${n(p.a)} ${n(p.x)} ${n(p.foot)}) translate(${n(p.x - 30 * p.s)} ${n(p.foot - 400 * p.s)}) scale(${p.s.toFixed(3)})"/>`);
       if (p.lamp) {
-        const [lx, ly] = pt(p, 0);
-        o.push(`<circle class="lampglow" cx="${n(lx)}" cy="${n(ly)}" r="${n(70 * p.s)}" fill="url(#glow)"/><circle class="bulb" cx="${n(lx)}" cy="${n(ly)}" r="${n(Math.max(1.4, 5 * p.s))}"/>`);
+        // a streetlight: an arm out over the road, a shade, a bulb under it and its glow
+        const dir = -p.side, ax = 30 + dir * 78;
+        o.push(`<g class="lamp" transform="rotate(${n(p.a)} ${n(p.x)} ${n(p.foot)}) translate(${n(p.x - 30 * p.s)} ${n(p.foot - 400 * p.s)}) scale(${p.s.toFixed(3)})"><circle class="lampglow" cx="${ax}" cy="150" r="78" fill="url(#glow)"/><path class="cone" d="M${ax - 9} 146 L${ax - 46} 400 H${ax + 46} L${ax + 9} 146Z"/><path class="arm" d="M30 168 Q${30 + dir * 26} 128 ${ax} 132 M30 150 L${30 + dir * 24} 141"/><path class="shade" d="M${ax - 15} 142 Q${ax} 122 ${ax + 15} 142Z"/><circle class="bulb" cx="${ax}" cy="146" r="5"/></g>`);
       }
     }
     for (let i = 0; i < 4; i++) {
