@@ -186,7 +186,7 @@ if (input) {
 // at random: changes channel, loses vertical hold, jitters, dims, or switches
 // off for a while and comes back somewhere else on the dial.
 const haunt = (tv) => {
-  const pick = () => { tv.dataset.ch = (Number(tv.dataset.ch) + 1 + Math.floor(Math.random() * 15)) % 16; };
+  const pick = () => { tv.dataset.ch = (Number(tv.dataset.ch) + 1 + Math.floor(Math.random() * 17)) % 18; };
   const briefly = async (cls, ms) => { tv.classList.add(cls); await wait(ms); if (!(cls === "off" && tv.dataset.held)) tv.classList.remove(cls); };
   (async () => {
     await wait(Math.random() * 6000);
@@ -261,7 +261,7 @@ scene?.addEventListener("click", (e) => {
   } else {
     tv.classList.remove("off");
     delete tv.dataset.held;
-    tv.dataset.ch = (Number(tv.dataset.ch) + 1) % 16;
+    tv.dataset.ch = (Number(tv.dataset.ch) + 1) % 18;
     tv.classList.add("switching");
     setTimeout(() => tv.classList.remove("switching"), 120);
   }

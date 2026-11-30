@@ -215,7 +215,7 @@ export const draw = (seed) => {
     const z = 4.3 + 2 * int(5), x = (sets.length % 2 ? 1 : -1) * (1 + 2 * int(2)), s = F / z / 105;
     const px = gx(x, z), py = gy(z), w = 150 * s;
     if (sets.some((t) => Math.abs(t.px - px) < (t.w + w) * 0.62 && Math.abs(t.py - py) < (t.w + w) * 0.5)) continue;
-    sets.push({ z, px, py, w, s, side: x < 0 ? 1 : -1, ch: int(16), a: 0 });
+    sets.push({ z, px, py, w, s, side: x < 0 ? 1 : -1, ch: int(18), a: 0 });
   }
   sets.sort((a, b) => b.z - a.z);
   for (const t of sets) {
@@ -244,6 +244,8 @@ export const draw = (seed) => {
 <g class="ch c13"><g transform="translate(-12 -59)"><path class="pulse" d="M0 -30 Q4 -4 30 0 Q4 4 0 30 Q-4 4 -30 0 Q-4 -4 0 -30Z"/></g></g>
 <g class="ch c14"><path class="chk" d="M-64 -94h13v14h-13zM-38 -94h13v14h-13zM-12 -94h13v14h-13zM14 -94h13v14h-13zM-51 -80h13v14h-13zM-25 -80h13v14h-13zM1 -80h13v14h-13zM27 -80h13v14h-13zM-64 -66h13v14h-13zM-38 -66h13v14h-13zM-12 -66h13v14h-13zM14 -66h13v14h-13zM-51 -52h13v14h-13zM-25 -52h13v14h-13zM1 -52h13v14h-13zM27 -52h13v14h-13zM-64 -38h13v14h-13zM-38 -38h13v14h-13zM-12 -38h13v14h-13zM14 -38h13v14h-13z"/></g>
 <g class="ch c15"><text class="big" x="-12" y="-45" text-anchor="middle">16</text></g>
+<g class="ch c16"><text class="big" x="-12" y="-45" text-anchor="middle">3</text></g>
+<g class="ch c17"><text class="big" x="-12" y="-45" text-anchor="middle">11</text></g>
 <rect class="hold" x="-51" y="-94" width="78" height="70"/>
 <rect class="glass" x="-51" y="-94" width="78" height="70" rx="13"/></g>
 <circle class="led" cx="36" cy="-96" r="2.2"/><g class="btn"><circle class="tvknob" cx="48" cy="-84" r="7"/><path class="mark" d="M48 -89v5"/><circle class="hit power" cx="48" cy="-84" r="11"><title>power</title></circle></g><g class="btn"><circle class="tvknob" cx="48" cy="-62" r="7"/><path class="mark" d="M48 -62h5"/><circle class="hit chan" cx="48" cy="-62" r="11"><title>channel</title></circle></g><path class="grille" d="M40 -44h17M40 -38h17M40 -32h17M40 -26h17"/>
