@@ -78,14 +78,14 @@ if (reenter && backdrop) {
     const play = (frames, options) => Promise.all(layers.map((el) => el.animate(frames, options).finished));
     await play([
       { transform: "scale(1, 1)", filter: "brightness(1)" },
-      { transform: "scale(1, .006)", filter: "brightness(3)", offset: 0.55 },
-      { transform: "scale(0, .004)", filter: "brightness(6)" },
+      { transform: "scale(1, .006)", filter: "brightness(1.25)", offset: 0.55 },
+      { transform: "scale(0, .004)", filter: "brightness(1.4)" },
     ], { duration: 420, easing: "ease-in", fill: "forwards" });
     await wait(500);
     const coming = play([
-      { transform: "scale(0, .004)", filter: "brightness(6)" },
-      { transform: "scale(1, .006)", filter: "brightness(3)", offset: 0.35 },
-      { transform: "scale(1, 1.02)", filter: "brightness(1.4)", offset: 0.8 },
+      { transform: "scale(0, .004)", filter: "brightness(1.4)" },
+      { transform: "scale(1, .006)", filter: "brightness(1.25)", offset: 0.35 },
+      { transform: "scale(1, 1.02)", filter: "brightness(1.1)", offset: 0.8 },
       { transform: "scale(1, 1)", filter: "brightness(1)" },
     ], { duration: 520, easing: "ease-out" });
     for (const el of layers) el.getAnimations().filter((a) => a.effect.getKeyframes().length === 3).forEach((a) => a.cancel());

@@ -78,15 +78,15 @@ a:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px dashe
 .backdrop path.mid { stroke: #452a37; stroke-width: 1.2; }
 .backdrop path.near { stroke: #5e3441; stroke-width: 1.8; }
 .backdrop use.crow { fill: #0b0507; stroke: #0b0507; }
-/* transformer pilot lights: a slow rose breath, each on its own beat */
-.backdrop .pilot { fill: #d2738a; filter: drop-shadow(0 0 3px #d2738a); animation: pilot 6s ease-in-out infinite; }
-@keyframes pilot { 0%, 100% { opacity: .85; } 50% { opacity: .45; } }
-/* streetlight glow: a soft dip once every 16s */
-.backdrop .glow { fill: url(#lampglow); animation: flicker 16s ease-in-out infinite; }
+/* transformer pilot lights: a faint slow pulse */
+.backdrop .pilot { fill: #d2738a; filter: drop-shadow(0 0 2px #d2738a); animation: pilot 6s ease-in-out infinite; }
+@keyframes pilot { 0%, 100% { opacity: .7; } 50% { opacity: .55; } }
+/* streetlight glow: a faint dip once every 16s */
+.backdrop .glow { fill: url(#lampglow); opacity: .8; animation: flicker 16s ease-in-out infinite; }
 @keyframes flicker {
-  0%, 62%, 68%, 100% { opacity: 1; }
-  64% { opacity: .55; }
-  66% { opacity: .8; }
+  0%, 62%, 68%, 100% { opacity: .8; }
+  64% { opacity: .66; }
+  66% { opacity: .74; }
 }
 
 /* marginalia: a spine of text down each side, wide screens only */
@@ -113,8 +113,8 @@ a:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px dashe
 
 /* sparks: wired.js runs each one along its line. Hidden unless running, and
    dash lengths measured along the wire, so nothing is left behind. */
-.backdrop .zaps { filter: drop-shadow(0 0 3px #d2738a) drop-shadow(0 0 8px rgba(210,115,138,.5)); }
-.backdrop path.zap { vector-effect: none; stroke: #f3c4cf; stroke-width: 2; stroke-dasharray: .1 2; stroke-dashoffset: -1.1; opacity: 0; }
+.backdrop .zaps { filter: drop-shadow(0 0 2px rgba(210,115,138,.6)); }
+.backdrop path.zap { vector-effect: none; stroke: #e7a3b3; stroke-width: 2; stroke-dasharray: .1 2; stroke-dashoffset: -1.1; opacity: 0; }
 
 .site-header { position: relative; padding-top: 10px; }
 
@@ -129,7 +129,6 @@ a:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px dashe
 }
 .present { color: var(--fg-2); }
 .clock { font-variant-numeric: tabular-nums; }
-
 
 .nav {
   margin-top: 36px;
@@ -358,7 +357,6 @@ hr { border: 0; border-top: 2px solid var(--red-dim); margin: 2.5em 0; }
   main { box-shadow: none; background: none; border: 0; }
 }
 
-
 /* film grain: fractal noise that crawls, faint until the signal breaks */
 body::before {
   content: "";
@@ -384,14 +382,14 @@ h1 { text-shadow: calc(-1px - var(--near, 0) * 5px) 0 rgba(210,115,138,.55), cal
 
 /* interference: wired.js sets this on <html> for a moment when the radio
    catches something. The scene tears sideways and the static comes up. */
-.interfere body::before { opacity: .32; animation-duration: .12s; }
+.interfere body::before { opacity: .14; }
 .interfere .backdrop { animation: tear .42s steps(1) 1; }
 .interfere h1 { animation: split .42s steps(1) 1; }
 @keyframes tear {
-  0% { transform: translate(-6px, 0) skewX(-1deg); filter: hue-rotate(-20deg) brightness(1.3); }
-  20% { transform: translate(5px, 2px); filter: brightness(1.5); }
+  0% { transform: translate(-6px, 0) skewX(-1deg); filter: brightness(1.08); }
+  20% { transform: translate(5px, 2px); filter: brightness(1.12); }
   45% { transform: translate(-2px, -1px) skewX(.6deg); filter: none; }
-  70% { transform: translate(3px, 0); filter: brightness(1.2); }
+  70% { transform: translate(3px, 0); filter: brightness(1.05); }
   100% { transform: none; filter: none; }
 }
 @keyframes split {
@@ -464,6 +462,7 @@ h1 { text-shadow: calc(-1px - var(--near, 0) * 5px) 0 rgba(210,115,138,.55), cal
 @media (prefers-reduced-motion: reduce) {
   .backdrop .zaps { display: none; }
   .backdrop .glow, .backdrop .pilot { animation: none; }
+
   .term, .term.closing, .term pre span::after { animation: none !important; }
   body::before { animation: none; }
   .interfere .backdrop, .interfere h1 { animation: none; }
