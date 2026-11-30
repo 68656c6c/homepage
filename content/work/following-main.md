@@ -8,7 +8,7 @@ repo: https://github.com/68656c6c/celestial/blob/main/diy-modules/host_upgrade.n
 toc: true
 description: "host.upgrade: a systemd timer that makes every NixOS machine follow main, downloading only what CI built and never overwriting a generation made by hand."
 ---
-The last piece of [celestial](/work/celestial/) is the one I notice least, which is the point. Twice a day every machine checks main, downloads the system CI built for it, and makes it the boot default. No compiling, no SSH from a central box, no deploy tool. It lives in one module, `diy-modules/host_upgrade.nix`, behind `host.upgrade.enable`.
+The last piece of [celestial](/work/celestial/) is the one I notice least. Twice a day every machine checks main, downloads the system CI built for it, and makes it the boot default. No compiling, no SSH from a central box, no deploy tool. It lives in one module, `diy-modules/host_upgrade.nix`, behind `host.upgrade.enable`.
 
 ## Pull, not push
 

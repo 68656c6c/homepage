@@ -1,6 +1,6 @@
 ---
 title: "68656c6c"
 ---
-DevOps engineer at an MSP. I build systems that describe themselves: one repository, every machine, nothing configured by hand twice.
+DevOps engineer at an MSP. I automate other people's infrastructure for a living, then go home and do the same to my own.
 
-At home that's a homelab I've run for eight years, now two Proxmox clusters in two places, and a NixOS flake for my own machines. Away from the terminal I make small games in Godot and run Pathfinder and Starfinder tables.
+I've run a homelab for over eight years, these days two small Proxmox clusters in two places, and every machine I use comes out of one NixOS flake. When I'm not doing that I'm making small games in Godot or running Pathfinder.

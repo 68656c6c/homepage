@@ -5,28 +5,24 @@ weight: 50
 label: game development
 stack: [godot, gdscript, fmod]
 repo: https://artesia-dev.itch.io/
-description: "3ft Under, a 3D sneaking game for the Little Guy Game Jam, and Somnambulist, a horror game with FMOD audio for Scream Jam 2025. Both built in Godot and playable on itch.io."
+description: "3ft Under, a 3D sneaking game for the Little Guy Game Jam, and Somnambulist, a horror game with FMOD audio for Scream Jam 2025. Both made in Godot and playable on itch.io."
 ---
-Outside infrastructure I make small games. Both of these were built in Godot 4 inside a game jam's deadline, which is a good way to find out how much of a plan survives contact with a clock.
+Outside of infrastructure I make small games. These two were both made in Godot 4 for game jams, so on a deadline and with a lot of things cut along the way.
 
 ## 3ft Under
 
-A 3D sneaking game, made for the [Little Guy Game Jam](https://itch.io/jam/little-guy-game-jam) in 2025.
+A 3D sneaking game for the [Little Guy Game Jam](https://itch.io/jam/little-guy-game-jam) in 2025.
 
-Under the hood: a dialogue system written for the game (dialogue stored as Godot resources, a manager that plays them back), NPCs, keys and doors, and title, pause, game-over and ending screens. The levels are built from Kenney's retro kits, which kept the art budget at zero.
+I wrote a small dialogue system for it, with the dialogue stored as Godot resources and a manager that plays it back. There are NPCs, keys and doors, and the usual title, pause, game over and ending screens. The levels are built from Kenney's retro kits, which meant I didn't have to make any of the art myself.
 
 [Play it on itch.io](https://artesia-dev.itch.io/3ftunder).
 
 ## Somnambulist
 
-Made for [Scream Jam 2025](https://itch.io/jam/scream-jam-2025). A veteran in his retirement, struggling to keep his mind quiet, over several nights in the same house.
+Made for [Scream Jam 2025](https://itch.io/jam/scream-jam-2025). A retired veteran tries to keep his mind quiet over a few nights in the same house.
 
-Sound carries most of the horror, so audio runs through FMOD with positional 3D emitters instead of Godot's built-in players. Day and night each have their own dithering shader, and every night started as a graybox level before it got art.
+Most of the horror is in the sound, so the audio goes through FMOD with 3D emitters rather than Godot's own players. Day and night each have their own dithering shader, and every night was a grey box level before it got any art.
 
 [Play it on itch.io](https://artesia-dev.itch.io/somnambulist).
-
-## What carries over
-
-A jam is a release with a hard deadline and no second chance, so the same habits apply as at work: cut scope early, keep something playable at every point, and ship the version that works over the one that might.
 
 Everything I've made is on [artesia-dev.itch.io](https://artesia-dev.itch.io/).
