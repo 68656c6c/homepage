@@ -67,6 +67,18 @@ a:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px dashe
 
 /* header */
 
+/* poles and wires behind everything: static, dim, crossing the whole page */
+.backdrop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.backdrop use { fill: #2f1c24; }
+.backdrop use path { stroke: #2f1c24; }
+.backdrop path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.backdrop .far use { fill: #24161c; }
+.backdrop .far path { stroke: #3a2430; stroke-width: 1; }
+.backdrop .mid use { fill: #2f1c24; }
+.backdrop .mid path { stroke: #563444; stroke-width: 1.2; }
+.backdrop .near use { fill: #3d2430; }
+.backdrop .near path { stroke: #74404f; stroke-width: 1.6; }
+
 .site-header { position: relative; padding-top: 10px; }
 
 .statusbar {
@@ -81,15 +93,9 @@ a:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px dashe
 .present { color: var(--fg-2); }
 .clock { font-variant-numeric: tabular-nums; }
 
-.wires { position: relative; height: 70px; margin-top: 2px; }
-.wires .lines { position: absolute; inset: 0 0 auto 0; width: 100%; height: 60px; top: 8px; }
-.wires .wire { fill: none; stroke: #3a2630; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
-.wires .pole { position: absolute; top: 0; width: 40px; height: 70px; fill: #2a1a21; }
-.wires .pole.left { left: max(8px, calc(50% - 470px)); }
-.wires .pole.right { right: max(8px, calc(50% - 470px)); }
-@media (max-width: 560px) { .wires { height: 48px; } .wires .pole { height: 48px; width: 28px; } }
 
 .nav {
+  margin-top: 36px;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -114,7 +120,7 @@ main {
   max-width: 860px;
   margin: 28px auto 56px;
   padding: 40px 20px 48px;
-  background: var(--dither), var(--bg-2);
+  background: var(--dither), rgba(19,11,15,.8);
   border-top: 2px solid var(--red);
   box-shadow: #000 0 5px 10px;
 }
@@ -310,7 +316,7 @@ hr { border: 0; border-top: 2px solid var(--red-dim); margin: 2.5em 0; }
 }
 
 @media print {
-  body::after, .wires, .statusbar, .nav ul, .site-footer, .pager { display: none; }
+  body::after, .backdrop, .statusbar, .nav ul, .site-footer, .pager { display: none; }
   body { background: #fff; color: #000; }
   main { box-shadow: none; background: none; border: 0; }
 }
