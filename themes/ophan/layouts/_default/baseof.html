@@ -3,6 +3,7 @@
 <head>{{ partial "head.html" . }}</head>
 <body class="{{ if .IsHome }}is-home{{ else }}is-inner{{ end }}">
   <a class="skip" href="#main">skip to content</a>
+  {{ if .IsPage }}<div class="progress" aria-hidden="true"></div>{{ end }}
   {{ partial "header.html" . }}
   <main id="main">
     {{ block "main" . }}{{ end }}

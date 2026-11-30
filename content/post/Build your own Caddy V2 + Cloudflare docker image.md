@@ -3,10 +3,13 @@ share: true
 title: Build your own Caddy V2 + Cloudflare docker image
 date: 2025-01-15
 tags:
-  - technology/homelab/docker
-  - technology/homelab/caddy
+  - docker
+  - caddy
+slug: caddy-cloudflare-image
+aliases:
+  - "/post/build-your-own-caddy-v2-+-cloudflare-docker-image/"
+description: "A Caddy v2 image with the Cloudflare DNS plugin built in, with the Dockerfile, compose file and Caddyfile."
 ---
-# Creating own caddy image that includes cloudflare plugin with a Dockerfile
 
 Create a file, in this case we are creating `Caddy.Dockerfile` with the following:
 

@@ -33,6 +33,13 @@ export const draw = (seed) => {
   let stars = "";
   for (let i = 0; i < 60; i++) stars += `<circle cx="${n(rnd(0, 1600))}" cy="${n(rnd(0, 300))}" r="${n(rnd(0.4, 1.3))}"/>`;
   o.push(`<g class="stars">${stars}</g>`);
+  // long flat clouds, drifting; the nearer ones lower and faster
+  for (let i = 0; i < 6; i++) {
+    const y = 60 + i * 52 + rnd(-14, 14), w = rnd(260, 520), h = rnd(10, 22);
+    let puffs = "";
+    for (let k = 0; k < 5; k++) puffs += `<ellipse cx="${n(rnd(-w / 2, w / 2))}" cy="${n(rnd(-h, h))}" rx="${n(rnd(w * 0.22, w * 0.45))}" ry="${n(rnd(h * 0.6, h * 1.2))}"/>`;
+    o.push(`<g class="cloud" style="--y:${n(y)}px;--t:${n(260 - i * 26 + rnd(-20, 20))}s;--d:-${n(rnd(0, 260))}s;--o:${(0.25 + i * 0.07).toFixed(2)}">${puffs}</g>`);
+  }
   let tiles = "";
   for (let zi = 0; zi < 24; zi++) {
     const z0 = 1.3 + zi * 2, z1 = z0 + 2, half = Math.ceil((900 * z1) / F / 2) + 1;
@@ -142,10 +149,33 @@ export const draw = (seed) => {
       o.push(`<use class="crow" href="#crow" transform="translate(${n(x)} ${n(y)}) scale(${rand() < 0.3 ? "-" : ""}${(s * 1.5).toFixed(3)} ${(s * 1.5).toFixed(3)})"/>`);
     }
   }
-  // televisions left out on the floor, off the middle of the road
-  for (let i = 0; i < 5; i++) {
-    const z = rnd(3.6, 9), x = (i % 2 ? 1 : -1) * rnd(2.2, 4.6), s = F / z / 110;
-    o.push(`<g class="tv" transform="translate(${n(gx(x, z))} ${n(gy(z))}) rotate(${n(rnd(-10, 10))}) scale(${s.toFixed(3)})"><rect x="-60" y="-96" width="120" height="96" rx="8"/><rect class="screen" style="--d:-${n(rnd(0, 9))}s" x="-48" y="-86" width="78" height="64" rx="10"/><circle cx="44" cy="-70" r="5"/><circle cx="44" cy="-52" r="5"/></g>`);
+  // Televisions left out on the floor. Each is a boxy set seen slightly from
+  // the side, with its own channel; none overlaps another or the road's centre.
+  const sets = [];
+  for (let tries = 0; sets.length < 5 && tries < 800; tries++) {
+    const z = rnd(4.6, 12), x = (sets.length % 2 ? 1 : -1) * rnd(2.2, 5.6), s = F / z / 105;
+    const px = gx(x, z), py = gy(z), w = 150 * s;
+    if (sets.some((t) => Math.abs(t.px - px) < (t.w + w) * 0.62 && Math.abs(t.py - py) < (t.w + w) * 0.5)) continue;
+    sets.push({ z, px, py, w, s, side: x < 0 ? 1 : -1, ch: int(4), a: rnd(-5, 5) });
+  }
+  sets.sort((a, b) => b.z - a.z);
+  for (const t of sets) {
+    // the side panel faces the road, so the set reads as a box
+    const d = t.side * 26;
+    o.push(`<g class="tv" data-ch="${t.ch}" transform="translate(${n(t.px)} ${n(t.py)}) rotate(${n(t.a)}) scale(${t.s.toFixed(3)})">
+<ellipse class="shadow" cx="${d / 2}" cy="2" rx="86" ry="9"/>
+<path class="side" d="M${t.side * 66} -8 l${d} -12 v-92 l${-d} 12z"/><path class="lidtop" d="M-66 -108 h132 l${d} -12 h-132z"/>
+<rect class="body" x="-66" y="-108" width="132" height="100" rx="7"/>
+<rect class="bezel" x="-56" y="-99" width="88" height="80" rx="12"/>
+<g class="screen"><rect x="-51" y="-94" width="78" height="70" rx="13"/>
+<g class="ch c0"><path d="M-51 -84h78M-51 -74h78M-51 -64h78M-51 -54h78M-51 -44h78M-51 -34h78"/></g>
+<g class="ch c1"><rect x="-51" y="-94" width="16" height="70"/><rect x="-19" y="-94" width="16" height="70"/><rect x="11" y="-94" width="16" height="70"/></g>
+<g class="ch c2"><path class="lid" d="M-40 -59 Q-12 -84 16 -59 Q-12 -34 -40 -59Z"/><circle cx="-12" cy="-59" r="9"/></g>
+<g class="ch c3"><circle cx="-12" cy="-59" r="24"/><path d="M-51 -59h78M-12 -94v70"/></g>
+<rect class="glass" x="-51" y="-94" width="78" height="70" rx="13"/></g>
+<circle class="knob" cx="48" cy="-84" r="7"/><circle class="knob" cx="48" cy="-62" r="7"/><path class="grille" d="M40 -44h17M40 -38h17M40 -32h17M40 -26h17"/>
+<path class="legs" d="M-52 -8v8M52 -8v8"/><path class="aerial" d="M-10 -108 L-38 -160 M6 -108 L30 -164"/><circle class="knob" cx="-2" cy="-110" r="5"/>
+<circle class="tvglow" cx="-12" cy="-59" r="95" fill="url(#glow)"/></g>`);
   }
   o.push(`<g class="zaps">${zaps.join("")}</g>`);
   return o.join("");

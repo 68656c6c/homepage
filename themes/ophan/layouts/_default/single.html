@@ -1,5 +1,5 @@
 {{ define "main" }}
-<article class="panel" data-name="{{ if eq .Section "work" }}layer:01 // work{{ with .Params.label }} // {{ . }}{{ end }}{{ else if eq .Section "post" }}layer:02 // blog{{ else }}layer:03 // {{ lower .Title }}{{ end }}">
+<article class="panel" data-foot="{{ .WordCount }} words · {{ .ReadingTime }} min" data-name="{{ if eq .Section "work" }}layer:01 // work{{ with .Params.label }} // {{ . }}{{ end }}{{ else if eq .Section "post" }}layer:02 // blog{{ else }}layer:03 // {{ lower .Title }}{{ end }}">
   <header class="head">
     <h1>{{ .Title }}</h1>
     {{ if or (eq .Section "post") (eq .Section "work") }}

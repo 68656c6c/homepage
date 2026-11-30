@@ -2,8 +2,12 @@
 share: true
 title: Starfinder 2E - House Rules
 date: 2026-05-30
+slug: starfinder-2e-house-rules
+aliases:
+  - "/post/starfinder-2e---house-rules/"
+description: "The house rules for my Starfinder 2E games: starting level, ephemeral points and hero points."
 tags:
-  - 
+  - tabletop
 ---
 When playing with a host, certain DMs enforce house rules to make it less headache inducing or certain things that you discover over time, that you would like to use.
 

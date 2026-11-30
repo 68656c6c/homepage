@@ -52,6 +52,19 @@ if (!still)
     root.setProperty("--ly", ((e.clientY / innerHeight) * 2 - 1).toFixed(2));
   }, { passive: true });
 
+// A crow crosses the sky: one now and then, several when a station comes in.
+const flyCrow = () => {
+  if (still || !scene || document.hidden) return;
+  const crow = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  const dir = Math.random() < 0.5 ? 1 : -1, y = 60 + Math.random() * 240, size = 1.2 + Math.random() * 1.6;
+  crow.setAttribute("href", "#crow");
+  crow.setAttribute("class", "crow flying");
+  scene.append(crow);
+  const at = (x, dy) => `translate(${x}px, ${y + dy}px) scale(${dir * size}, ${size})`;
+  crow.animate([{ transform: at(dir > 0 ? -60 : 1660, 0) }, { transform: at(800, -50 - Math.random() * 60) }, { transform: at(dir > 0 ? 1660 : -60, 20) }], { duration: 8000 + Math.random() * 7000, easing: "linear" }).finished.then(() => crow.remove());
+};
+if (!still) (function loop() { setTimeout(() => { flyCrow(); loop(); }, 18000 + Math.random() * 30000); })();
+
 // The radio: drifts slowly along the band; the knob tunes it by hand. On a
 // station a line comes through, and every wire in the scene sparks at once.
 const freq = $(".freq"), knob = $(".knob"), needle = $(".needle"), heard = $(".heard");
@@ -122,6 +135,7 @@ if (freq && knob) {
     say("carrier found");
     if (voice) speak(s);
     for (const run of runs) if (Math.random() < 0.6) spark(run);
+    for (let i = 0; i < 3; i++) setTimeout(flyCrow, i * 500);
   };
   const turn = (to) => {
     manualUntil = Date.now() + 30000;
@@ -169,19 +183,27 @@ if (input) {
   });
 }
 
-// Now and then one crow leaves its wire and crosses the sky.
+// The televisions change channel now and then; crows leave when the radio
+// catches a station.
 if (scene && !still) {
-  const fly = () => {
-    if (!document.hidden && scene.isConnected) {
-      const ns = "http://www.w3.org/2000/svg", crow = document.createElementNS(ns, "use");
-      const dir = Math.random() < 0.5 ? 1 : -1, y = 60 + Math.random() * 240, size = 1.2 + Math.random() * 1.6;
-      crow.setAttribute("href", "#crow");
-      crow.setAttribute("class", "crow flying");
-      scene.append(crow);
-      const at = (x, dy) => `translate(${x}px, ${y + dy}px) scale(${dir * size}, ${size})`;
-      crow.animate([{ transform: at(dir > 0 ? -60 : 1660, 0) }, { transform: at(800, -50 - Math.random() * 60) }, { transform: at(dir > 0 ? 1660 : -60, 20) }], { duration: 9000 + Math.random() * 7000, easing: "linear" }).finished.then(() => crow.remove());
-    }
-    setTimeout(fly, 20000 + Math.random() * 30000);
-  };
-  setTimeout(fly, 6000);
+  setInterval(() => {
+    if (document.hidden) return;
+    const sets = scene.querySelectorAll(".tv");
+    const tv = sets[Math.floor(Math.random() * sets.length)];
+    if (!tv) return;
+    tv.classList.add("switching");
+    setTimeout(() => { tv.dataset.ch = (Number(tv.dataset.ch) + 1 + Math.floor(Math.random() * 3)) % 4; tv.classList.remove("switching"); }, 120);
+  }, 4500);
+}
+
+// Panels arrive as they scroll into view; a thin line shows how far you've read.
+document.documentElement.classList.add("js");
+const seen = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) { e.target.classList.add("seen"); seen.unobserve(e.target); }
+}, { rootMargin: "0px 0px -8% 0px" });
+document.querySelectorAll(".panel").forEach((p) => seen.observe(p));
+if ($(".progress")) {
+  const read = () => document.documentElement.style.setProperty("--read", Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(3));
+  addEventListener("scroll", read, { passive: true });
+  read();
 }
