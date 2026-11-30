@@ -208,11 +208,18 @@ if (input) {
 // at random: changes channel, loses vertical hold, jitters, dims, or switches
 // off for a while and comes back somewhere else on the dial.
 // What the message channel says. Some of these are plain pleas; the rest nod
-// at places and things from Alan Wake 2 and Control (names only, no dialogue).
+// at places and things from Alan Wake 2, Control, Darkwood, Silent Hill 4,
+// Death Stranding, Eclipsium, ENA and Ultrakill (names only, no dialogue).
 const messages = [
   "HELP ME", "COME FIND ME", "ARE YOU THERE", "DON'T TURN IT OFF", "I CAN SEE YOU", "IT'S STILL ON", "WAKE UP",
   "RETURN", "INITIATION", "THE DARK PLACE", "BRIGHT FALLS", "CAULDRON LAKE", "NIGHT SPRINGS", "WRITE YOUR WAY OUT", "FOLLOW THE LIGHT", "NOT A LAKE",
   "THE OLDEST HOUSE", "FBC CONTAINMENT", "ALTERED ITEM", "THRESHOLD OPEN", "HISS DETECTED", "HOTLINE RINGING", "PANOPTICON", "ASHTRAY MAZE", "AWE IN PROGRESS", "ASTRAL PLANE",
+  "DARKWOOD", "THE HIDEOUT", "SILENT FOREST", "OLD WOODS", "DRY MEADOW", "THE TRADER", "NIGHT IS COMING",
+  "ROOM 302", "THE HOLE", "SOUTH ASHFIELD", "21 SACRAMENTS", "THE DOOR IS CHAINED",
+  "CHIRAL NETWORK", "TIMEFALL", "THE BEACH", "BRIDGES", "KNOT CITY", "STRAND", "PORTER 16",
+  "ECLIPSIUM", "FOLLOW THE ECLIPSE",
+  "ENA", "AUCTION DAY", "EXTINCTION PARTY", "TEMPTATION STAIRWAY", "DREAM BBQ", "LONELY DOOR",
+  "ULTRAKILL", "V1", "CYBER GRIND", "LAYER 7", "P-RANK", "PRELUDE", "GABRIEL",
 ];
 const transmit = (tv) => {
   const spans = tv.querySelectorAll(".msg tspan");
