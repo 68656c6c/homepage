@@ -84,17 +84,17 @@ export const draw = (seed) => {
     if (within(-20, 330) >= 2 && within(1270, 1620) >= 2 && within(330, 1270) >= 2) break;
   }
 
-  // fixtures only on poles you can see: transformer cans with a pilot light
+  // fixtures only on poles near enough to make out: transformer cans with a pilot light
   // on about 40% (at least three), streetlights on about 60% of the ones not
   // right in your face (at least four)
-  const visible = rows.flatMap((row) => row.poles).filter(seen);
+  const visible = rows.flatMap((row) => row.poles).filter((p) => seen(p) && p.s > 0.28);
   const atLeast = (pool, n, has, give) => {
     while (pool.length >= n && pool.filter(has).length < n) give(pool[int(pool.length)]);
   };
   const can = (p) => { p.tx = rnd(0.1, 16); };
   for (const p of visible) if (rand() < 0.4) can(p);
   atLeast(visible, 3, (p) => p.tx, can);
-  const lit = visible.filter((p) => p.z > 2.2 && p.z < 70);
+  const lit = visible.filter((p) => p.z > 2.2);
   const light = (p) => {
     p.lamp = rnd(0.1, 16);
     [p.lu, p.lsym] = rand() < 0.5 ? [84, "lamp"] : [-24, "lampL"];
@@ -122,12 +122,13 @@ export const draw = (seed) => {
     const d = depth(p.z);
     out.push(`<use class="${d}" href="#pole" transform="${place(p)}"/>`);
     if (p.tx) {
-      out.push(`<use class="${d} can" href="#tx" transform="${place(p)}"/>`);
+      out.push(`<use class="can" href="#tx" transform="${place(p)}"/>`);
       out.push(`<circle class="pilot" style="animation-delay:-${f(p.tx)}s" cx="${f(ux(p, 48, 100))}" cy="${f(uy(p, 48, 100))}" r="${f(Math.max(1.2, 3 * p.s))}"/>`);
     }
     if (p.lamp) {
-      out.push(`<use class="${d}" href="#${p.lsym}" transform="${place(p)}"/>`);
+      out.push(`<use class="${d} lamp" href="#${p.lsym}" transform="${place(p)}"/>`);
       out.push(`<circle class="glow" style="animation-delay:-${f(p.lamp)}s" cx="${f(ux(p, p.lu, 166))}" cy="${f(uy(p, p.lu, 166))}" r="${f(90 * p.s)}"/>`);
+      out.push(`<circle class="bulb" cx="${f(ux(p, p.lu, 164))}" cy="${f(uy(p, p.lu, 164))}" r="${f(Math.max(1.5, 5 * p.s))}"/>`);
     }
   };
   const crows = (r, k, i, count) => {

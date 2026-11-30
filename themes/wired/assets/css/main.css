@@ -1,4 +1,8 @@
-/* wired: rose on khaki, dithered panels, nothing that moves */
+/* wired: rose on khaki, dithered panels, pixel type */
+
+/* both fonts are served from this site, OFL licences next to them in /fonts */
+@font-face { font-family: "VT323"; src: url("/fonts/VT323-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Departure Mono"; src: url("/fonts/DepartureMono-Regular.woff2") format("woff2"); font-display: swap; }
 
 :root {
   --bg: #0a0608;
@@ -14,8 +18,9 @@
   --rose: #e7a3b3;
   --violet: #a68fae;
   --teal: #93ab9c;
-  --serif: Times, "Times New Roman", "Liberation Serif", "Noto Serif", serif;
-  --mono: ui-monospace, "JetBrains Mono", "Iosevka", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --serif: "VT323", ui-monospace, monospace;
+  --mono: "Departure Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+  --pixel: "VT323", ui-monospace, monospace;
   --measure: 72ch;
   --radius: 0;
   --wide: .28em;
@@ -36,7 +41,7 @@ body {
   background: radial-gradient(120% 70% at 50% 0%, #2a1119 0%, rgba(42,17,25,.55) 50%, transparent 100%), var(--bg);
   background-attachment: fixed;
   color: var(--fg);
-  font: 14.5px/1.8 var(--mono);
+  font: 13.5px/1.8 var(--mono);
   letter-spacing: .03em;
   overflow-x: hidden;
 }
@@ -78,15 +83,20 @@ a:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px dashe
 .backdrop path.mid { stroke: #452a37; stroke-width: 1.2; }
 .backdrop path.near { stroke: #5e3441; stroke-width: 1.8; }
 .backdrop use.crow { fill: #0b0507; stroke: #0b0507; }
-/* transformer pilot lights: a slow rose breath, each on its own beat */
-.backdrop .pilot { fill: #d2738a; filter: drop-shadow(0 0 3px #d2738a); animation: pilot 6s ease-in-out infinite; }
-@keyframes pilot { 0%, 100% { opacity: .85; } 50% { opacity: .45; } }
-/* streetlight glow: a soft dip once every 16s */
-.backdrop .glow { fill: url(#lampglow); animation: flicker 16s ease-in-out infinite; }
+/* fixtures stand out from the poles: transformer cans lighter with a rose
+   rim, lamp arms a shade lighter, and a lit bulb at each lamp head */
+.backdrop use.can { fill: #6b3c4b; stroke: #c06a80; stroke-width: 1.2px; }
+.backdrop use.lamp { fill: #6b3c4b; stroke: #6b3c4b; }
+.backdrop .bulb { fill: #f3c4cf; filter: drop-shadow(0 0 3px #d2738a); }
+/* transformer pilot lights: a faint slow pulse */
+.backdrop .pilot { fill: #d2738a; filter: drop-shadow(0 0 2px #d2738a); animation: pilot 6s ease-in-out infinite; }
+@keyframes pilot { 0%, 100% { opacity: .7; } 50% { opacity: .55; } }
+/* streetlight glow: a faint dip once every 16s */
+.backdrop .glow { fill: url(#lampglow); opacity: .8; animation: flicker 16s ease-in-out infinite; }
 @keyframes flicker {
-  0%, 62%, 68%, 100% { opacity: 1; }
-  64% { opacity: .55; }
-  66% { opacity: .8; }
+  0%, 62%, 68%, 100% { opacity: .8; }
+  64% { opacity: .66; }
+  66% { opacity: .74; }
 }
 
 /* marginalia: a spine of text down each side, wide screens only */
@@ -98,7 +108,7 @@ a:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px dashe
     position: fixed;
     top: 50%;
     writing-mode: vertical-rl;
-    font: 10px/1 var(--mono);
+    font: 14px/1 var(--pixel);
     letter-spacing: .38em;
     text-transform: uppercase;
     color: var(--dim);
@@ -113,8 +123,8 @@ a:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px dashe
 
 /* sparks: wired.js runs each one along its line. Hidden unless running, and
    dash lengths measured along the wire, so nothing is left behind. */
-.backdrop .zaps { filter: drop-shadow(0 0 3px #d2738a) drop-shadow(0 0 8px rgba(210,115,138,.5)); }
-.backdrop path.zap { vector-effect: none; stroke: #f3c4cf; stroke-width: 2; stroke-dasharray: .1 2; stroke-dashoffset: -1.1; opacity: 0; }
+.backdrop .zaps { filter: drop-shadow(0 0 2px rgba(210,115,138,.6)); }
+.backdrop path.zap { vector-effect: none; stroke: #e7a3b3; stroke-width: 2; stroke-dasharray: .1 2; stroke-dashoffset: -1.1; opacity: 0; }
 
 .site-header { position: relative; padding-top: 10px; }
 
@@ -122,14 +132,13 @@ a:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px dashe
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  font: 10px/1.4 var(--mono);
-  letter-spacing: var(--wide);
+  font: 15px/1.2 var(--pixel);
+  letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--dim);
 }
 .present { color: var(--fg-2); }
 .clock { font-variant-numeric: tabular-nums; }
-
 
 .nav {
   margin-top: 36px;
@@ -358,7 +367,6 @@ hr { border: 0; border-top: 2px solid var(--red-dim); margin: 2.5em 0; }
   main { box-shadow: none; background: none; border: 0; }
 }
 
-
 /* film grain: fractal noise that crawls, faint until the signal breaks */
 body::before {
   content: "";
@@ -366,8 +374,8 @@ body::before {
   inset: -50%;
   pointer-events: none;
   z-index: 49;
-  opacity: calc(.07 + var(--near, 0) * .3);
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .82 0 0 0 0 .45 0 0 0 0 .54 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: calc(.04 + var(--near, 0) * .12);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .34 0 0 0 0 .41 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: grain 1.4s steps(4) infinite;
 }
 @keyframes grain {
@@ -384,14 +392,14 @@ h1 { text-shadow: calc(-1px - var(--near, 0) * 5px) 0 rgba(210,115,138,.55), cal
 
 /* interference: wired.js sets this on <html> for a moment when the radio
    catches something. The scene tears sideways and the static comes up. */
-.interfere body::before { opacity: .32; animation-duration: .12s; }
+.interfere body::before { opacity: .1; }
 .interfere .backdrop { animation: tear .42s steps(1) 1; }
 .interfere h1 { animation: split .42s steps(1) 1; }
 @keyframes tear {
-  0% { transform: translate(-6px, 0) skewX(-1deg); filter: hue-rotate(-20deg) brightness(1.3); }
-  20% { transform: translate(5px, 2px); filter: brightness(1.5); }
+  0% { transform: translate(-6px, 0) skewX(-1deg); filter: brightness(1.08); }
+  20% { transform: translate(5px, 2px); filter: brightness(1.12); }
   45% { transform: translate(-2px, -1px) skewX(.6deg); filter: none; }
-  70% { transform: translate(3px, 0); filter: brightness(1.2); }
+  70% { transform: translate(3px, 0); filter: brightness(1.05); }
   100% { transform: none; filter: none; }
 }
 @keyframes split {
@@ -440,13 +448,13 @@ h1 { text-shadow: calc(-1px - var(--near, 0) * 5px) 0 rgba(210,115,138,.55), cal
   border: 1px solid var(--line-2);
   border-top: 2px solid var(--red);
   box-shadow: #000 0 6px 14px;
-  font: 12px/1.7 var(--mono);
+  font: 17px/1.35 var(--pixel);
   color: var(--fg);
   animation: term-in .18s steps(3) 1;
 }
 .term-hello { left: 18px; }
 .term-signal { right: 18px; }
-.term header { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 4px 10px; background: var(--bg-3); font-size: 10px; letter-spacing: var(--wide); text-transform: uppercase; color: var(--red); }
+.term header { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 4px 10px; background: var(--bg-3); font-size: 14px; letter-spacing: var(--wide); text-transform: uppercase; color: var(--red); }
 .term-x { background: none; border: 0; color: var(--fg-2); font: 16px/1 var(--mono); padding: 2px 6px; }
 .term-x:hover, .term-x:focus-visible { color: var(--red); }
 .term pre { margin: 0; padding: 10px 12px 4px; white-space: pre-wrap; font: inherit; min-height: 3em; }
@@ -464,6 +472,7 @@ h1 { text-shadow: calc(-1px - var(--near, 0) * 5px) 0 rgba(210,115,138,.55), cal
 @media (prefers-reduced-motion: reduce) {
   .backdrop .zaps { display: none; }
   .backdrop .glow, .backdrop .pilot { animation: none; }
+
   .term, .term.closing, .term pre span::after { animation: none !important; }
   body::before { animation: none; }
   .interfere .backdrop, .interfere h1 { animation: none; }
@@ -491,5 +500,5 @@ a, button, summary, label, .knob, [role="slider"] { cursor: url("data:image/svg+
 input, textarea { cursor: text; }
 
 /* >_ : opens the terminal again, any time */
-.term-open { background: none; border: 1px solid var(--line-2); color: var(--red); font: 10px/1 var(--mono); letter-spacing: .1em; padding: 3px 6px; }
+.term-open { background: none; border: 1px solid var(--line-2); color: var(--red); font: 14px/1 var(--pixel); letter-spacing: .1em; padding: 3px 6px; }
 .term-open:hover, .term-open:focus-visible { border-color: var(--red); background: var(--red); color: #000; outline: none; }
