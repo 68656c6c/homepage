@@ -1,29 +1,23 @@
 ---
 title: "About"
-description: "Who runs this site, what they work on, and how to reach them."
+description: "Who runs this site and what they get up to."
 ---
-I'm a DevOps engineer at a managed service provider. Most days that means automation for clients who need their infrastructure to keep working without anyone looking at it, which is the same thing I want from my own machines. Those machines have run Linux for close to thirteen years.
+I'm a DevOps engineer at a managed service provider. Most of the job is automation, so client machines keep working without someone checking on them every day. I want the same from my own machines, which is why most of my evenings end up in the homelab or my NixOS config. I've been on Linux for close to thirteen years.
 
 ## The homelab
 
-I've hosted a homelab for more than eight years. It started as my own server rack and is now six Lenovo M720q machines in two Proxmox clusters at two locations, with backups on site, off site and at a friend's place. It's defined in one repository and changes only through pull requests: [the full write-up](/work/homelab/).
+I've had a homelab for over eight years. For a long time that meant my own server rack, which was loud and not cheap to keep running. Now it's six Lenovo M720q's in two Proxmox clusters, each in a different place, with backups on site, off site and at a friend's house. The whole thing lives in one repository and only changes through pull requests. There's a [longer write-up](/work/homelab/).
 
-My own desktop and laptops are one NixOS flake, [celestial](/work/celestial/).
+My desktop and laptops all run from one NixOS flake, [celestial](/work/celestial/).
 
-## What I care about
+## How I work
 
-Declarative over procedural. If a machine's state isn't written down in a repository, it doesn't exist, and the next reinstall will prove it. I would rather spend a week making something reproducible than an afternoon doing it by hand twice.
+I'd rather have a config I can rebuild a machine from than a server I'm nervous to reboot. If I catch myself doing something by hand for the second time, it goes into a script or a module.
 
-Failing loudly. A job that goes green while quietly skipping half its work is worse than one that goes red. Most of what I write ends with a check that tells you *why* it failed, not only that it did.
+I also keep as little as I can reachable from the internet. Most of my services only answer on Tailscale or come in through a tunnel I host myself.
 
-Small surfaces. A service that only answers on a private network can't be attacked from the public one. Where I can, things live behind Tailscale or a self-hosted tunnel rather than an open port.
+## Other things
 
-## Outside work
+I make small games in Godot, so far for two game jams: [3ft Under and Somnambulist](/work/game-jams/). Both are on [itch.io](https://artesia-dev.itch.io/). I also run Pathfinder 2E and Starfinder 2E, and the house rules are on this site so nobody has to remember them.
 
-I make small games in Godot, so far for two game jams: [3ft Under and Somnambulist](/work/game-jams/), both on [itch.io](https://artesia-dev.itch.io/).
-
-I run Pathfinder 2E and Starfinder 2E games, and keep the house rules on this site so the table has one place to look.
-
-## Elsewhere
-
-Code lives on [GitHub](https://github.com/68656c6c), games on [itch.io](https://artesia-dev.itch.io/). The blog has an [RSS feed](/index.xml).
+Code is on [GitHub](https://github.com/68656c6c), and the blog has an [RSS feed](/index.xml).

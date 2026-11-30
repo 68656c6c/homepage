@@ -6,15 +6,15 @@ label: ci / networking
 stack: [attic, tailscale, github actions, nix]
 repo: https://github.com/68656c6c/celestial/blob/main/.github/actions/attic/action.yml
 toc: true
-description: "How GitHub Actions pushes NixOS builds into a self-hosted attic cache that only answers on my tailnet and lab network, with no open port and a valid certificate."
+description: "How GitHub Actions pushes NixOS builds into my own attic cache, which only answers on my tailnet and lab network, with no open port and a real certificate."
 ---
-Every push to [celestial](/work/celestial/) builds four NixOS systems on GitHub's runners. Those closures need to end up in attic, the binary cache in my lab, so the machines can download instead of compile. The obvious way is to put attic on the internet. I didn't want that.
+Every push to [celestial](/work/celestial/) builds four NixOS systems on GitHub's runners. Those builds have to end up in attic, the binary cache in my lab, so my machines can download them instead of compiling. The easy way would be to put attic on the internet, and I didn't want to.
 
-## What I wanted
+## The problem
 
-GitHub's hosted runners sit in someone else's datacentre on addresses I don't control, and they had to reach attic while the rest of the internet couldn't. I also wanted to keep the real certificate on attic's usual name rather than pass `--insecure` or invent a second hostname. Whatever credential the runner holds shouldn't open anything besides attic.
+GitHub's runners are in someone else's datacentre, on addresses I don't control, and they need to reach attic while nothing else on the internet can. I also wanted attic to keep its real certificate on its normal name, without `--insecure` or a second hostname just for CI. And whatever the runner holds shouldn't get it into anything other than attic.
 
-## The shape of it
+## How it fits together
 
 <figure class="diagram">
 <svg viewBox="0 0 760 290" role="img" aria-labelledby="d1t">
@@ -47,12 +47,13 @@ GitHub's hosted runners sit in someone else's datacentre on addresses I don't co
 <figcaption>Red is the push from CI, teal is hosts reading. Nothing in this picture listens on a public address.</figcaption>
 </figure>
 
-The runner joins my tailnet for the length of one job, as a short-lived device carrying `tag:github-ci`. The tailnet policy only lets that tag reach attic on 443, and the device is gone once the job ends.
+For the length of one job, the runner joins my tailnet as a temporary device tagged `tag:github-ci`. The tailnet policy only lets that tag reach attic on port 443, and the device disappears when the job ends.
 
-## Joining the tailnet from a runner
+## Getting the runner onto the tailnet
 
-Tailscale's official GitHub Action does the joining. I give it an OAuth client instead of an auth key. Auth keys expire after 90 days and client secrets don't, and the client can only mint keys for tags it owns.
+Tailscale's own GitHub Action handles joining. I give it an OAuth client rather than an auth key, because auth keys expire after 90 days and client secrets don't, and the client can only create keys for tags it owns.
 
+```yaml
 ```yaml
 - name: Join the tailnet
   if: inputs.tailscale-client-id != ''
@@ -63,11 +64,13 @@ Tailscale's official GitHub Action does the joining. I give it an OAuth client i
     tags: tag:github-ci
     ping: attic
 ```
+```
 
-The OAuth client is created in the Tailscale admin console with permission to write auth keys for `tag:github-ci` and nothing else. Its ID and secret go into the repository as `TS_OAUTH_CLIENT_ID` and `TS_OAUTH_SECRET`. The `ping` input makes the step wait until attic answers, so the next step isn't racing the connection.
+I created the OAuth client in the Tailscale admin console with permission to write auth keys for `tag:github-ci` and nothing else. Its ID and secret are stored in the repository as `TS_OAUTH_CLIENT_ID` and `TS_OAUTH_SECRET`. The `ping` input makes the step wait until attic answers, so the next step doesn't start before the connection is up.
 
-On the policy side, attic is tagged `tag:attic`, and a single grant connects the two tags:
+In the policy, attic is tagged `tag:attic`, and one grant joins the two:
 
+```json
 ```json
 {
   "tagOwners": {
@@ -79,54 +82,59 @@ On the policy side, attic is tagged `tag:attic`, and a single grant connects the
   ]
 }
 ```
+```
 
-No other grant mentions `tag:github-ci`, so a compromised workflow ends up with a device that can talk to a binary cache and nothing more.
+Nothing else in the policy mentions `tag:github-ci`. If a workflow ever gets compromised, the device it gets can talk to a binary cache and that's it.
 
 ## Keeping the certificate valid
 
-Attic's certificate is for `attic.cl2.artesia.cloud`. On the tailnet the machine is plain `attic` at a `100.x` address, so using that name breaks TLS, and the public name resolves to an address the runner can't reach.
+Attic's certificate is for `attic.cl2.artesia.cloud`. On the tailnet the machine is just `attic` at a `100.x` address, so that name breaks TLS, and the public name points at an address the runner can't reach.
 
-I fixed it with one line in `/etc/hosts`. After joining, the action looks up attic's tailnet address and maps the public name onto it:
+One line in `/etc/hosts` sorts it. After joining, the action looks up attic's tailnet address and points the public name at it:
 
+```bash
 ```bash
 host="${PUBLIC_URL#*://}"; host="${host%%/*}"
 address="$(tailscale ip -4 "$TAILNET_HOST")"
 echo "$address $host" | sudo tee -a /etc/hosts >/dev/null
 ```
+```
 
-From then on every tool in the job uses the normal URL and gets the normal certificate, with no idea the traffic is going over WireGuard.
+After that, everything in the job uses the normal URL and gets the normal certificate, without knowing the traffic is going over WireGuard.
 
-## Failing with a reason
+## Useful error messages
 
-The step after that checks the cache answers by fetching `nix-cache-info`, retrying ten times over the tailnet because a fresh node can take a few seconds to get a direct path. When it fails, the error tells you which layer to look at:
+The next step checks the cache is answering by fetching `nix-cache-info`. It tries ten times, because a new node can take a few seconds to get a direct path. If it gives up, the error says where to look:
 
 > `nix-cache-info` did not answer with 200; 401 means the cache is not public, no answer over the tailnet means the ACL does not let the runner's tag reach attic on 443 or attic's firewall drops it.
 
-It also warns when Tailscale couldn't get a direct connection and fell back to a relay, since that turns a ten-minute push into an hour. `tailscale ping` prints the lab's public IP and these logs are public, so the action strips the address with `sed` and only reports *whether* the path is direct.
+It also warns when Tailscale couldn't get a direct connection and went through a relay, because that turns a ten-minute push into an hour. `tailscale ping` prints the lab's public IP and these logs are public, so the action strips the address out with `sed` and only says whether the path is direct.
 
-## Pushing so a half push can't look complete
+## Pushing in the right order
 
-`scripts/build-hosts.sh` skips a host whose system is already in attic, by checking for the toplevel's `.narinfo`. That check is only safe if the toplevel arrives last. Attic uploads a closure in no particular order, so a push that dies halfway could leave the toplevel present and its dependencies missing, and the next run would skip it.
+`scripts/build-hosts.sh` skips a host if its system is already in attic, by checking for the toplevel's `.narinfo`. That only works if the toplevel is uploaded last. Attic uploads a closure in whatever order it likes, so a push that died halfway could leave the toplevel there with its dependencies missing, and the next run would skip it.
 
-So the script pushes everything *except* the toplevel first, then the toplevel on its own:
+So the script pushes everything except the toplevel first, then the toplevel by itself:
 
+```bash
 ```bash
 nix-store -qR "$out" | grep -vxF -- "$out" | attic push --stdin --no-closure "$CACHE_NAME" \
   && attic push --no-closure "$CACHE_NAME" "$out"
 ```
+```
 
-The toplevel's narinfo now means "this whole system is here", which the hosts rely on too.
+If the toplevel's narinfo is there, the whole system is there. The hosts rely on that too.
 
 ## When attic is down
 
-The attic step is `continue-on-error`. When it fails the hosts keep building and the slow packages still reach cachix, then the job turns red at the end. Pull requests and Dependabot runs have no secrets, so they build without pushing. While attic *is* up, the runner also reads from it, at priority 45, after cachix: both hold what CI built, but cachix is a CDN and attic shares my home uplink with every other job in the run.
+The attic step has `continue-on-error`. If it fails, the hosts still build and the slow packages still go to cachix, and the job goes red at the end. Pull requests and Dependabot runs don't get secrets, so they build without pushing. When attic is up, the runner reads from it too, at priority 45, after cachix. Both have what CI built, but cachix is a CDN and attic shares my home connection with every other job in the run.
 
-## Reading is a different problem
+## Reading from the cache
 
-The cache is public to read, so hosts don't need a token. They do need to reach it. On the lab network the name resolves to attic directly, and everywhere else it only works over the tailnet or through Pangolin, the self-hosted tunnel every host runs. A laptop on hotel wifi without either gets no cache and falls back to cachix and building, because `fallback = true` and a five-second connect timeout keep an unreachable cache from stalling a switch.
+Anyone can read from the cache, so hosts don't need a token, but they do need to reach it. On the lab network the name points straight at attic. Anywhere else it only works over the tailnet or through Pangolin, the self-hosted tunnel every host runs. A laptop on hotel wifi without either just doesn't get the cache and falls back to cachix and building. `fallback = true` and a five-second connect timeout make sure an unreachable cache doesn't hold up a switch.
 
-## What I'd change
+## Next
 
-The OAuth secret is the one credential that matters, and it lives in GitHub. Workload identity federation, where the runner proves who it is with GitHub's OIDC token instead of a stored secret, would remove it; Tailscale supports it now and it's the next thing to try.
+The OAuth secret is the one credential here that really matters, and it's stored in GitHub. With workload identity federation the runner would prove who it is with GitHub's OIDC token instead, and there'd be no stored secret. Tailscale supports that now, so it's what I want to try next.
 
-The uplink is the real bottleneck. Four parallel jobs pushing multi-gigabyte closures through a home connection is slow, and the push-skipping only helps once a host is cached. A self-hosted runner inside the lab would remove the tailnet hop entirely, at the cost of running and patching that runner myself.
+The other problem is my home connection. Four jobs pushing several gigabytes each at the same time is slow, and skipping hosts only helps once they're already cached. A runner inside the lab would avoid the tailnet hop completely, but then I'd be running and patching that runner myself.
