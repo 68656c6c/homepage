@@ -1,25 +1,18 @@
 ---
-title: "Before the flake: MSP scripts and a VM request form"
+title: "Before the flake: scripting and a VM request form"
 date: 2023-08-08
 weight: 60
 label: scripting / web
 stack: [bash, powershell, python, flask, ansible, vsphere]
-description: "Six years of management scripts from MSP work, from a 2017 Zabbix installer to Exchange Online tenant checks, and a Flask form that turned a VM request into an Ansible run against vSphere."
+description: "Over seven years of bash, PowerShell and Python on a Linux desktop, and a Flask form that turned a VM request into an Ansible run against vSphere."
 ---
 Before everything was declarative, it was scripted. A lot of what now lives in NixOS modules and pipelines started as a script that turned a job I kept doing by hand into one command.
 
-## The script collection
+## Seven years of scripts
 
-One repository holds the management scripts, fixes and one-offs from 2017 to 2023. The early ones are bash: installers for Zabbix and Observium on CentOS 7, and a vsftpd setup that creates FTP users.
+I've written bash, PowerShell and Python for over seven years. Bash for the Linux side, PowerShell because most of an MSP's estate is Windows and Microsoft 365, Python when a job outgrows both.
 
-Most of it is PowerShell, because most of an MSP's estate is Windows:
-
-- **Deployment**: AD DS and Remote Desktop Services servers, RemoteApp publishing
-- **Microsoft 365**: storage per user across every partner tenant, audit logging switched on in bulk, licensed mailboxes, warning banners
-- **Servers**: VM replication health, service checks and a service monitor, OneDrive sync status, SNMP setup, NTFS permission exports, a print spooler reset
-- **FSLogix**: converting FSLogix profiles back to local profiles, one at a time or in batches
-
-Reading them back, the shift is visible: the early scripts install a thing once, the later ones check that many things are still right. That second kind is where the declarative work came from.
+Linux has been my own platform for a long time; my oldest dotfiles are from 2016. Living on it every day is most of why the declarative approach clicked: a machine I can rebuild from a repository is one I stop being afraid of.
 
 ## A web form for vSphere VMs
 
