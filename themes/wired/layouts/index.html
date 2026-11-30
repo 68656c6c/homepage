@@ -1,0 +1,27 @@
+{{ define "main" }}
+<section class="hero">
+  <p class="kicker">layer:00 <span class="sep">//</span> connected</p>
+  <h1 class="glitch" data-text="{{ site.Params.handle }}">{{ site.Params.handle }}</h1>
+  <p class="decode" aria-hidden="true">0x68 0x65 0x6c 0x6c</p>
+  <div class="lede">{{ .Content }}</div>
+  <p class="cta"><a class="btn" href="/work/">see the work</a><a class="btn ghost" href="/about/">who is this</a></p>
+</section>
+
+{{ $work := where site.RegularPages "Section" "work" }}
+{{ with $work }}
+<section class="block">
+  <h2 class="section-title"><span class="layer">layer:02</span> work</h2>
+  <div class="cards">
+    {{ range first 4 .ByWeight }}{{ partial "work-card.html" . }}{{ end }}
+  </div>
+</section>
+{{ end }}
+
+<section class="block">
+  <h2 class="section-title"><span class="layer">layer:03</span> blog</h2>
+  <ul class="post-list">
+    {{ range first 6 (where site.RegularPages "Section" "post").ByDate.Reverse }}{{ partial "post-row.html" . }}{{ end }}
+  </ul>
+  <p><a class="more" href="/post/">all posts →</a></p>
+</section>
+{{ end }}

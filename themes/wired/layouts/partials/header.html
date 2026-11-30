@@ -1,0 +1,17 @@
+<header class="site-header">
+  <div class="statusbar wrap">
+    <span class="present">PRESENT DAY<span class="sep">/</span>PRESENT TIME</span>
+    <time class="clock" aria-hidden="true"></time>
+  </div>
+  {{ partial "wires.html" . }}
+  <nav class="wrap nav" aria-label="main">
+    <a class="brand" href="/" title="home"><span class="glyph">◉</span> {{ site.Params.handle }}</a>
+    <ul>
+      {{ $cur := . }}
+      {{ range $i, $m := site.Menus.main }}
+      {{ $active := or ($cur.IsMenuCurrent "main" $m) ($cur.HasMenuCurrent "main" $m) (and (eq $m.Identifier "blog") (eq $cur.Section "post")) (and (eq $m.Identifier "work") (eq $cur.Section "work")) (and (eq $m.Identifier "about") (eq $cur.RelPermalink "/about/")) }}
+      <li><a href="{{ $m.URL }}"{{ if $active }} aria-current="page"{{ end }}><span class="layer">layer:{{ printf "%02d" (add $i 1) }}</span>{{ $m.Name }}</a></li>
+      {{ end }}
+    </ul>
+  </nav>
+</header>

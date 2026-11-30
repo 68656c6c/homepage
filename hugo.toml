@@ -1,35 +1,52 @@
-baseURL = "https://68656c6c.com"
-languageCode = "en-us"
-title = "Blog"
-theme = "dead-simple"
-enableGitInfo = "true"
-
-[[menu.main]]
-  name = "<u>H</u>ome"
-  url = "/"
-  weight = "1"
-[[menu.main]]
-  name = "<u>T</u>ags"
-  url = "https://68656c6c.com/tags"
-  weight = "3"
+baseURL = "https://68656c6c.com/"
+languageCode = "en-gb"
+title = "68656c6c"
+theme = "wired"
+enableGitInfo = true
 
 [params]
-  description = "Blog"
-  noSearch = "false"
+  description = "DevOps engineer at an MSP. Declarative systems, a homelab that runs itself, and tabletop house rules."
+  handle = "68656c6c"
+  github = "https://github.com/68656c6c"
+  quote = "No matter where you go, everyone's connected."
+
+[menu]
+  [[menu.main]]
+    identifier = "about"
+    name = "about"
+    url = "/about/"
+    weight = 1
+  [[menu.main]]
+    identifier = "work"
+    name = "work"
+    url = "/work/"
+    weight = 2
+  [[menu.main]]
+    identifier = "blog"
+    name = "blog"
+    url = "/post/"
+    weight = 3
+  [[menu.main]]
+    identifier = "tags"
+    name = "tags"
+    url = "/tags/"
+    weight = 4
+
+[taxonomies]
+  tag = "tags"
 
 [markup]
   [markup.highlight]
-    codeFences = "true"
-    style = "bw"
-    lineNumbersInTable = "false"
-    noClasses = "false"
+    codeFences = true
+    noClasses = false
+    lineNumbersInTable = false
   [markup.goldmark.renderer]
-    unsafe = "true"
+    unsafe = true
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
 
 [outputs]
-  home = ['html', 'rss', 'json']
-  page = ['html']
-
-[module]
-  [module.imports]
-    path = "github.com/barklan/hugo-dead-simple"
+  home = ["html", "rss"]
+  section = ["html", "rss"]
+  page = ["html"]

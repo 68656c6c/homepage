@@ -1,0 +1,22 @@
+{{ define "main" }}
+<header class="page-head">
+  <p class="kicker">{{ if eq .Kind "term" }}tag{{ else if eq .Section "post" }}layer:03{{ else }}index{{ end }}</p>
+  <h1>{{ if eq .Kind "term" }}#{{ end }}{{ .Title }}</h1>
+  {{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
+</header>
+
+{{ if eq .Section "post" }}
+<label class="filter">
+  <span>grep</span>
+  <input type="search" placeholder="title or tag" autocomplete="off" data-filter=".post-row">
+</label>
+{{ end }}
+
+{{ range .Pages.GroupByDate "2006" }}
+<section class="year">
+  <h2 class="year-label">{{ .Key }}</h2>
+  <ul class="post-list">{{ range .Pages }}{{ partial "post-row.html" . }}{{ end }}</ul>
+</section>
+{{ end }}
+<p class="empty" hidden>nothing matches. try fewer letters.</p>
+{{ end }}

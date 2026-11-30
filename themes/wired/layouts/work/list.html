@@ -1,0 +1,10 @@
+{{ define "main" }}
+<header class="page-head">
+  <p class="kicker">layer:02</p>
+  <h1>{{ .Title }}</h1>
+  {{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
+</header>
+<div class="cards">
+  {{ range .Pages.ByWeight }}{{ partial "work-card.html" . }}{{ end }}
+</div>
+{{ end }}

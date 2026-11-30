@@ -1,0 +1,31 @@
+{{ define "main" }}
+<article class="entry">
+  <header class="page-head">
+    <p class="kicker">{{ if eq .Section "work" }}work{{ with .Params.label }} <span class="sep">//</span> {{ . }}{{ end }}{{ else if eq .Section "post" }}blog{{ else }}page{{ end }}</p>
+    <h1>{{ .Title }}</h1>
+    {{ if or (eq .Section "post") (eq .Section "work") }}
+    <p class="meta">
+      <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
+      {{ if and .GitInfo (ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02")) }}<span class="sep">::</span> updated {{ .Lastmod.Format "2 January 2006" }}{{ end }}
+      <span class="sep">::</span> {{ .ReadingTime }} min
+      {{ with .Params.repo }}<span class="sep">::</span> <a href="{{ . }}">source</a>{{ end }}
+    </p>
+    {{ partial "tags.html" . }}
+    {{ end }}
+  </header>
+
+  {{ if and .Params.toc (gt (len .TableOfContents) 40) }}
+  <details class="toc" open><summary>contents</summary>{{ .TableOfContents }}</details>
+  {{ end }}
+
+  <div class="prose">{{ .Content }}</div>
+
+
+  {{ if .IsPage }}{{ if or (eq .Section "post") (eq .Section "work") }}
+  <nav class="pager">
+    {{ with .PrevInSection }}<a class="prev" href="{{ .RelPermalink }}"><span>older</span>{{ .Title }}</a>{{ else }}<span></span>{{ end }}
+    {{ with .NextInSection }}<a class="next" href="{{ .RelPermalink }}"><span>newer</span>{{ .Title }}</a>{{ end }}
+  </nav>
+  {{ end }}{{ end }}
+</article>
+{{ end }}

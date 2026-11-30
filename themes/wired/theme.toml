@@ -1,0 +1,4 @@
+name = "wired"
+license = "MIT"
+description = "Dark, quiet, connected. Built for 68656c6c.com."
+min_version = "0.120.0"

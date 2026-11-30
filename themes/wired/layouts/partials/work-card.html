@@ -1,0 +1,9 @@
+<article class="card">
+  <a class="card-link" href="{{ .RelPermalink }}">
+    <p class="card-kicker">{{ .Params.label | default "work" }}</p>
+    <h3>{{ .Title }}</h3>
+    <p>{{ .Description | default .Summary | plainify | truncate 180 }}</p>
+    {{ with .Params.stack }}<p class="card-stack">{{ delimit . " · " }}</p>{{ end }}
+    <span class="card-more">read →</span>
+  </a>
+</article>
