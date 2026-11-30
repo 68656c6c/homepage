@@ -49,24 +49,29 @@ $(".reenter")?.addEventListener("click", async () => {
   scene.animate([...off].reverse(), { duration: 320, easing: "ease-out" });
 });
 
-// The eyes follow the pointer, a little and late. The gaze eases toward it
-// frame by frame, and is set only on the scene and the footer eye, so the
-// rest of the page is not restyled as the pointer moves.
+// Every eye looks at the pointer from where it is on screen. Each pupil's
+// offset is worked out in that eye's own turned and scaled space, so eyes on
+// a spinning wheel or a tilted hoop still converge on the same spot instead
+// of all sliding the same way. Refreshed a few times a second, since the
+// wheels keep turning under a pointer that isn't moving.
 if (!still) {
-  const gazers = [scene, $(".watch")].filter(Boolean);
-  let tx = 0, ty = 0, x = 0, y = 0, moving = false;
-  const step = () => {
-    x += (tx - x) * 0.06;
-    y += (ty - y) * 0.06;
-    for (const g of gazers) { g.style.setProperty("--lx", x.toFixed(3)); g.style.setProperty("--ly", y.toFixed(3)); }
-    moving = Math.abs(tx - x) + Math.abs(ty - y) > 0.004;
-    if (moving) requestAnimationFrame(step);
-  };
-  addEventListener("pointermove", (e) => {
-    tx = (e.clientX / innerWidth) * 2 - 1;
-    ty = (e.clientY / innerHeight) * 2 - 1;
-    if (!moving) { moving = true; requestAnimationFrame(step); }
-  }, { passive: true });
+  let px = null, py = null;
+  addEventListener("pointermove", (e) => { px = e.clientX; py = e.clientY; }, { passive: true });
+  document.addEventListener("pointerleave", () => { px = py = null; });
+  setInterval(() => {
+    if (document.hidden) return;
+    const pupils = [...(awake && scene ? scene.querySelectorAll(".mach .pupil") : []), ...document.querySelectorAll(".watch .pupil")];
+    for (const pupil of pupils) {
+      if (px === null) { pupil.style.transform = ""; continue; }
+      const m = pupil.parentNode.getScreenCTM();
+      if (!m) continue;
+      const p = new DOMPoint(px, py).matrixTransform(m.inverse());
+      const cx = +pupil.getAttribute("cx") || 0, cy = +pupil.getAttribute("cy") || 0;
+      const dx = p.x - cx, dy = p.y - cy, d = Math.hypot(dx, dy) || 1, reach = +pupil.dataset.reach || 2.6;
+      const k = Math.min(1, d / 30) * reach;
+      pupil.style.transform = `translate(${((dx / d) * k).toFixed(2)}px, ${((dy / d) * k * 0.7).toFixed(2)}px)`;
+    }
+  }, 120);
 }
 
 // The radio: drifts slowly along the band; the knob tunes it by hand. On a
@@ -202,15 +207,34 @@ if (input) {
 // Every television keeps its own time. After a random wait it does one thing
 // at random: changes channel, loses vertical hold, jitters, dims, or switches
 // off for a while and comes back somewhere else on the dial.
+// What the message channel says. Some of these are plain pleas; the rest nod
+// at places and things from Alan Wake 2 and Control (names only, no dialogue).
+const messages = [
+  "HELP ME", "COME FIND ME", "ARE YOU THERE", "DON'T TURN IT OFF", "I CAN SEE YOU", "IT'S STILL ON", "WAKE UP",
+  "RETURN", "INITIATION", "THE DARK PLACE", "BRIGHT FALLS", "CAULDRON LAKE", "NIGHT SPRINGS", "WRITE YOUR WAY OUT", "FOLLOW THE LIGHT", "NOT A LAKE",
+  "THE OLDEST HOUSE", "FBC CONTAINMENT", "ALTERED ITEM", "THRESHOLD OPEN", "HISS DETECTED", "HOTLINE RINGING", "PANOPTICON", "ASHTRAY MAZE", "AWE IN PROGRESS", "ASTRAL PLANE",
+];
+const transmit = (tv) => {
+  const spans = tv.querySelectorAll(".msg tspan");
+  if (!spans.length) return;
+  const words = messages[Math.floor(Math.random() * messages.length)].split(" "), lines = [];
+  for (const word of words) {
+    if (lines.length && (lines.at(-1) + " " + word).length <= 9 && lines.length <= 3) lines[lines.length - 1] += " " + word;
+    else lines.push(word);
+  }
+  const top = -54 - (Math.min(lines.length, 3) - 1) * 6;
+  spans.forEach((s, i) => { s.textContent = lines[i] ?? ""; s.setAttribute("y", top + i * 12); });
+};
 const haunt = (tv) => {
-  const pick = () => { tv.dataset.ch = (Number(tv.dataset.ch) + 1 + Math.floor(Math.random() * 17)) % 18; };
+  const pick = () => { tv.dataset.ch = (Number(tv.dataset.ch) + 1 + Math.floor(Math.random() * 22)) % 23; transmit(tv); };
   const briefly = async (cls, ms) => { tv.classList.add(cls); await wait(ms); if (!(cls === "off" && tv.dataset.held)) tv.classList.remove(cls); };
   (async () => {
     await wait(Math.random() * 6000);
     while (tv.isConnected) {
       if (!document.hidden && awake && !tv.dataset.held) {
         const r = Math.random();
-        if (r < 0.34) { await briefly("switching", 110); pick(); }
+        if (tv.dataset.ch === "18" && r < 0.6) { await briefly("jitter", 480); transmit(tv); }
+        else if (r < 0.34) { await briefly("switching", 110); pick(); }
         else if (r < 0.5) await briefly("rolling", 1500);
         else if (r < 0.66) await briefly("jitter", 960);
         else if (r < 0.78) await briefly("dim", 1200 + Math.random() * 2500);
@@ -234,7 +258,7 @@ const wander = async (ball) => {
     if (Math.random() < 0.25) await wait(200 + Math.random() * 900);
   }
 };
-const hauntAll = () => { if (!still && scene) { scene.querySelectorAll(".tv").forEach(haunt); scene.querySelectorAll(".tv .ball").forEach(wander); } };
+const hauntAll = () => { if (!still && scene) { scene.querySelectorAll(".tv").forEach((tv) => { transmit(tv); haunt(tv); }); scene.querySelectorAll(".tv .ball").forEach(wander); } };
 
 // Panels arrive as they scroll into view; a thin line shows how far you've read.
 document.documentElement.classList.add("js");
@@ -291,7 +315,8 @@ scene?.addEventListener("click", (e) => {
   } else {
     tv.classList.remove("off");
     delete tv.dataset.held;
-    tv.dataset.ch = (Number(tv.dataset.ch) + 1) % 18;
+    tv.dataset.ch = (Number(tv.dataset.ch) + 1) % 23;
+    transmit(tv);
     tv.classList.add("switching");
     setTimeout(() => tv.classList.remove("switching"), 120);
   }

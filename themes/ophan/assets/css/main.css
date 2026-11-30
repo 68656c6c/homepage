@@ -451,3 +451,17 @@ input[type="search"], .voice input { cursor: text !important; }
 @media print { .js .panel { opacity: 1; transform: none; } .ident { border: 0; } }
 /* the strip needs more room than the text column to hold its three cells on one line */
 @media (min-width: 900px) { .strip { max-width: min(1100px, calc(100% - 32px)); } .strip .cell { flex: 1 1 auto; } .strip .cell.radio { flex: 2 1 auto; } }
+
+/* pupils are aimed by script, each from its own eye; they glide between aims */
+.mach .eye .pupil, .foot .watch .pupil { transform: none; transition: transform .22s ease-out; }
+/* five more channels: a message, two sets of sine waves, a spiral, a black triangle */
+.scene .tv[data-ch="18"] .c18, .scene .tv[data-ch="19"] .c19, .scene .tv[data-ch="20"] .c20, .scene .tv[data-ch="21"] .c21, .scene .tv[data-ch="22"] .c22 { display: block; }
+.scene .tv .msg { font: 11px var(--label); fill: #e9d9c9; letter-spacing: 0; animation: caret calc(2.6s * var(--v)) steps(1) infinite; }
+.scene .tv .sine { stroke: #ff8a80; stroke-width: 2.5; stroke-linejoin: round; animation: slide calc(1.6s * var(--v)) linear infinite; }
+.scene .tv .sine.s2 { stroke: #e9d9c9; stroke-width: 1.5; opacity: .7; animation-duration: calc(.7s * var(--v)); animation-direction: reverse; }
+.scene .tv .sine.s3 { stroke: #e0413f; animation-duration: calc(1.1s * var(--v)); }
+.scene .tv .sine.s4 { stroke: #e9d9c9; stroke-width: 1.5; opacity: .5; animation-duration: calc(2.3s * var(--v)); animation-direction: reverse; }
+@keyframes slide { to { transform: translateX(calc(var(--p) * -1px)); } }
+.scene .tv .spiral { stroke: #e9d9c9; stroke-width: 2; animation: turn calc(5s * var(--v)) linear infinite reverse; }
+.scene .tv .tri { fill: #050203; stroke: #e9d9c9; stroke-width: 2; animation: breathe calc(4s * var(--v)) ease-in-out infinite; }
+.scene .tv .fbc { font: 10px var(--label); fill: #e0413f; letter-spacing: .3em; }
