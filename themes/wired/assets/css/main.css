@@ -71,9 +71,9 @@ a:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px dashe
    scripts/backdrop.awk, dimmer with distance */
 .backdrop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 .backdrop path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.backdrop use.far { fill: #24161c; }
-.backdrop use.mid { fill: #301d25; }
-.backdrop use.near { fill: #3e2531; }
+.backdrop use.far { fill: #24161c; stroke: #24161c; }
+.backdrop use.mid { fill: #301d25; stroke: #301d25; }
+.backdrop use.near { fill: #3e2531; stroke: #3e2531; }
 .backdrop path.far { stroke: #3a2430; stroke-width: .8; }
 .backdrop path.mid { stroke: #563444; stroke-width: 1.2; }
 .backdrop path.near { stroke: #74404f; stroke-width: 1.8; }
@@ -321,11 +321,62 @@ hr { border: 0; border-top: 2px solid var(--red-dim); margin: 2.5em 0; }
 }
 
 @media print {
-  body::after, .backdrop, .statusbar, .nav ul, .site-footer, .pager { display: none; }
+  body::before, body::after, .backdrop, .statusbar, .nav ul, .site-footer, .pager { display: none; }
   body { background: #fff; color: #000; }
   main { box-shadow: none; background: none; border: 0; }
 }
 
+
+/* film grain: fractal noise that crawls, faint until the signal breaks */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  pointer-events: none;
+  z-index: 49;
+  opacity: .07;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .82 0 0 0 0 .45 0 0 0 0 .54 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain .6s steps(4) infinite;
+}
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-7%, 4%); }
+  50% { transform: translate(5%, -6%); }
+  75% { transform: translate(-3%, -2%); }
+}
+
+/* the colour split of a signal that is almost tuned in */
+h1 { text-shadow: -1px 0 rgba(210,115,138,.55), 1px 0 rgba(120,190,180,.3); }
+
+/* interference: wired.js sets this on <html> for a moment when the radio
+   catches something. The scene tears sideways and the static comes up. */
+.interfere body::before { opacity: .32; animation-duration: .12s; }
+.interfere .backdrop { animation: tear .42s steps(1) 1; }
+.interfere h1 { animation: split .42s steps(1) 1; }
+@keyframes tear {
+  0% { transform: translate(-6px, 0) skewX(-1deg); filter: hue-rotate(-20deg) brightness(1.8); }
+  20% { transform: translate(5px, 2px); filter: brightness(2.4); }
+  45% { transform: translate(-2px, -1px) skewX(.6deg); filter: none; }
+  70% { transform: translate(3px, 0); filter: brightness(1.6); }
+  100% { transform: none; filter: none; }
+}
+@keyframes split {
+  0% { text-shadow: -4px 0 rgba(210,115,138,.9), 4px 0 rgba(120,190,180,.6); transform: translateX(2px); }
+  40% { text-shadow: 3px 0 rgba(210,115,138,.8), -3px 0 rgba(120,190,180,.5); transform: translateX(-2px); }
+  100% { text-shadow: -1px 0 rgba(210,115,138,.55), 1px 0 rgba(120,190,180,.3); transform: none; }
+}
+
+/* the radio: a dial that wanders the band and sometimes catches a voice */
+.statusbar { align-items: center; }
+.tuner { display: inline-flex; align-items: center; gap: .7em; color: var(--dim); }
+.tuner .freq { color: var(--fg-2); font-variant-numeric: tabular-nums; min-width: 3.4em; text-align: right; }
+.tuner .needle { position: relative; width: 120px; height: 9px; background: repeating-linear-gradient(90deg, var(--line-2) 0 1px, transparent 1px 6px) bottom / 100% 4px no-repeat, linear-gradient(var(--line-2), var(--line-2)) bottom / 100% 1px no-repeat; }
+.tuner .needle i { position: absolute; left: var(--at, 0%); bottom: 0; width: 1px; height: 9px; background: var(--red); box-shadow: 0 0 4px var(--red); }
+.tuner .heard { color: var(--red); letter-spacing: .2em; min-width: 16ch; text-shadow: 0 0 6px rgba(210,115,138,.6); }
+.tuner.locked .freq { color: var(--red); }
+@media (max-width: 760px) { .tuner .needle, .tuner .heard { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .backdrop .zaps { display: none; }
+  body::before { animation: none; }
+  .interfere .backdrop, .interfere h1 { animation: none; }
 }
