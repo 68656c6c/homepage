@@ -8,6 +8,7 @@ const DEFS = `<defs>
 <symbol id="crow" width="1" height="1" overflow="visible"><path d="M-7.6 3.6 L-5.4 -1.2 C-6.2 -5.2 -4.4 -9.2 -1.4 -11.2 C-0.2 -14 3 -15.4 5.4 -14 C6.8 -13.7 8.2 -13 9.6 -12.1 C8.4 -11.5 7.2 -11.2 6.2 -11.1 L6 -10.1 L5.3 -9.5 L5.8 -8.6 C5.7 -5.9 4.9 -3.6 3 -2.2 C1.5 -1.4 -1.5 -1.2 -3.4 -1.4 Z"/></symbol>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030102"/><stop offset=".7" stop-color="#1a0506"/><stop offset="1" stop-color="#6a1719"/></linearGradient>
 <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0d0f"/><stop offset=".22" stop-color="#0a0304" stop-opacity="0"/></linearGradient>
+<clipPath id="tvclip"><rect x="-51" y="-94" width="78" height="70" rx="13"/></clipPath>
 <radialGradient id="glow"><stop offset="0" stop-color="#ff8a80" stop-opacity=".5"/><stop offset="1" stop-color="#e0413f" stop-opacity="0"/></radialGradient>
 </defs>`;
 
@@ -156,7 +157,7 @@ export const draw = (seed) => {
     const z = rnd(4.6, 12), x = (sets.length % 2 ? 1 : -1) * rnd(2.2, 5.6), s = F / z / 105;
     const px = gx(x, z), py = gy(z), w = 150 * s;
     if (sets.some((t) => Math.abs(t.px - px) < (t.w + w) * 0.62 && Math.abs(t.py - py) < (t.w + w) * 0.5)) continue;
-    sets.push({ z, px, py, w, s, side: x < 0 ? 1 : -1, ch: int(4), a: rnd(-5, 5) });
+    sets.push({ z, px, py, w, s, side: x < 0 ? 1 : -1, ch: int(8), a: rnd(-5, 5) });
   }
   sets.sort((a, b) => b.z - a.z);
   for (const t of sets) {
@@ -167,11 +168,16 @@ export const draw = (seed) => {
 <path class="side" d="M${t.side * 66} -8 l${d} -12 v-92 l${-d} 12z"/><path class="lidtop" d="M-66 -108 h132 l${d} -12 h-132z"/>
 <rect class="body" x="-66" y="-108" width="132" height="100" rx="7"/>
 <rect class="bezel" x="-56" y="-99" width="88" height="80" rx="12"/>
-<g class="screen"><rect x="-51" y="-94" width="78" height="70" rx="13"/>
+<g class="screen" clip-path="url(#tvclip)" style="--v:${n(rnd(0.6, 1.8))}"><rect x="-51" y="-94" width="78" height="70" rx="13"/>
 <g class="ch c0"><path d="M-51 -84h78M-51 -74h78M-51 -64h78M-51 -54h78M-51 -44h78M-51 -34h78"/></g>
 <g class="ch c1"><rect x="-51" y="-94" width="16" height="70"/><rect x="-19" y="-94" width="16" height="70"/><rect x="11" y="-94" width="16" height="70"/></g>
 <g class="ch c2"><path class="lid" d="M-40 -59 Q-12 -84 16 -59 Q-12 -34 -40 -59Z"/><circle cx="-12" cy="-59" r="9"/></g>
 <g class="ch c3"><circle cx="-12" cy="-59" r="24"/><path d="M-51 -59h78M-12 -94v70"/></g>
+<g class="ch c4"><rect class="bar" x="-51" y="-94" width="78" height="16"/><rect class="bar b2" x="-51" y="-60" width="78" height="6"/></g>
+<g class="ch c5"><path class="wave" pathLength="1" d="M-51 -59 q6 -26 13 0 t13 0 t13 0 t13 0 t13 0 t13 0"/></g>
+<g class="ch c6"><rect class="ball" x="-51" y="-94" width="12" height="12"/></g>
+<g class="ch c7"><text x="-12" y="-52" text-anchor="middle">NO SIGNAL</text></g>
+<rect class="hold" x="-51" y="-94" width="78" height="70"/>
 <rect class="glass" x="-51" y="-94" width="78" height="70" rx="13"/></g>
 <circle class="knob" cx="48" cy="-84" r="7"/><circle class="knob" cx="48" cy="-62" r="7"/><path class="grille" d="M40 -44h17M40 -38h17M40 -32h17M40 -26h17"/>
 <path class="legs" d="M-52 -8v8M52 -8v8"/><path class="aerial" d="M-10 -108 L-38 -160 M6 -108 L30 -164"/><circle class="knob" cx="-2" cy="-110" r="5"/>

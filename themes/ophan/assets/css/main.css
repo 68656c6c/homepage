@@ -288,3 +288,32 @@ h1, h2, h3 { font-weight: 400; line-height: 1.3; }
 @media (prefers-reduced-motion: reduce) { .typed { clip-path: none; animation: none; } .typed::after { animation: none; } }
 /* the hex title stays in the pixel face */
 .brand { font-family: var(--label); letter-spacing: .03em; word-spacing: 0; font-size: clamp(1.05rem, .5rem + 3vw, 2.5rem); }
+
+/* televisions: eight channels and a set of faults, each set on its own clock */
+.scene .tv[data-ch="4"] .c4, .scene .tv[data-ch="5"] .c5, .scene .tv[data-ch="6"] .c6, .scene .tv[data-ch="7"] .c7 { display: block; }
+.scene .tv .c4 .bar { fill: #e9d9c9; opacity: .6; animation: roll calc(2.6s * var(--v)) linear infinite; }
+.scene .tv .c4 .b2 { opacity: .35; animation-duration: calc(1.7s * var(--v)); }
+@keyframes roll { from { transform: translateY(-20px); } to { transform: translateY(74px); } }
+.scene .tv .c5 .wave { stroke: #ff8a80; stroke-width: 3; stroke-dasharray: .35 .15; animation: scope calc(1.4s * var(--v)) linear infinite; }
+@keyframes scope { to { stroke-dashoffset: -1; } }
+.scene .tv .c6 .ball { fill: #e0413f; animation: bx calc(1.9s * var(--v)) linear infinite alternate, by calc(1.3s * var(--v)) linear infinite alternate; }
+@keyframes bx { to { translate: 66px 0; } }
+@keyframes by { to { transform: translateY(58px); } }
+.scene .tv .c7 text { font: 11px var(--label); fill: #e9d9c9; letter-spacing: .08em; animation: caret calc(1.6s * var(--v)) steps(1) infinite; }
+.scene .tv .hold { fill: #000; opacity: 0; }
+/* faults */
+.scene .tv.off .ch, .scene .tv.off .glass { display: none !important; }
+.scene .tv.off .tvglow { opacity: 0; animation: none; }
+.scene .tv.off .hold { opacity: 1; fill: #e9d9c9; transform-box: fill-box; transform-origin: center; animation: collapse .35s ease-in forwards; }
+@keyframes collapse { to { transform: scale(.02, .02); opacity: 0; } }
+.scene .tv.rolling .ch { animation: vroll .5s linear 3; }
+@keyframes vroll { from { transform: translateY(-70px); } to { transform: translateY(70px); } }
+.scene .tv.jitter .ch { animation: hjit .12s steps(2) 8; }
+@keyframes hjit { 50% { transform: translateX(6px) skewX(-8deg); } }
+.scene .tv.dim .screen { opacity: .35; }
+@media (prefers-reduced-motion: reduce) { .scene .tv .ch *, .scene .tv .ch { animation: none !important; } }
+
+/* eyes: the gaze is eased in script, and a blink is the eye closing, not vanishing */
+.mach .eye .ball, .foot .watch .ball { transition: none; transform-box: fill-box; transform-origin: center; animation-name: lidclose; animation-timing-function: ease-in-out; }
+@keyframes lidclose { 0%, 96%, 100% { scale: 1 1; } 98% { scale: 1 .06; } }
+@media (prefers-reduced-motion: reduce) { .mach .eye .ball, .foot .watch .ball { animation: none; } }

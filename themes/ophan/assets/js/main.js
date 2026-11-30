@@ -20,6 +20,7 @@ const render = (seed) => {
   scene.innerHTML = draw(seed);
   if (seedOut) seedOut.textContent = `0x${seed.toString(16).padStart(4, "0")}`;
   runs = still ? [] : [...scene.querySelectorAll(".run")];
+  queueMicrotask(() => hauntAll());
   for (const run of runs)
     (async () => {
       await wait(Math.random() * 5000);
@@ -44,13 +45,25 @@ $(".reenter")?.addEventListener("click", async () => {
   scene.animate([...off].reverse(), { duration: 320, easing: "ease-out" });
 });
 
-// the eyes follow the pointer, a little and late
-if (!still)
+// The eyes follow the pointer, a little and late. The gaze eases toward it
+// frame by frame, so it glides instead of jumping with every mouse event.
+if (!still) {
+  const root = document.documentElement.style;
+  let tx = 0, ty = 0, x = 0, y = 0, moving = false;
+  const step = () => {
+    x += (tx - x) * 0.06;
+    y += (ty - y) * 0.06;
+    root.setProperty("--lx", x.toFixed(3));
+    root.setProperty("--ly", y.toFixed(3));
+    moving = Math.abs(tx - x) + Math.abs(ty - y) > 0.004;
+    if (moving) requestAnimationFrame(step);
+  };
   addEventListener("pointermove", (e) => {
-    const root = document.documentElement.style;
-    root.setProperty("--lx", ((e.clientX / innerWidth) * 2 - 1).toFixed(2));
-    root.setProperty("--ly", ((e.clientY / innerHeight) * 2 - 1).toFixed(2));
+    tx = (e.clientX / innerWidth) * 2 - 1;
+    ty = (e.clientY / innerHeight) * 2 - 1;
+    if (!moving) { moving = true; requestAnimationFrame(step); }
   }, { passive: true });
+}
 
 // A crow crosses the sky: one now and then, several when a station comes in.
 const flyCrow = () => {
@@ -183,18 +196,29 @@ if (input) {
   });
 }
 
-// The televisions change channel now and then; crows leave when the radio
-// catches a station.
-if (scene && !still) {
-  setInterval(() => {
-    if (document.hidden) return;
-    const sets = scene.querySelectorAll(".tv");
-    const tv = sets[Math.floor(Math.random() * sets.length)];
-    if (!tv) return;
-    tv.classList.add("switching");
-    setTimeout(() => { tv.dataset.ch = (Number(tv.dataset.ch) + 1 + Math.floor(Math.random() * 3)) % 4; tv.classList.remove("switching"); }, 120);
-  }, 4500);
-}
+// Every television keeps its own time. After a random wait it does one thing
+// at random: changes channel, loses vertical hold, jitters, dims, or switches
+// off for a while and comes back somewhere else on the dial.
+const haunt = (tv) => {
+  const pick = () => { tv.dataset.ch = (Number(tv.dataset.ch) + 1 + Math.floor(Math.random() * 7)) % 8; };
+  const briefly = async (cls, ms) => { tv.classList.add(cls); await wait(ms); tv.classList.remove(cls); };
+  (async () => {
+    await wait(Math.random() * 6000);
+    while (tv.isConnected) {
+      if (!document.hidden) {
+        const r = Math.random();
+        if (r < 0.34) { await briefly("switching", 110); pick(); }
+        else if (r < 0.5) await briefly("rolling", 1500);
+        else if (r < 0.66) await briefly("jitter", 960);
+        else if (r < 0.78) await briefly("dim", 1200 + Math.random() * 2500);
+        else if (r < 0.9) { await briefly("off", 1200 + Math.random() * 4000); pick(); await briefly("switching", 140); }
+        else { for (let i = 0; i < 4; i++) { pick(); await briefly("switching", 90); await wait(160); } }
+      }
+      await wait(1800 + Math.random() * 9000);
+    }
+  })();
+};
+const hauntAll = () => { if (!still && scene) scene.querySelectorAll(".tv").forEach(haunt); };
 
 // Panels arrive as they scroll into view; a thin line shows how far you've read.
 document.documentElement.classList.add("js");
