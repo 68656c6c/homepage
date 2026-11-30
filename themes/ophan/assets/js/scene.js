@@ -177,7 +177,7 @@ export const draw = (seed) => {
     const d = t.side * 26;
     o.push(`<g class="tv" data-ch="${t.ch}" transform="translate(${n(t.px)} ${n(t.py)}) rotate(${n(t.a)}) scale(${t.s.toFixed(3)})">
 <ellipse class="shadow" cx="${d / 2}" cy="-4" rx="92" ry="11"/>
-<g transform="translate(0 -12)"><path class="legs" d="M${-50 + d} -20 l-9 20 M${50 + d} -20 l9 20"/>
+<g transform="translate(0 -12)"><path class="legs back" d="M${-48 + d} -24 l-8 24 M${48 + d} -24 l8 24"/><path class="legs" d="M-48 -14 l-9 26 M48 -14 l9 26"/>
 <path class="side" d="M${t.side * 66} -8 l${d} -12 v-100 l${-d} 12z"/><path class="lidtop" d="M-66 -108 h132 l${d} -12 h-132z"/>
 <rect class="body" x="-66" y="-108" width="132" height="100"/>
 <rect class="bezel" x="-56" y="-99" width="88" height="80" rx="12"/>
@@ -193,7 +193,7 @@ export const draw = (seed) => {
 <rect class="hold" x="-51" y="-94" width="78" height="70"/>
 <rect class="glass" x="-51" y="-94" width="78" height="70" rx="13"/></g>
 <circle class="tvknob" cx="48" cy="-84" r="7"/><circle class="tvknob" cx="48" cy="-62" r="7"/><path class="grille" d="M40 -44h17M40 -38h17M40 -32h17M40 -26h17"/>
-<path class="legs" d="M-50 -8 l-9 20 M50 -8 l9 20"/><path class="aerial" d="M${d / 2} -114 l-30 -50 M${d / 2} -114 l30 -50"/><circle class="tvknob" cx="${d / 2}" cy="-114" r="5"/>
+<path class="aerial" d="M${d / 2 - 3} -116 L${d / 2 - 34} -172 M${d / 2 + 3} -116 L${d / 2 + 26} -180"/><circle class="tip" cx="${d / 2 - 34}" cy="-172" r="2.6"/><circle class="tip" cx="${d / 2 + 26}" cy="-180" r="2.6"/><path class="base" d="M${d / 2 - 10} -114 a10 7 0 0 1 20 0z"/>
 <circle class="tvglow" cx="-12" cy="-59" r="95" fill="url(#glow)"/></g></g>`);
   }
   o.push(`<g class="zaps">${zaps.join("")}</g>`);
