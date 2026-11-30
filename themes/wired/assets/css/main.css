@@ -404,9 +404,63 @@ h1 { text-shadow: -1px 0 rgba(210,115,138,.55), 1px 0 rgba(120,190,180,.3); }
 .tuner .heard { color: var(--red); letter-spacing: .2em; min-width: 16ch; text-shadow: 0 0 6px rgba(210,115,138,.6); }
 .tuner.locked .freq { color: var(--red); }
 @media (max-width: 760px) { .tuner .needle, .tuner .heard { display: none; } }
+
+/* the dial: drag, scroll or arrow keys. A notch shows where it points. */
+.radio { display: inline-flex; align-items: center; gap: .9em; }
+.knob {
+  --turn: -150deg;
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, #2a1a21 0 6deg, #1a0f14 6deg 12deg);
+  border: 1px solid var(--line-2);
+  box-shadow: inset 0 0 0 3px var(--bg), 0 0 0 1px #000;
+  cursor: grab;
+  touch-action: none;
+  transform: rotate(var(--turn));
+}
+.knob i { position: absolute; left: 50%; top: 2px; width: 2px; height: 7px; margin-left: -1px; background: var(--red); box-shadow: 0 0 4px var(--red); }
+.knob:hover, .knob.held { border-color: var(--red-dim); }
+.knob.held { cursor: grabbing; }
+.knob:focus-visible { outline: 1px dashed var(--red); outline-offset: 3px; }
+
+/* terminals: a hello on first visit, bottom left; a voice when you tune
+   in by hand, bottom right. Both close on × or Escape. */
+.term {
+  position: fixed;
+  bottom: 18px;
+  z-index: 60;
+  width: min(360px, calc(100vw - 32px));
+  background: rgba(8,5,7,.94);
+  border: 1px solid var(--line-2);
+  border-top: 2px solid var(--red);
+  box-shadow: #000 0 6px 14px;
+  font: 12px/1.7 var(--mono);
+  color: var(--fg);
+  animation: term-in .18s steps(3) 1;
+}
+.term-hello { left: 18px; }
+.term-signal { right: 18px; }
+.term header { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 4px 10px; background: var(--bg-3); font-size: 10px; letter-spacing: var(--wide); text-transform: uppercase; color: var(--red); }
+.term-x { background: none; border: 0; color: var(--fg-2); font: 16px/1 var(--mono); padding: 2px 6px; cursor: pointer; }
+.term-x:hover, .term-x:focus-visible { color: var(--red); }
+.term pre { margin: 0; padding: 10px 12px 4px; white-space: pre-wrap; font: inherit; min-height: 3em; }
+.term pre .sys { color: var(--dim); }
+.term pre .you { color: var(--fg-2); }
+.term pre span:last-of-type::after { content: "▌"; color: var(--red); margin-left: 1px; animation: blink 1s steps(1) infinite; }
+.term form { display: flex; gap: .6em; padding: 0 12px 10px; color: var(--red); }
+.term input { flex: 1; min-width: 0; background: none; border: 0; border-bottom: 1px solid var(--line-2); color: var(--fg); font: inherit; padding: 0 0 2px; }
+.term input:focus { outline: none; border-bottom-color: var(--red); }
+.term.closing { animation: term-out .18s steps(3) 1 forwards; }
+@keyframes term-in { from { opacity: 0; transform: translateY(6px) scaleY(.6); } }
+@keyframes term-out { to { opacity: 0; transform: scaleY(.1); } }
+@keyframes blink { 50% { opacity: 0; } }
+@media (max-width: 760px) { .term-hello, .term-signal { left: 16px; right: 16px; width: auto; } }
 @media (prefers-reduced-motion: reduce) {
   .backdrop .zaps { display: none; }
   .backdrop .glow { animation: none; }
+  .term, .term.closing, .term pre span::after { animation: none !important; }
   body::before { animation: none; }
   .interfere .backdrop, .interfere h1 { animation: none; }
 }
