@@ -57,16 +57,49 @@ if (!still)
 const freq = $(".freq"), knob = $(".knob"), needle = $(".needle"), heard = $(".heard");
 if (freq && knob) {
   const lo = 87.5, hi = 108;
+  const openers = ["is anyone there?", "hello? can you hear me?", "who's listening?", "are you real?", "say something if you can hear this."];
   const stations = {
-    88.9: ["you came back.", "we kept your place."],
-    91.4: ["you shouldn't be on this frequency.", "how did you find this?"],
-    93.9: ["the crows count the poles at night.", "sixteen. always sixteen."],
-    96.4: ["stay on the line.", "don't hang up yet."],
-    98.9: ["present day. present time.", "it's always evening on this wire."],
-    101.6: ["i hear you.", "be not afraid."],
-    104.1: ["we've been waiting for you.", "the wheels are turning."],
-    106.7: ["is anyone there?", "sixteen eyes are open."],
+    88.9: ["you came back.", "we kept your place.", "it's colder on this side."],
+    91.4: ["you shouldn't be on this frequency.", "how did you find this?", "they'll hear you too."],
+    93.9: ["the crows count the poles at night.", "sixteen. always sixteen.", "one of them is watching you."],
+    96.4: ["stay on the line.", "don't hang up yet.", "keep talking, it helps."],
+    98.9: ["present day. present time.", "the clocks here stopped.", "it's always evening on this wire."],
+    101.6: ["i hear you.", "be not afraid.", "you're coming through clearer now."],
+    104.1: ["we've been waiting for you.", "the wheels are turning.", "leave the light on."],
+    106.7: ["no one is supposed to answer.", "sixteen eyes are open.", "if you hear this, the line still works."],
   };
+  const voice = $(".voice"), chan = $(".voice .chan"), said = $(".voice .said"), form = $(".voice form"), reply = $(".voice input");
+  const type = async (el, text) => {
+    for (let i = 1; i <= text.length; i++) { el.textContent = text.slice(0, i); await wait(still ? 0 : 32); }
+  };
+  const speak = async (s) => {
+    voice.hidden = false;
+    chan.textContent = `${s.toFixed(1)} fm`;
+    said.replaceChildren();
+    form.hidden = true;
+    const line = document.createElement("span");
+    said.append(line);
+    await type(line, openers[Math.floor(Math.random() * openers.length)]);
+    if (on === s) form.hidden = false;
+  };
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = reply.value.trim(), s = on;
+    if (!text || s === undefined) return;
+    reply.value = "";
+    form.hidden = true;
+    const you = document.createElement("span"), them = document.createElement("span");
+    you.className = "you";
+    you.textContent = `> ${text}`;
+    said.append(you, them);
+    await wait(still ? 0 : 700);
+    const lines = [...stations[s]].sort(() => Math.random() - 0.5);
+    await type(them, `${lines[0]} ${lines[1]}`);
+    const lost = document.createElement("span");
+    lost.className = "lost";
+    lost.textContent = `[carrier lost on ${s.toFixed(1)}]`;
+    said.append(lost);
+  });
   const bands = Object.keys(stations).map(Number);
   let f = 88, drift = 0.02, manualUntil = 0, on = null, typing;
   const say = (text) => {
@@ -85,8 +118,9 @@ if (freq && knob) {
     if (s === on) return;
     on = s;
     document.documentElement.classList.toggle("tuned", s !== undefined);
-    if (s === undefined) { clearInterval(typing); heard.textContent = ""; return; }
-    say(stations[s][Math.floor(Math.random() * stations[s].length)]);
+    if (s === undefined) { clearInterval(typing); heard.textContent = ""; if (voice) voice.hidden = true; return; }
+    say("carrier found");
+    if (voice) speak(s);
     for (const run of runs) if (Math.random() < 0.6) spark(run);
   };
   const turn = (to) => {
@@ -108,7 +142,7 @@ if (freq && knob) {
   show();
   if (!still)
     setInterval(() => {
-      if (document.hidden || Date.now() < manualUntil) return;
+      if (document.hidden || Date.now() < manualUntil || (voice && !voice.hidden)) return;
       drift = Math.max(-0.03, Math.min(0.03, drift + (Math.random() - 0.5) * 0.006));
       if (f + drift < lo || f + drift > hi) drift = -drift;
       f += drift;
@@ -133,4 +167,21 @@ if (input) {
     for (const row of rows) { row.hidden = !words.every((w) => row.dataset.search.includes(w)); if (!row.hidden) shown++; }
     if (empty) empty.hidden = shown > 0;
   });
+}
+
+// Now and then one crow leaves its wire and crosses the sky.
+if (scene && !still) {
+  const fly = () => {
+    if (!document.hidden && scene.isConnected) {
+      const ns = "http://www.w3.org/2000/svg", crow = document.createElementNS(ns, "use");
+      const dir = Math.random() < 0.5 ? 1 : -1, y = 60 + Math.random() * 240, size = 1.2 + Math.random() * 1.6;
+      crow.setAttribute("href", "#crow");
+      crow.setAttribute("class", "crow flying");
+      scene.append(crow);
+      const at = (x, dy) => `translate(${x}px, ${y + dy}px) scale(${dir * size}, ${size})`;
+      crow.animate([{ transform: at(dir > 0 ? -60 : 1660, 0) }, { transform: at(800, -50 - Math.random() * 60) }, { transform: at(dir > 0 ? 1660 : -60, 20) }], { duration: 9000 + Math.random() * 7000, easing: "linear" }).finished.then(() => crow.remove());
+    }
+    setTimeout(fly, 20000 + Math.random() * 30000);
+  };
+  setTimeout(fly, 6000);
 }

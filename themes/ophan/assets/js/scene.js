@@ -144,7 +144,7 @@ export const draw = (seed) => {
   }
   // televisions left out on the floor, off the middle of the road
   for (let i = 0; i < 5; i++) {
-    const z = rnd(2.6, 8), x = (i % 2 ? 1 : -1) * rnd(1.4, 3.8), s = F / z / 110;
+    const z = rnd(3.6, 9), x = (i % 2 ? 1 : -1) * rnd(2.2, 4.6), s = F / z / 110;
     o.push(`<g class="tv" transform="translate(${n(gx(x, z))} ${n(gy(z))}) rotate(${n(rnd(-10, 10))}) scale(${s.toFixed(3)})"><rect x="-60" y="-96" width="120" height="96" rx="8"/><rect class="screen" style="--d:-${n(rnd(0, 9))}s" x="-48" y="-86" width="78" height="64" rx="10"/><circle cx="44" cy="-70" r="5"/><circle cx="44" cy="-52" r="5"/></g>`);
   }
   o.push(`<g class="zaps">${zaps.join("")}</g>`);

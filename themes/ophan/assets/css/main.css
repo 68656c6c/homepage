@@ -188,3 +188,16 @@ h1, h2, h3 { font-weight: 400; line-height: 1.3; }
 @media (max-width: 640px) { .frame-tag.tr { display: none; } .cell { border-right: 0; border-bottom: 1px solid var(--line); flex-basis: 100%; } .cell:last-child { border-bottom: 0; } }
 @media (prefers-reduced-motion: reduce) { .mach .turn, .mach .aura, .mach .eye .ball, .mach .core .heart, .scene .tv .screen { animation: none; transition: none; } }
 @media print { .frame, .strip, .foot, .pager { display: none; } body { background: #fff; color: #000; } .panel { border: 0; background: none; } }
+
+/* the voice: opens under the strip while the dial sits on a station */
+.voice { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 10px 14px; border-top: 1px solid var(--red-dim); background: #0b0304; }
+.voice[hidden] { display: none; }
+.voice .chan { color: var(--red); }
+.voice .said { margin: 0; flex: 1 1 300px; display: flex; flex-direction: column; color: var(--fg); white-space: normal; }
+.voice .said .you { color: var(--fg-2); }
+.voice .said .lost { color: var(--dim); font-size: 11px; }
+.voice form { flex: 1 0 100%; display: flex; gap: 8px; color: var(--red); }
+.voice form[hidden] { display: none; }
+.voice input { flex: 1; min-width: 0; background: none; border: 0; border-bottom: 1px solid var(--red-dim); color: var(--fg); font: inherit; padding: 0 0 2px; }
+.voice input:focus { outline: none; border-bottom-color: var(--red); }
+.scene .crow.flying { transform-box: view-box; transform-origin: 0 0; }
