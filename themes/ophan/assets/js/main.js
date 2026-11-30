@@ -242,3 +242,24 @@ if ($(".progress")) {
   addEventListener("scroll", read, { passive: true });
   read();
 }
+
+// The star-eyes travel round their tilted hoops. On the far half of a hoop an
+// eye is smaller and dimmer and sits behind the wheels; coming round the near
+// half it grows, brightens and passes in front of them.
+const place = (el, t) => {
+  const rx = +el.dataset.rx, ry = +el.dataset.ry, tilt = (+el.dataset.tilt * Math.PI) / 180;
+  const p = +el.dataset.p + (t / (+el.dataset.period * 1000)) * Math.PI * 2;
+  const ex = rx * Math.cos(p), ey = ry * Math.sin(p), depth = Math.sin(p);
+  const x = 800 + ex * Math.cos(tilt) - ey * Math.sin(tilt), y = 228 + ex * Math.sin(tilt) + ey * Math.cos(tilt);
+  el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(1 + depth * 0.32).toFixed(3)})`);
+  el.style.opacity = (0.72 + depth * 0.28).toFixed(2);
+  const home = el.ownerSVGElement.querySelector(depth < 0 ? ".orbit-back" : ".orbit-front");
+  if (el.parentNode !== home) home.append(el);
+};
+if (scene) {
+  const frame = (t) => {
+    if (!document.hidden) for (const el of scene.querySelectorAll(".orbiter")) place(el, still ? 0 : t);
+    if (!still) requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}

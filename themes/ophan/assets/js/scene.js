@@ -87,17 +87,28 @@ export const draw = (seed) => {
   m.push(`<g class="turn t2">${ring2}</g>`);
   const r3 = R * 0.5;
   m.push(`<g class="turn t3"><path id="ins" fill="none" stroke="none" d="M${n(mx - r3)} ${my}a${n(r3)} ${n(r3)} 0 1 1 ${n(2 * r3)} 0a${n(r3)} ${n(r3)} 0 1 1 ${n(-2 * r3)} 0"/><circle cx="${mx}" cy="${my}" r="${n(r3 + 9)}"/><circle class="thin" cx="${mx}" cy="${my}" r="${n(r3 - 12)}"/><text class="script"><textPath href="#ins">${"BE NOT AFRAID ✦ 0x68 0x65 0x6c 0x6c ✦ THE LINE IS OPEN ✦ ".repeat(2)}</textPath></text></g>`);
-  for (const tilt of [rnd(16, 30), -rnd(16, 30)]) {
-    const rx = R * 1.32, ry = R * rnd(0.24, 0.36), t = (tilt * Math.PI) / 180;
-    let ring = `<ellipse cx="${mx}" cy="${my}" rx="${n(rx)}" ry="${n(ry)}" transform="rotate(${n(tilt)} ${mx} ${my})"/>`;
+  // Two tilted rings with four star-eyes on each. The rings are hoops seen at
+  // an angle: their upper half passes behind the wheels and their lower half
+  // in front, and the eyes travel round them, shrinking and dimming on the
+  // far side. main.js moves them; here they get a starting place.
+  const back = [], front = [];
+  [rnd(16, 30), -rnd(16, 30)].forEach((tilt, ri) => {
+    const rx = R * 1.32, ry = R * rnd(0.24, 0.36);
+    const rot = `transform="rotate(${n(tilt)} ${mx} ${my})"`;
+    back.push(`<path class="hoop far" ${rot} d="M${n(mx - rx)} ${my}A${n(rx)} ${n(ry)} 0 0 1 ${n(mx + rx)} ${my}"/>`);
+    front.push(`<path class="hoop" ${rot} d="M${n(mx - rx)} ${my}A${n(rx)} ${n(ry)} 0 0 0 ${n(mx + rx)} ${my}"/>`);
+    const period = rnd(46, 70) * (ri ? -1 : 1), start = rnd(0, Math.PI * 2);
     for (let i = 0; i < 4; i++) {
-      const p = rnd(0.2, 0.9) + (i / 4) * Math.PI * 2, ex = rx * Math.cos(p), ey = ry * Math.sin(p);
-      const x = mx + ex * Math.cos(t) - ey * Math.sin(t), y = my + ex * Math.sin(t) + ey * Math.cos(t);
-      ring += `<path class="star" transform="translate(${n(x)} ${n(y)}) rotate(${n(rnd(-20, 20))})" d="M0 -34 Q4 -4 34 0 Q4 4 0 34 Q-4 4 -34 0 Q-4 -4 0 -34Z"/>` + eye(x, y, 0.5, tilt);
+      const p = start + (i / 4) * Math.PI * 2 + rnd(-0.25, 0.25);
+      const el = `<g class="orbiter" data-rx="${n(rx)}" data-ry="${n(ry)}" data-tilt="${n(tilt)}" data-p="${p.toFixed(3)}" data-period="${n(period)}"><path class="star" transform="rotate(${n(rnd(-20, 20))})" d="M0 -34 Q4 -4 34 0 Q4 4 0 34 Q-4 4 -34 0 Q-4 -4 0 -34Z"/>${eye(0, 0, 0.5, 0)}</g>`;
+      (Math.sin(p) < 0 ? back : front).push(el);
     }
-    m.push(`<g class="tilt">${ring}</g>`);
-  }
+  });
+  // far halves go under the wheels, near halves over them
+  const wheels = m.findIndex((s) => s.startsWith(`<g class="turn t1">`));
+  m.splice(wheels, 0, `<g class="orbit-back">${back.join("")}</g>`);
   m.push(`<g class="core"><circle cx="${mx}" cy="${my}" r="22"/><circle class="heart" cx="${mx}" cy="${my}" r="7"/></g>`);
+  m.push(`<g class="orbit-front">${front.join("")}</g>`);
   o.push(`<g class="mach">${m.join("")}</g>`);
 
   // two rows of eight poles down the avenue
