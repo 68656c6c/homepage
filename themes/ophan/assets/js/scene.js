@@ -177,7 +177,7 @@ export const draw = (seed) => {
 <g class="ch c4"><rect class="bar" x="-51" y="-94" width="78" height="16"/><rect class="bar b2" x="-51" y="-60" width="78" height="6"/></g>
 <g class="ch c5"><path class="wave" pathLength="1" d="M-51 -59 q6 -26 13 0 t13 0 t13 0 t13 0 t13 0 t13 0"/></g>
 <g class="ch c6"><rect class="ball" x="-51" y="-94" width="12" height="12"/></g>
-<g class="ch c7"><text x="-12" y="-52" text-anchor="middle">NO SIGNAL</text></g>
+<g class="ch c7"><text text-anchor="middle"><tspan x="-12" y="-62">NO</tspan><tspan x="-12" y="-48">SIGNAL</tspan></text></g>
 <rect class="hold" x="-51" y="-94" width="78" height="70"/>
 <rect class="glass" x="-51" y="-94" width="78" height="70" rx="13"/></g>
 <circle class="knob" cx="48" cy="-84" r="7"/><circle class="knob" cx="48" cy="-62" r="7"/><path class="grille" d="M40 -44h17M40 -38h17M40 -32h17M40 -26h17"/>

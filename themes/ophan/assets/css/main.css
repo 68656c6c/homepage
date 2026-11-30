@@ -322,3 +322,12 @@ h1, h2, h3 { font-weight: 400; line-height: 1.3; }
 .mach .eye .ball { transform: translate(calc(var(--lx, 0) * 3px), calc(var(--ly, 0) * 1.2px)); }
 .mach .eye .rim { fill: none; stroke: var(--red); }
 .foot .watch .ball { transform: translate(calc(var(--lx, 0) * 5px), calc(var(--ly, 0) * 1.5px)); }
+
+/* NO SIGNAL sits in the middle of the screen, two short lines */
+.scene .tv .c7 text { font: 12px var(--label); letter-spacing: 0; }
+/* the square is moved by script, to a new random spot each time */
+.scene .tv .c6 .ball { animation: none; }
+/* the iris stays put in the middle of the eye; only the pupil looks around */
+.mach .eye .ball, .foot .watch .ball { transform: none; }
+.mach .eye .pupil { transform: translate(calc(var(--lx, 0) * 2.2px), calc(var(--ly, 0) * 1.6px)); }
+.foot .watch .pupil { transform: translate(calc(var(--lx, 0) * 3px), calc(var(--ly, 0) * 2px)); }

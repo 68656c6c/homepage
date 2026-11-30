@@ -218,7 +218,18 @@ const haunt = (tv) => {
     }
   })();
 };
-const hauntAll = () => { if (!still && scene) scene.querySelectorAll(".tv").forEach(haunt); };
+// the square on channel six wanders: a new random spot, at a new speed, each time
+const wander = async (ball) => {
+  let x = Math.random() * 66, y = Math.random() * 58;
+  while (ball.isConnected) {
+    const nx = Math.random() * 66, ny = Math.random() * 58, ms = 250 + Math.random() * 1100;
+    await ball.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${nx}px, ${ny}px)` }], { duration: ms, easing: Math.random() < 0.5 ? "linear" : "ease-in-out" }).finished;
+    ball.style.transform = `translate(${nx}px, ${ny}px)`;
+    x = nx; y = ny;
+    if (Math.random() < 0.25) await wait(200 + Math.random() * 900);
+  }
+};
+const hauntAll = () => { if (!still && scene) { scene.querySelectorAll(".tv").forEach(haunt); scene.querySelectorAll(".tv .ball").forEach(wander); } };
 
 // Panels arrive as they scroll into view; a thin line shows how far you've read.
 document.documentElement.classList.add("js");
