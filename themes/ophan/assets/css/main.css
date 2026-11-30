@@ -423,3 +423,31 @@ input[type="search"], .voice input { cursor: text !important; }
 .mach .orbit-back .eye .lid, .mach .orbit-back .eye .rim { stroke: #8a2426; }
 .mach .orbit-back .eye .iris { fill: #a89684; }
 .mach .script { font-size: 10px; letter-spacing: 0; }
+
+/* ================= after the independent review ================= */
+/* the title and nav sit in their own bar under the frame, so nothing covers the scene */
+.frame { height: 56vh; }
+.is-inner .frame { height: 42vh; min-height: 260px; }
+.ident { position: static; padding: 14px max(16px, calc(50% - var(--col) / 2)); background: none; border-bottom: 1px solid var(--line); pointer-events: auto; align-items: center; }
+.strip { flex-wrap: wrap; }
+@media (min-width: 900px) { .strip .cell { flex: 1 1 0; min-width: 0; } .strip .cell.radio { flex: 1.7 1 0; } .strip .reenter { margin-left: auto; } }
+/* small labels: enough contrast to read (5.4:1 on the panel) and never under 9px */
+:root { --dim: #9c7c76; }
+.panel::before { font-size: 9px; line-height: 14px; height: 14px; }
+/* focus is always visible on the two text boxes */
+.filter:focus-within { border-color: var(--red); outline: 1px dashed var(--red); outline-offset: 2px; }
+.voice input:focus-visible { outline: 1px dashed var(--red); outline-offset: 3px; }
+/* diagrams keep a readable size on a phone and scroll sideways instead of shrinking */
+.diagram svg { min-width: 620px; }
+.plate.diagram { overflow-x: auto; }
+/* the dial is a comfortable target */
+.knob { width: 26px; height: 26px; }
+/* sparks: no per-wire filter; the frame rests when out of view */
+.scene .zap { filter: none; stroke-width: 2.4; }
+.scene.asleep * { animation-play-state: paused !important; }
+/* heard only by screen readers */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* machine script fits on the smaller ring */
+@media print { .js .panel { opacity: 1; transform: none; } .ident { border: 0; } }
+/* the strip needs more room than the text column to hold its three cells on one line */
+@media (min-width: 900px) { .strip { max-width: min(1100px, calc(100% - 32px)); } .strip .cell { flex: 1 1 auto; } .strip .cell.radio { flex: 2 1 auto; } }

@@ -14,8 +14,10 @@
 </article>
 {{ if or (eq .Section "post") (eq .Section "work") }}
 <nav class="pager">
-  {{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><span>older</span>{{ .Title }}</a>{{ else }}<span></span>{{ end }}
-  {{ with .NextInSection }}<a class="next" href="{{ .RelPermalink }}"><span>newer</span>{{ .Title }}</a>{{ end }}
+  {{/* work is ordered by weight, the blog by date, so the words differ */}}
+  {{ $work := eq .Section "work" }}
+  {{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><span>{{ if $work }}next{{ else }}older{{ end }}</span>{{ .Title }}</a>{{ else }}<span></span>{{ end }}
+  {{ with .NextInSection }}<a class="next" href="{{ .RelPermalink }}"><span>{{ if $work }}previous{{ else }}newer{{ end }}</span>{{ .Title }}</a>{{ end }}
 </nav>
 {{ end }}
 {{ end }}

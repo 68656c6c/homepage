@@ -3,6 +3,7 @@ import { draw } from "./scene.js";
 const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const $ = (s) => document.querySelector(s);
+let awake = true;
 
 // Each page has its own scene: the seed comes from its address, unless this
 // visit re-entered the wired, which picks one at random for the session.
@@ -17,7 +18,7 @@ const spark = async (run) => {
 };
 const render = (seed) => {
   if (!scene) return;
-  scene.innerHTML = draw(seed);
+  scene.innerHTML = draw(seed, { inner: document.body.classList.contains("is-inner") });
   if (seedOut) seedOut.textContent = `0x${seed.toString(16).padStart(4, "0")}`;
   const lines = {};
   if (!still) for (const z of scene.querySelectorAll(".zap")) (lines[z.dataset.run] ??= []).push(z);
@@ -27,16 +28,17 @@ const render = (seed) => {
     (async () => {
       await wait(Math.random() * 5000);
       while (run[0].isConnected) {
-        if (!document.hidden) await spark(run);
+        if (!document.hidden && awake) await spark(run);
         await wait(3000 + Math.random() * 12000);
       }
     })();
 };
-render(Number(sessionStorage.getItem("seed")) || pageSeed);
+const store = { get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* private mode */ } } };
+render(Number(store.get("seed")) || pageSeed);
 
 $(".reenter")?.addEventListener("click", async () => {
   const seed = 1 + Math.floor(Math.random() * 65535);
-  sessionStorage.setItem("seed", seed);
+  store.set("seed", seed);
   if (still) return render(seed);
   // the frame switches off like a tube, the new world is drawn in the dark
   const off = [{ transform: "scaleY(1)", filter: "brightness(1)" }, { transform: "scaleY(.01)", filter: "brightness(3)" }];
@@ -48,15 +50,15 @@ $(".reenter")?.addEventListener("click", async () => {
 });
 
 // The eyes follow the pointer, a little and late. The gaze eases toward it
-// frame by frame, so it glides instead of jumping with every mouse event.
+// frame by frame, and is set only on the scene and the footer eye, so the
+// rest of the page is not restyled as the pointer moves.
 if (!still) {
-  const root = document.documentElement.style;
+  const gazers = [scene, $(".watch")].filter(Boolean);
   let tx = 0, ty = 0, x = 0, y = 0, moving = false;
   const step = () => {
     x += (tx - x) * 0.06;
     y += (ty - y) * 0.06;
-    root.setProperty("--lx", x.toFixed(3));
-    root.setProperty("--ly", y.toFixed(3));
+    for (const g of gazers) { g.style.setProperty("--lx", x.toFixed(3)); g.style.setProperty("--ly", y.toFixed(3)); }
     moving = Math.abs(tx - x) + Math.abs(ty - y) > 0.004;
     if (moving) requestAnimationFrame(step);
   };
@@ -84,7 +86,11 @@ if (freq && knob) {
     106.7: ["no one is supposed to answer.", "sixteen eyes are open.", "if you hear this, the line still works."],
   };
   const voice = $(".voice"), chan = $(".voice .chan"), said = $(".voice .said"), form = $(".voice form"), reply = $(".voice input");
+  // a screen reader hears each line once, whole; the typed-out copy is hidden from it
+  const live = $(".voice .sr");
   const type = async (el, text) => {
+    if (live) live.textContent = text;
+    el.setAttribute("aria-hidden", "true");
     for (let i = 1; i <= text.length; i++) { el.textContent = text.slice(0, i); await wait(still ? 0 : 32); }
   };
   const speak = async (s) => {
@@ -134,9 +140,10 @@ if (freq && knob) {
     on = s;
     document.documentElement.classList.toggle("tuned", s !== undefined);
     if (s === undefined) { clearInterval(typing); heard.textContent = ""; if (voice) voice.hidden = true; return; }
-    say("carrier found");
-    if (voice) speak(s);
-    for (const run of runs) if (Math.random() < 0.6) spark(run);
+    const byHand = Date.now() < manualUntil;
+    say(byHand ? "carrier found" : "…");
+    if (voice && byHand) speak(s);
+    for (const run of runs) if (Math.random() < (byHand ? 0.6 : 0.2)) spark(run);
   };
   const turn = (to) => {
     manualUntil = Date.now() + 30000;
@@ -147,12 +154,20 @@ if (freq && knob) {
   };
   let drag = null;
   knob.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, f }; knob.setPointerCapture(e.pointerId); });
-  knob.addEventListener("pointermove", (e) => drag && turn(drag.f + (e.clientX - drag.x - (e.clientY - drag.y)) * 0.05));
+  knob.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const raw = drag.f + (e.clientX - drag.x - (e.clientY - drag.y)) * 0.03;
+    const near = bands.find((b) => Math.abs(b - raw) < 0.25);
+    turn(near ?? raw);
+  });
   knob.addEventListener("pointerup", () => (drag = null));
+  knob.addEventListener("pointercancel", () => (drag = null));
   knob.addEventListener("wheel", (e) => { e.preventDefault(); turn(f + (e.deltaY < 0 ? 0.1 : -0.1)); }, { passive: false });
   knob.addEventListener("keydown", (e) => {
     const step = { ArrowUp: 0.1, ArrowRight: 0.1, ArrowDown: -0.1, ArrowLeft: -0.1, PageUp: 1, PageDown: -1 }[e.key];
     if (step !== undefined) { e.preventDefault(); turn(f + step); }
+    else if (e.key === "Home") { e.preventDefault(); turn(lo); }
+    else if (e.key === "End") { e.preventDefault(); turn(hi); }
   });
   show();
   if (!still)
@@ -193,7 +208,7 @@ const haunt = (tv) => {
   (async () => {
     await wait(Math.random() * 6000);
     while (tv.isConnected) {
-      if (!document.hidden && !tv.dataset.held) {
+      if (!document.hidden && awake && !tv.dataset.held) {
         const r = Math.random();
         if (r < 0.34) { await briefly("switching", 110); pick(); }
         else if (r < 0.5) await briefly("rolling", 1500);
@@ -210,6 +225,8 @@ const haunt = (tv) => {
 const wander = async (ball) => {
   let x = Math.random() * 66, y = Math.random() * 58;
   while (ball.isConnected) {
+    // only when its channel is the one showing, and the frame is in view
+    if (ball.closest(".tv").dataset.ch !== "6" || !awake || document.hidden) { await wait(900); continue; }
     const nx = Math.random() * 66, ny = Math.random() * 58, ms = 250 + Math.random() * 1100;
     await ball.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: `translate(${nx}px, ${ny}px)` }], { duration: ms, easing: Math.random() < 0.5 ? "linear" : "ease-in-out" }).finished;
     ball.style.transform = `translate(${nx}px, ${ny}px)`;
@@ -243,12 +260,24 @@ const place = (el, t) => {
   const home = el.ownerSVGElement.querySelector(depth < 0 ? ".orbit-back" : ".orbit-front");
   if (el.parentNode !== home) home.append(el);
 };
-if (scene) {
+// Everything in the frame rests while the frame is scrolled out of view or
+// the tab is hidden: the orbit loop stops and the CSS animations are paused.
+if (scene && !still) {
+  let orbiters = [], looping = false;
   const frame = (t) => {
-    if (!document.hidden) for (const el of scene.querySelectorAll(".orbiter")) place(el, still ? 0 : t);
-    if (!still) requestAnimationFrame(frame);
+    if (!awake || document.hidden) { looping = false; return; }
+    if (!orbiters[0]?.isConnected) orbiters = [...scene.querySelectorAll(".orbiter")];
+    for (const el of orbiters) place(el, t);
+    requestAnimationFrame(frame);
   };
-  requestAnimationFrame(frame);
+  const wake = () => { if (!looping && awake && !document.hidden) { looping = true; requestAnimationFrame(frame); } };
+  new IntersectionObserver(([e]) => {
+    awake = e.isIntersecting;
+    scene.classList.toggle("asleep", !awake);
+    wake();
+  }).observe(scene);
+  document.addEventListener("visibilitychange", wake);
+  wake();
 }
 
 // The knobs on each television work. Top: power. Bottom: next channel. A set

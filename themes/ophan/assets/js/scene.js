@@ -8,7 +8,7 @@ const DEFS = `<defs>
 <symbol id="crow" width="1" height="1" overflow="visible"><path d="M-7.6 3.6 L-5.4 -1.2 C-6.2 -5.2 -4.4 -9.2 -1.4 -11.2 C-0.2 -14 3 -15.4 5.4 -14 C6.8 -13.7 8.2 -13 9.6 -12.1 C8.4 -11.5 7.2 -11.2 6.2 -11.1 L6 -10.1 L5.3 -9.5 L5.8 -8.6 C5.7 -5.9 4.9 -3.6 3 -2.2 C1.5 -1.4 -1.5 -1.2 -3.4 -1.4 Z"/></symbol>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030102"/><stop offset=".7" stop-color="#1a0506"/><stop offset="1" stop-color="#6a1719"/></linearGradient>
 <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0d0f"/><stop offset=".22" stop-color="#0a0304" stop-opacity="0"/></linearGradient>
-<filter id="soft" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
+<filter id="soft" x="-20%" y="-80%" width="140%" height="260%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="9"/></filter>
 <clipPath id="lidclip"><path d="M-22 0 Q0 -17 22 0 Q0 17 -22 0Z"/></clipPath>
 <clipPath id="tvclip"><rect x="-51" y="-94" width="78" height="70" rx="13"/></clipPath>
 <radialGradient id="moonglow"><stop offset="0" stop-color="#e9d9c9" stop-opacity=".28"/><stop offset=".45" stop-color="#e0413f" stop-opacity=".08"/><stop offset="1" stop-color="#e0413f" stop-opacity="0"/></radialGradient>
@@ -22,7 +22,7 @@ const seeded = (seed) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
-export const draw = (seed) => {
+export const draw = (seed, opts = {}) => {
   const rand = seeded(seed);
   const rnd = (lo, hi) => lo + rand() * (hi - lo);
   const int = (k) => Math.floor(rand() * k);
@@ -74,7 +74,7 @@ export const draw = (seed) => {
   const m = [`<circle class="aura" cx="${mx}" cy="${my}" r="${R * 1.9}" fill="url(#glow)"/>`];
   let rays = "";
   for (let i = 0; i < 72; i++) {
-    const a = (i / 72) * Math.PI * 2, len = i % 4 === 0 ? 70 : i % 2 === 0 ? 36 : 16;
+    const a = (i / 72) * Math.PI * 2, len = i % 4 === 0 ? 34 : i % 2 === 0 ? 20 : 10;
     const [x1, y1] = pol(R + 14, a), [x2, y2] = pol(R + 14 + len, a);
     rays += `M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}`;
   }
@@ -119,7 +119,8 @@ export const draw = (seed) => {
     }
     for (let i = 0; i < 4; i++) {
       const p = phases[i];
-      const el = `<g class="orbiter" data-rx="${n(rx)}" data-ry="${n(ry)}" data-tilt="${n(tilt)}" data-p="${p.toFixed(3)}" data-period="${n(period)}"><path class="star" transform="rotate(${n(rnd(-20, 20))})" d="M0 -34 Q4 -4 34 0 Q4 4 0 34 Q-4 4 -34 0 Q-4 -4 0 -34Z"/>${eye(0, 0, 0.5, 0)}</g>`;
+      const tr = (tilt * Math.PI) / 180, ox = rx * Math.cos(p), oy = ry * Math.sin(p);
+      const el = `<g class="orbiter" transform="translate(${n(mx + ox * Math.cos(tr) - oy * Math.sin(tr))} ${n(my + ox * Math.sin(tr) + oy * Math.cos(tr))}) scale(${(1 + Math.sin(p) * 0.32).toFixed(3)})" data-rx="${n(rx)}" data-ry="${n(ry)}" data-tilt="${n(tilt)}" data-p="${p.toFixed(3)}" data-period="${n(period)}"><path class="star" transform="rotate(${n(rnd(-20, 20))})" d="M0 -34 Q4 -4 34 0 Q4 4 0 34 Q-4 4 -34 0 Q-4 -4 0 -34Z"/>${eye(0, 0, 0.5, 0)}</g>`;
       (Math.sin(p) < 0 ? back : front).push(el);
     }
   });
@@ -136,7 +137,7 @@ export const draw = (seed) => {
     const poles = [];
     for (let k = 0; k < 8; k++) {
       // evenly spaced along a tile line, so they recede in step with the floor
-      const z = 3.3 + k * 4, hf = rnd(0.97, 1.05), a = rnd(-2, 2);
+      const z = 5.3 + k * 4, hf = rnd(0.97, 1.05), a = rnd(-2, 2);
       const s = (F * 5 * hf) / z / 400, x = gx(side * 6, z), foot = gy(z);
       poles.push({ side, hf, wx: side * 6, z, s, x, foot, a, c: Math.cos((a * Math.PI) / 180), sn: Math.sin((a * Math.PI) / 180), lamp: z > 5 && z < 30 && rand() < 0.45 });
     }
@@ -214,13 +215,20 @@ export const draw = (seed) => {
   }
   // Televisions left out on the floor. Each is a boxy set seen slightly from
   // the side, with its own channel; none overlaps another or the road's centre.
+  // Five sets, always: every free floor tile is tried in a shuffled order and
+  // a set is placed only where its whole outline (aerial to feet, side panel
+  // included) is clear of the others on screen.
+  const cells = [];
+  for (const x of [-5, -3, -1, 1, 3, 5]) for (const z of opts.inner ? [8.3, 10.3, 12.3, 14.3, 16.3] : [4.3, 6.3, 8.3, 10.3, 12.3]) cells.push([x, z]);
+  for (let i = cells.length - 1; i > 0; i--) { const k = int(i + 1); [cells[i], cells[k]] = [cells[k], cells[i]]; }
   const sets = [];
-  for (let tries = 0; sets.length < 5 && tries < 800; tries++) {
-    // on the centre of a floor tile, square to the grid
-    const z = 4.3 + 2 * int(5), x = (sets.length % 2 ? 1 : -1) * (1 + 2 * int(2)), s = F / z / 105;
-    const px = gx(x, z), py = gy(z), w = 150 * s;
-    if (sets.some((t) => Math.abs(t.px - px) < (t.w + w) * 0.62 && Math.abs(t.py - py) < (t.w + w) * 0.5)) continue;
-    sets.push({ z, px, py, w, s, side: x < 0 ? 1 : -1, ch: int(18), a: 0 });
+  for (const [x, z] of cells) {
+    if (sets.length === 5) break;
+    const s = F / z / 105, px = gx(x, z), py = gy(z), side = x < 0 ? 1 : -1;
+    const box = { l: px - (side < 0 ? 96 : 70) * s, r: px + (side > 0 ? 96 : 70) * s, t: py - 196 * s, b: py + 4 * s };
+    if (box.l < 6 || box.r > 1594) continue;
+    if (sets.some((t) => box.l < t.box.r + 6 && box.r > t.box.l - 6 && box.t < t.box.b + 4 && box.b > t.box.t - 4)) continue;
+    sets.push({ z, px, py, s, side, box, ch: int(18), a: 0 });
   }
   sets.sort((a, b) => b.z - a.z);
   for (const t of sets) {
@@ -253,7 +261,7 @@ export const draw = (seed) => {
 <g class="ch c17"><text class="big" x="-12" y="-45" text-anchor="middle">11</text></g>
 <rect class="hold" x="-51" y="-94" width="78" height="70"/>
 <rect class="glass" x="-51" y="-94" width="78" height="70" rx="13"/></g>
-<circle class="led" cx="36" cy="-96" r="2.2"/><g class="btn"><circle class="tvknob" cx="48" cy="-84" r="7"/><path class="mark" d="M48 -89v5"/><circle class="hit power" cx="48" cy="-84" r="11"><title>power</title></circle></g><g class="btn"><circle class="tvknob" cx="48" cy="-62" r="7"/><path class="mark" d="M48 -62h5"/><circle class="hit chan" cx="48" cy="-62" r="11"><title>channel</title></circle></g><path class="grille" d="M40 -44h17M40 -38h17M40 -32h17M40 -26h17"/>
+<circle class="led" cx="36" cy="-96" r="2.2"/><g class="btn"><circle class="tvknob" cx="48" cy="-84" r="7"/><path class="mark" d="M48 -89v5"/><circle class="hit power" cx="48" cy="-84" r="13"><title>power</title></circle></g><g class="btn"><circle class="tvknob" cx="48" cy="-62" r="7"/><path class="mark" d="M48 -62h5"/><circle class="hit chan" cx="48" cy="-62" r="13"><title>channel</title></circle></g><path class="grille" d="M40 -44h17M40 -38h17M40 -32h17M40 -26h17"/>
 <path class="aerial" d="M${d / 2 - 3} -116 L${d / 2 - 34} -172 M${d / 2 + 3} -116 L${d / 2 + 26} -180"/><circle class="tip" cx="${d / 2 - 34}" cy="-172" r="2.6"/><circle class="tip" cx="${d / 2 + 26}" cy="-180" r="2.6"/><path class="base" d="M${d / 2 - 10} -114 a10 7 0 0 1 20 0z"/>
 <circle class="tvglow" cx="-12" cy="-59" r="95" fill="url(#glow)"/></g></g>`);
   }
