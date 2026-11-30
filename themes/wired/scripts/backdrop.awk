@@ -7,8 +7,6 @@
 
 # each row runs to its own vanishing point, out at the side of the page
 function px(r, x, z) { return VXR[r] + F * x / z }
-function top(z) { return VY - F * (H - CAM) / z }
-function sc(z) { return F * H / z / 400 }
 function depth(z) { return z < 5 ? "near" : (z < 20 ? "mid" : "far") }
 function f(n) { return sprintf("%.1f", n) }
 function rnd(lo, hi) { return lo + rand() * (hi - lo) }
@@ -84,18 +82,26 @@ BEGIN {
     d = rnd(z0lo[r], z0hi[r])
     for (k = 1; k <= n[r]; k++) {
       if (k > 1) d *= rnd(glo[r], ghi[r])
-      Z[r, k] = d; S[r, k] = sc(d); X[r, k] = px(r, rx[r] + rnd(-.5, .5), d); T[r, k] = top(d)
-      # most lean a little, every fifth one badly
-      A[r, k] = ((r * 6 + k) % 5 == 0) ? rnd(-16, 16) : rnd(-6, 6)
+      # heights differ by up to double, poles stray well off their line
+      hf = rnd(.7, 1.4)
+      Z[r, k] = d; S[r, k] = F * H * hf / d / 400; X[r, k] = px(r, rx[r] + rnd(-1.3, 1.3), d); T[r, k] = VY - F * (H * hf - CAM) / d
+      # all lean, one in four badly
+      A[r, k] = (rand() < .25) ? rnd(-20, 20) : rnd(-9, 9)
       C[r, k] = cos(A[r, k] * 3.14159265 / 180); N[r, k] = sin(A[r, k] * 3.14159265 / 180)
     }
   }
 
-  # two transformer cans, and two streetlights leaning out over the road
-  # (the value is how far into its flicker cycle each lamp starts)
-  TX[1, 3] = 1; TX[2, 4] = 1
-  LAMP[1, 2] = 3.2; LU[1, 2] = 84;  LSYM[1, 2] = "lamp"
-  LAMP[2, 3] = 9.7; LU[2, 3] = -24; LSYM[2, 3] = "lampL"
+  # fixtures land wherever: transformer cans on about a quarter of the poles,
+  # streetlights on about a third of the ones far enough to see, leaning out
+  # either way, each lamp starting at its own point in the flicker cycle
+  for (r = 1; r <= nrow; r++)
+    for (k = 1; k <= n[r]; k++) {
+      if (rand() < .25) TX[r, k] = 1
+      if (Z[r, k] > 2.5 && Z[r, k] < 40 && rand() < .35) {
+        LAMP[r, k] = rnd(.1, 16)
+        if (rand() < .5) { LU[r, k] = 84; LSYM[r, k] = "lamp" } else { LU[r, k] = -24; LSYM[r, k] = "lampL" }
+      }
+    }
 
   print "<svg class=\"backdrop\" viewBox=\"0 0 1600 1000\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\" focusable=\"false\">"
   print "  <defs>"
