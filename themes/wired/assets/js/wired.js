@@ -1,3 +1,5 @@
+import { draw } from "./backdrop.js";
+
 // Sparks and the radio in the backdrop and status bar, the terminals they
 // open, the clock, and the filter on the blog list.
 const clock = document.querySelector(".clock");
@@ -15,19 +17,67 @@ const spark = async (run) => {
   const path = back ? [{ strokeDashoffset: -1, opacity: 1 }, { strokeDashoffset: 0.1, opacity: 1 }] : [{ strokeDashoffset: 0.1, opacity: 1 }, { strokeDashoffset: -1, opacity: 1 }];
   for (const s of spans) await s.animate(path, { duration: per, easing: "linear" }).finished;
 };
-const runs = still ? [] : [...document.querySelectorAll(".backdrop .run")];
-for (const run of runs) {
-  (async () => {
-    await wait(Math.random() * 6000);
-    for (;;) {
-      if (!document.hidden) await spark(run);
-      await wait(2000 + Math.random() * 14000);
-    }
-  })();
-}
+let runs = [];
+const startSparks = () => {
+  runs = still ? [] : [...document.querySelectorAll(".backdrop .run")];
+  for (const run of runs) {
+    (async () => {
+      await wait(Math.random() * 6000);
+      // a redrawn scene replaces the run; the old loop ends with it
+      while (run.isConnected) {
+        if (!document.hidden) await spark(run);
+        await wait(2000 + Math.random() * 14000);
+      }
+    })();
+  }
+};
 const burst = () => {
   for (const run of runs) if (Math.random() < 0.25) spark(run);
 };
+
+// The scene: seed 16 unless this session re-entered the wired.
+const backdrop = document.querySelector(".backdrop");
+const seedLabel = document.querySelector(".margin .seed");
+const render = (seed) => {
+  if (!backdrop) return;
+  backdrop.innerHTML = draw(seed);
+  if (seedLabel) seedLabel.textContent = `seed ${seed}`;
+  startSparks();
+};
+render(Number(sessionStorage.getItem("wired-seed")) || 16);
+
+// "re-enter the wired": the screen switches off like a CRT, collapsing to a
+// line and then a point, and comes back on in a world drawn from a new seed.
+const reenter = document.querySelector(".reenter");
+if (reenter && backdrop) {
+  reenter.addEventListener("click", async () => {
+    const seed = 1 + Math.floor(Math.random() * 65535);
+    sessionStorage.setItem("wired-seed", seed);
+    if (still) return render(seed);
+    reenter.disabled = true;
+    const body = document.body;
+    body.style.transformOrigin = `50% ${scrollY + innerHeight / 2}px`;
+    await body.animate([
+      { transform: "scale(1, 1)", filter: "brightness(1)" },
+      { transform: "scale(1, .006)", filter: "brightness(3)", offset: 0.55 },
+      { transform: "scale(0, .004)", filter: "brightness(6)" },
+    ], { duration: 420, easing: "ease-in", fill: "forwards" }).finished;
+    render(seed);
+    await wait(260);
+    const on = body.animate([
+      { transform: "scale(0, .004)", filter: "brightness(6)" },
+      { transform: "scale(1, .006)", filter: "brightness(3)", offset: 0.35 },
+      { transform: "scale(1, 1.02)", filter: "brightness(1.4)", offset: 0.8 },
+      { transform: "scale(1, 1)", filter: "brightness(1)" },
+    ], { duration: 520, easing: "ease-out" });
+    body.getAnimations().forEach((a) => a !== on && a.cancel());
+    await on.finished;
+    body.style.transformOrigin = "";
+    reenter.disabled = false;
+    document.documentElement.classList.add("interfere");
+    setTimeout(() => document.documentElement.classList.remove("interfere"), 420);
+  });
+}
 
 // A terminal window: types its lines out, can ask for one reply, closes on
 // its button or Escape. One per name; opening it again brings it back.
