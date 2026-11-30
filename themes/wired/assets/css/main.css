@@ -1,4 +1,8 @@
-/* wired: rose on khaki, dithered panels, nothing that moves */
+/* wired: rose on khaki, dithered panels, pixel type */
+
+/* both fonts are served from this site, OFL licences next to them in /fonts */
+@font-face { font-family: "VT323"; src: url("/fonts/VT323-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Departure Mono"; src: url("/fonts/DepartureMono-Regular.woff2") format("woff2"); font-display: swap; }
 
 :root {
   --bg: #0a0608;
@@ -14,8 +18,9 @@
   --rose: #e7a3b3;
   --violet: #a68fae;
   --teal: #93ab9c;
-  --serif: Times, "Times New Roman", "Liberation Serif", "Noto Serif", serif;
-  --mono: ui-monospace, "JetBrains Mono", "Iosevka", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --serif: "VT323", ui-monospace, monospace;
+  --mono: "Departure Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+  --pixel: "VT323", ui-monospace, monospace;
   --measure: 72ch;
   --radius: 0;
   --wide: .28em;
@@ -36,7 +41,7 @@ body {
   background: radial-gradient(120% 70% at 50% 0%, #2a1119 0%, rgba(42,17,25,.55) 50%, transparent 100%), var(--bg);
   background-attachment: fixed;
   color: var(--fg);
-  font: 14.5px/1.8 var(--mono);
+  font: 13.5px/1.8 var(--mono);
   letter-spacing: .03em;
   overflow-x: hidden;
 }
@@ -103,7 +108,7 @@ a:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px dashe
     position: fixed;
     top: 50%;
     writing-mode: vertical-rl;
-    font: 10px/1 var(--mono);
+    font: 14px/1 var(--pixel);
     letter-spacing: .38em;
     text-transform: uppercase;
     color: var(--dim);
@@ -127,8 +132,8 @@ a:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px dashe
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  font: 10px/1.4 var(--mono);
-  letter-spacing: var(--wide);
+  font: 15px/1.2 var(--pixel);
+  letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--dim);
 }
@@ -443,13 +448,13 @@ h1 { text-shadow: calc(-1px - var(--near, 0) * 5px) 0 rgba(210,115,138,.55), cal
   border: 1px solid var(--line-2);
   border-top: 2px solid var(--red);
   box-shadow: #000 0 6px 14px;
-  font: 12px/1.7 var(--mono);
+  font: 17px/1.35 var(--pixel);
   color: var(--fg);
   animation: term-in .18s steps(3) 1;
 }
 .term-hello { left: 18px; }
 .term-signal { right: 18px; }
-.term header { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 4px 10px; background: var(--bg-3); font-size: 10px; letter-spacing: var(--wide); text-transform: uppercase; color: var(--red); }
+.term header { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 4px 10px; background: var(--bg-3); font-size: 14px; letter-spacing: var(--wide); text-transform: uppercase; color: var(--red); }
 .term-x { background: none; border: 0; color: var(--fg-2); font: 16px/1 var(--mono); padding: 2px 6px; }
 .term-x:hover, .term-x:focus-visible { color: var(--red); }
 .term pre { margin: 0; padding: 10px 12px 4px; white-space: pre-wrap; font: inherit; min-height: 3em; }
@@ -495,5 +500,5 @@ a, button, summary, label, .knob, [role="slider"] { cursor: url("data:image/svg+
 input, textarea { cursor: text; }
 
 /* >_ : opens the terminal again, any time */
-.term-open { background: none; border: 1px solid var(--line-2); color: var(--red); font: 10px/1 var(--mono); letter-spacing: .1em; padding: 3px 6px; }
+.term-open { background: none; border: 1px solid var(--line-2); color: var(--red); font: 14px/1 var(--pixel); letter-spacing: .1em; padding: 3px 6px; }
 .term-open:hover, .term-open:focus-visible { border-color: var(--red); background: var(--red); color: #000; outline: none; }
