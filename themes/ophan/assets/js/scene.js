@@ -50,7 +50,7 @@ export const draw = (seed) => {
       tiles += `M${n(gx(xi * 2, z0))} ${n(gy(z0))}L${n(gx(xi * 2 + 2, z0))} ${n(gy(z0))}L${n(gx(xi * 2 + 2, z1))} ${n(gy(z1))}L${n(gx(xi * 2, z1))} ${n(gy(z1))}Z`;
     }
   }
-  o.push(`<rect x="0" y="${HZ}" width="1600" height="300" fill="#070203"/><path class="tiles" d="${tiles}"/><rect x="0" y="${HZ}" width="1600" height="300" fill="url(#haze)"/><rect class="horizon" x="0" y="${HZ - 1}" width="1600" height="2"/>`);
+  o.push(`<rect x="0" y="${HZ}" width="1600" height="300" fill="#070203"/><path class="tiles" d="${tiles}"/><ellipse class="pool" cx="800" cy="${n(gy(9))}" rx="520" ry="46" fill="url(#glow)"/><rect x="0" y="${HZ}" width="1600" height="300" fill="url(#haze)"/><rect class="horizon" x="0" y="${HZ - 1}" width="1600" height="2"/>`);
 
   // the machine, hanging over the vanishing point
   const mx = CX, my = 228, R = 178;
@@ -97,9 +97,13 @@ export const draw = (seed) => {
     const rot = `transform="rotate(${n(tilt)} ${mx} ${my})"`;
     back.push(`<path class="hoop far" ${rot} d="M${n(mx - rx)} ${my}A${n(rx)} ${n(ry)} 0 0 1 ${n(mx + rx)} ${my}"/>`);
     front.push(`<path class="hoop" ${rot} d="M${n(mx - rx)} ${my}A${n(rx)} ${n(ry)} 0 0 0 ${n(mx + rx)} ${my}"/>`);
-    const period = rnd(46, 70) * (ri ? -1 : 1), start = rnd(0, Math.PI * 2);
+    const period = rnd(46, 70) * (ri ? -1 : 1), phases = [];
+    while (phases.length < 4) {
+      const c = rnd(0, Math.PI * 2);
+      if (phases.every((q) => Math.abs(Math.atan2(Math.sin(c - q), Math.cos(c - q))) > 0.95)) phases.push(c);
+    }
     for (let i = 0; i < 4; i++) {
-      const p = start + (i / 4) * Math.PI * 2 + rnd(-0.25, 0.25);
+      const p = phases[i];
       const el = `<g class="orbiter" data-rx="${n(rx)}" data-ry="${n(ry)}" data-tilt="${n(tilt)}" data-p="${p.toFixed(3)}" data-period="${n(period)}"><path class="star" transform="rotate(${n(rnd(-20, 20))})" d="M0 -34 Q4 -4 34 0 Q4 4 0 34 Q-4 4 -34 0 Q-4 -4 0 -34Z"/>${eye(0, 0, 0.5, 0)}</g>`;
       (Math.sin(p) < 0 ? back : front).push(el);
     }
@@ -116,9 +120,10 @@ export const draw = (seed) => {
   const rows = [-1, 1].map((side) => {
     const poles = [];
     for (let k = 0; k < 8; k++) {
-      const z = 2.4 * 1.52 ** k * rnd(0.93, 1.07), hf = rnd(0.85, 1.2), a = rnd(-5, 5);
-      const s = (F * 5 * hf) / z / 400, x = gx(side * (5.6 + rnd(-0.4, 0.4)), z), foot = gy(z);
-      poles.push({ z, s, x, foot, a, c: Math.cos((a * Math.PI) / 180), sn: Math.sin((a * Math.PI) / 180), lamp: z > 3 && z < 30 && rand() < 0.4 });
+      // evenly spaced along a tile line, so they recede in step with the floor
+      const z = 3.3 + k * 4, hf = rnd(0.97, 1.05), a = rnd(-2, 2);
+      const s = (F * 5 * hf) / z / 400, x = gx(side * 6, z), foot = gy(z);
+      poles.push({ z, s, x, foot, a, c: Math.cos((a * Math.PI) / 180), sn: Math.sin((a * Math.PI) / 180), lamp: z > 5 && z < 30 && rand() < 0.45 });
     }
     return poles;
   });
@@ -126,7 +131,7 @@ export const draw = (seed) => {
     const dx = (AU[i] - 30) * p.s, dy = (AV[i] - 400) * p.s;
     return [p.x + dx * p.c - dy * p.sn, p.foot + dx * p.sn + dy * p.c];
   };
-  const cls = (z) => (z < 5 ? "near" : z < 14 ? "mid" : "far");
+  const cls = (z) => (z < 8 ? "near" : z < 20 ? "mid" : "far");
   const wire = (p, q, i, c, sagK) => {
     const [ax, ay] = pt(p, i), [bx, by] = pt(q, i), sag = (26 * (p.s + q.s) + 3) * sagK;
     return { d: `M${n(ax)} ${n(ay)} Q ${n((ax + bx) / 2)} ${n(Math.max(ay, by) + sag)} ${n(bx)} ${n(by)}`, ax, ay, bx, by, cy: Math.max(ay, by) + sag, c };
@@ -135,6 +140,8 @@ export const draw = (seed) => {
   for (const poles of rows) {
     for (let k = 7; k >= 0; k--) {
       const p = poles[k];
+      // its reflection in the polished floor, and the shadow where it stands
+      o.push(`<use class="pole refl" href="#pole" transform="translate(${n(p.x - 30 * p.s)} ${n(p.foot + 400 * p.s * 0.55)}) scale(${p.s.toFixed(3)} ${(-p.s * 0.55).toFixed(3)})"/><ellipse class="foot" cx="${n(p.x)}" cy="${n(p.foot)}" rx="${n(34 * p.s)}" ry="${n(7 * p.s)}"/>`);
       o.push(`<use class="pole ${cls(p.z)}" href="#pole" transform="rotate(${n(p.a)} ${n(p.x)} ${n(p.foot)}) translate(${n(p.x - 30 * p.s)} ${n(p.foot - 400 * p.s)}) scale(${p.s.toFixed(3)})"/>`);
       if (p.lamp) {
         const [lx, ly] = pt(p, 0);
@@ -166,10 +173,11 @@ export const draw = (seed) => {
   // the side, with its own channel; none overlaps another or the road's centre.
   const sets = [];
   for (let tries = 0; sets.length < 5 && tries < 800; tries++) {
-    const z = rnd(4.6, 12), x = (sets.length % 2 ? 1 : -1) * rnd(2.2, 5.6), s = F / z / 105;
+    // on the centre of a floor tile, square to the grid
+    const z = 4.3 + 2 * int(5), x = (sets.length % 2 ? 1 : -1) * (1 + 2 * int(2)), s = F / z / 105;
     const px = gx(x, z), py = gy(z), w = 150 * s;
     if (sets.some((t) => Math.abs(t.px - px) < (t.w + w) * 0.62 && Math.abs(t.py - py) < (t.w + w) * 0.5)) continue;
-    sets.push({ z, px, py, w, s, side: x < 0 ? 1 : -1, ch: int(8), a: rnd(-5, 5) });
+    sets.push({ z, px, py, w, s, side: x < 0 ? 1 : -1, ch: int(16), a: 0 });
   }
   sets.sort((a, b) => b.z - a.z);
   for (const t of sets) {
@@ -190,9 +198,17 @@ export const draw = (seed) => {
 <g class="ch c5"><path class="wave" pathLength="1" d="M-51 -59 q6 -26 13 0 t13 0 t13 0 t13 0 t13 0 t13 0"/></g>
 <g class="ch c6"><rect class="ball" x="-51" y="-94" width="12" height="12"/></g>
 <g class="ch c7"><text text-anchor="middle"><tspan x="-12" y="-62">NO</tspan><tspan x="-12" y="-48">SIGNAL</tspan></text></g>
+<g class="ch c8"><g transform="translate(-12 -59)"><rect class="tun" x="-30" y="-26" width="60" height="52"/><rect class="tun t2" x="-30" y="-26" width="60" height="52"/><rect class="tun t3" x="-30" y="-26" width="60" height="52"/></g></g>
+<g class="ch c9"><path class="ecg" pathLength="1" d="M-51 -59 h20 l5 -20 l6 38 l5 -26 l4 8 h38"/></g>
+<g class="ch c10"><path class="rain" d="M-46 -94v70M-35 -94v70M-24 -94v70M-13 -94v70M-2 -94v70M9 -94v70M20 -94v70"/></g>
+<g class="ch c11"><g transform="translate(-12 -59)"><circle r="28"/><circle r="14"/><g class="sweep"><path d="M0 0 L0 -28"/></g></g></g>
+<g class="ch c12"><text class="tick" y="-54">BE NOT AFRAID ✦ THE LINE IS OPEN ✦ WE ARE HERE ✦</text></g>
+<g class="ch c13"><g transform="translate(-12 -59)"><path class="pulse" d="M0 -30 Q4 -4 30 0 Q4 4 0 30 Q-4 4 -30 0 Q-4 -4 0 -30Z"/></g></g>
+<g class="ch c14"><path class="chk" d="M-64 -94h13v14h-13zM-38 -94h13v14h-13zM-12 -94h13v14h-13zM14 -94h13v14h-13zM-51 -80h13v14h-13zM-25 -80h13v14h-13zM1 -80h13v14h-13zM27 -80h13v14h-13zM-64 -66h13v14h-13zM-38 -66h13v14h-13zM-12 -66h13v14h-13zM14 -66h13v14h-13zM-51 -52h13v14h-13zM-25 -52h13v14h-13zM1 -52h13v14h-13zM27 -52h13v14h-13zM-64 -38h13v14h-13zM-38 -38h13v14h-13zM-12 -38h13v14h-13zM14 -38h13v14h-13z"/></g>
+<g class="ch c15"><text class="big" x="-12" y="-45" text-anchor="middle">16</text></g>
 <rect class="hold" x="-51" y="-94" width="78" height="70"/>
 <rect class="glass" x="-51" y="-94" width="78" height="70" rx="13"/></g>
-<circle class="tvknob" cx="48" cy="-84" r="7"/><circle class="tvknob" cx="48" cy="-62" r="7"/><path class="grille" d="M40 -44h17M40 -38h17M40 -32h17M40 -26h17"/>
+<circle class="tvknob" cx="48" cy="-84" r="7"/><circle class="tvknob" cx="48" cy="-62" r="7"/><path class="mark" d="M48 -89v5M48 -62h5"/><circle class="led" cx="36" cy="-96" r="2.2"/><circle class="hit power" cx="48" cy="-85" r="12"><title>power</title></circle><circle class="hit chan" cx="48" cy="-61" r="12"><title>channel</title></circle><path class="grille" d="M40 -44h17M40 -38h17M40 -32h17M40 -26h17"/>
 <path class="aerial" d="M${d / 2 - 3} -116 L${d / 2 - 34} -172 M${d / 2 + 3} -116 L${d / 2 + 26} -180"/><circle class="tip" cx="${d / 2 - 34}" cy="-172" r="2.6"/><circle class="tip" cx="${d / 2 + 26}" cy="-180" r="2.6"/><path class="base" d="M${d / 2 - 10} -114 a10 7 0 0 1 20 0z"/>
 <circle class="tvglow" cx="-12" cy="-59" r="95" fill="url(#glow)"/></g></g>`);
   }

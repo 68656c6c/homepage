@@ -200,12 +200,12 @@ if (input) {
 // at random: changes channel, loses vertical hold, jitters, dims, or switches
 // off for a while and comes back somewhere else on the dial.
 const haunt = (tv) => {
-  const pick = () => { tv.dataset.ch = (Number(tv.dataset.ch) + 1 + Math.floor(Math.random() * 7)) % 8; };
-  const briefly = async (cls, ms) => { tv.classList.add(cls); await wait(ms); tv.classList.remove(cls); };
+  const pick = () => { tv.dataset.ch = (Number(tv.dataset.ch) + 1 + Math.floor(Math.random() * 15)) % 16; };
+  const briefly = async (cls, ms) => { tv.classList.add(cls); await wait(ms); if (!(cls === "off" && tv.dataset.held)) tv.classList.remove(cls); };
   (async () => {
     await wait(Math.random() * 6000);
     while (tv.isConnected) {
-      if (!document.hidden) {
+      if (!document.hidden && !tv.dataset.held) {
         const r = Math.random();
         if (r < 0.34) { await briefly("switching", 110); pick(); }
         else if (r < 0.5) await briefly("rolling", 1500);
@@ -263,3 +263,20 @@ if (scene) {
   };
   requestAnimationFrame(frame);
 }
+
+// The knobs on each television work. Top: power. Bottom: next channel. A set
+// you have switched off stays off until you turn it on again.
+scene?.addEventListener("click", (e) => {
+  const hit = e.target.closest?.(".hit"), tv = hit?.closest(".tv");
+  if (!tv) return;
+  if (hit.classList.contains("power")) {
+    const off = tv.classList.toggle("off");
+    if (off) tv.dataset.held = "1"; else delete tv.dataset.held;
+  } else {
+    tv.classList.remove("off");
+    delete tv.dataset.held;
+    tv.dataset.ch = (Number(tv.dataset.ch) + 1) % 16;
+    tv.classList.add("switching");
+    setTimeout(() => tv.classList.remove("switching"), 120);
+  }
+});
