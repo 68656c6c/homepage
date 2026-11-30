@@ -8,6 +8,7 @@ const DEFS = `<defs>
 <symbol id="crow" width="1" height="1" overflow="visible"><path d="M-7.6 3.6 L-5.4 -1.2 C-6.2 -5.2 -4.4 -9.2 -1.4 -11.2 C-0.2 -14 3 -15.4 5.4 -14 C6.8 -13.7 8.2 -13 9.6 -12.1 C8.4 -11.5 7.2 -11.2 6.2 -11.1 L6 -10.1 L5.3 -9.5 L5.8 -8.6 C5.7 -5.9 4.9 -3.6 3 -2.2 C1.5 -1.4 -1.5 -1.2 -3.4 -1.4 Z"/></symbol>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030102"/><stop offset=".7" stop-color="#1a0506"/><stop offset="1" stop-color="#6a1719"/></linearGradient>
 <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0d0f"/><stop offset=".22" stop-color="#0a0304" stop-opacity="0"/></linearGradient>
+<clipPath id="lidclip"><path d="M-22 0 Q0 -17 22 0 Q0 17 -22 0Z"/></clipPath>
 <clipPath id="tvclip"><rect x="-51" y="-94" width="78" height="70" rx="13"/></clipPath>
 <radialGradient id="glow"><stop offset="0" stop-color="#ff8a80" stop-opacity=".5"/><stop offset="1" stop-color="#e0413f" stop-opacity="0"/></radialGradient>
 </defs>`;
@@ -54,7 +55,7 @@ export const draw = (seed) => {
   // the machine, hanging over the vanishing point
   const mx = CX, my = 228, R = 178;
   const pol = (r, a) => [mx + r * Math.cos(a), my + r * Math.sin(a)];
-  const eye = (x, y, s, rot) => `<g class="eye" style="--d:-${n(rnd(0, 19))}s" transform="translate(${n(x)} ${n(y)}) rotate(${n(rot)}) scale(${s.toFixed(2)})"><path class="lid" d="M-22 0 Q0 -17 22 0 Q0 17 -22 0Z"/><g class="ball"><circle class="iris" r="8.5"/><circle class="pupil" r="3.6"/></g></g>`;
+  const eye = (x, y, s, rot) => `<g class="eye" style="--d:-${n(rnd(0, 19))}s" transform="translate(${n(x)} ${n(y)}) rotate(${n(rot)}) scale(${s.toFixed(2)})"><path class="lid" d="M-22 0 Q0 -17 22 0 Q0 17 -22 0Z"/><g clip-path="url(#lidclip)"><g class="ball"><circle class="iris" r="7.5"/><circle class="pupil" r="3.2"/></g></g><path class="rim" d="M-22 0 Q0 -17 22 0 Q0 17 -22 0Z"/></g>`;
   const m = [`<circle class="aura" cx="${mx}" cy="${my}" r="${R * 1.9}" fill="url(#glow)"/>`];
   let rays = "";
   for (let i = 0; i < 72; i++) {
