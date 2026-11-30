@@ -406,7 +406,8 @@ h1 { text-shadow: -1px 0 rgba(210,115,138,.55), 1px 0 rgba(120,190,180,.3); }
 @media (max-width: 760px) { .tuner .needle, .tuner .heard { display: none; } }
 
 /* the dial: drag, scroll or arrow keys. A notch shows where it points. */
-.radio { display: inline-flex; align-items: center; gap: .9em; }
+.radio { display: inline-flex; align-items: center; gap: .8em; }
+.dial-read, .dial-rest { display: inline-flex; align-items: center; gap: .7em; }
 .knob {
   --turn: -150deg;
   position: relative;
@@ -478,3 +479,4 @@ h1 { text-shadow: -1px 0 rgba(210,115,138,.55), 1px 0 rgba(120,190,180,.3); }
 }
 .site-footer .reenter:hover, .site-footer .reenter:focus-visible { background: var(--red); color: #000; outline: none; }
 .site-footer .reenter:disabled { opacity: .5; cursor: wait; }
+@media (max-width: 480px) { .clock { display: none; } }

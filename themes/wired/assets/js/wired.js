@@ -55,24 +55,34 @@ if (reenter && backdrop) {
     sessionStorage.setItem("wired-seed", seed);
     if (still) return render(seed);
     reenter.disabled = true;
-    const body = document.body;
-    body.style.transformOrigin = `50% ${scrollY + innerHeight / 2}px`;
-    await body.animate([
+    // Each layer collapses on its own toward the middle of the screen; a
+    // transform on <body> would unpin the fixed backdrop and make it jump.
+    const layers = [backdrop, ...document.querySelectorAll(".margin, .site-header, main, .site-footer, .term")];
+    for (const el of layers) {
+      const box = el.getBoundingClientRect();
+      // the backdrop is an <svg>: its own units, but always the full screen
+      el.style.transformOrigin = el === backdrop ? "50% 50%" : `${innerWidth / 2 - box.left}px ${innerHeight / 2 - box.top}px`;
+    }
+    const play = (frames, options) => Promise.all(layers.map((el) => el.animate(frames, options).finished));
+    const off = [
       { transform: "scale(1, 1)", filter: "brightness(1)" },
       { transform: "scale(1, .006)", filter: "brightness(3)", offset: 0.55 },
       { transform: "scale(0, .004)", filter: "brightness(6)" },
-    ], { duration: 420, easing: "ease-in", fill: "forwards" }).finished;
+    ];
+    await play(off, { duration: 420, easing: "ease-in", fill: "forwards" });
+    // the new world is drawn while the screen is dark, so it comes on whole
     render(seed);
     await wait(260);
-    const on = body.animate([
+    const on = [
       { transform: "scale(0, .004)", filter: "brightness(6)" },
       { transform: "scale(1, .006)", filter: "brightness(3)", offset: 0.35 },
       { transform: "scale(1, 1.02)", filter: "brightness(1.4)", offset: 0.8 },
       { transform: "scale(1, 1)", filter: "brightness(1)" },
-    ], { duration: 520, easing: "ease-out" });
-    body.getAnimations().forEach((a) => a !== on && a.cancel());
-    await on.finished;
-    body.style.transformOrigin = "";
+    ];
+    const coming = play(on, { duration: 520, easing: "ease-out" });
+    for (const el of layers) el.getAnimations().filter((a) => a.effect.getKeyframes().length === 3).forEach((a) => a.cancel());
+    await coming;
+    for (const el of layers) el.style.transformOrigin = "";
     reenter.disabled = false;
     document.documentElement.classList.add("interfere");
     setTimeout(() => document.documentElement.classList.remove("interfere"), 420);
@@ -226,9 +236,15 @@ if (tuner) {
   const turn = (to) => {
     manualUntil = Date.now() + 30000;
     target = null;
-    f = Math.min(hi, Math.max(lo, Math.round(to * 10) / 10));
-    const s = near(f);
-    if (s !== undefined) { f = s; show(); catchSignal(s); }
+    const from = f;
+    const to2 = Math.min(hi, Math.max(lo, Math.round(to * 10) / 10));
+    // a station the dial passes over on its way catches it, so a quick
+    // drag can't sweep straight past one
+    const s = Object.keys(stations).map(Number)
+      .filter((x) => x !== from && (x - from) * (x - to2) <= 0)
+      .sort((a, b) => Math.abs(a - from) - Math.abs(b - from))[0];
+    f = s ?? to2;
+    if (s !== undefined) { show(); catchSignal(s); }
     else { if (tuner.classList.contains("locked")) release(); lastCaught = null; show(); }
   };
 
