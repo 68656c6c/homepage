@@ -6,21 +6,19 @@ label: nixos
 stack: [nix, home-manager, github actions, sops]
 repo: https://github.com/68656c6c/celestial
 toc: true
-description: "My NixOS setup and the ideas behind it: machines discovered from folders, facts stated once, secrets that switch features on, and hosts that never compile anything."
+description: "My NixOS setup: one flake for a desktop and three laptops, where hosts are folders, secrets turn features on, and no machine ever compiles anything."
 ---
-Celestial is the repository that defines every machine I use day to day: one desktop and three laptops, all NixOS, all built from a single flake. The hosts are named after moons and goddesses (io, ganymedes, nymphe, aphrodite) because I needed names and Jupiter had plenty.
+Celestial is the repository behind every machine I use day to day: one desktop and three laptops, all NixOS, all from one flake. They're named io, ganymedes, nymphe and aphrodite. I needed names and Jupiter has plenty of moons.
 
-This page is about the design: which decisions the structure rests on and what each one costs. The procedures (installing, keys, Secure Boot) are in the [README](https://github.com/68656c6c/celestial#readme).
+This page is about how it's put together and why. Installing, keys and Secure Boot are covered in the [README](https://github.com/68656c6c/celestial#readme).
 
-## The problem
+## Why
 
-Four machines drift. A package installed on one, a tweak on another, a laptop that hasn't been updated in a month because it lives in a drawer. Configuration management tools fix the *what* but not the *when*: something still has to run on each machine, and it still has to build.
+With four machines, they drift apart. Something gets installed on one and not the others, a setting gets changed on another, and a laptop that sits in a drawer for a month is a month behind. I wanted all of them described by the same repository, so a change made once ends up everywhere. I also didn't want any of them compiling things, because a laptop on battery shouldn't be building a kernel.
 
-I wanted three things. Every machine described by the same repository. A change made once and picked up everywhere. And no machine ever compiling anything, because a laptop on battery should not be building a kernel.
+## A host is a folder
 
-## Hosts are folders
-
-`flake.nix` doesn't keep a list of hosts. Every folder under `system/per_host/` is one, and `mkHost` builds each with the same layers:
+`flake.nix` doesn't keep a list of hosts. Every folder under `system/per_host/` is a host, and `mkHost` builds each one from the same layers:
 
 ```
 system/                     baseline every machine gets
@@ -31,11 +29,11 @@ imports/                    third-party modules (home-manager, sops-nix, disko, 
 overlays/                   newer versions of a few apps, plus my own packages as pkgs.diy
 ```
 
-Adding a machine is creating a folder. CI asks the flake for `nixosConfigurations`, gets the folder names back and builds one job per host. There is nothing to keep in sync, which also means the folder name is load-bearing: rename it and you've renamed the machine.
+Adding a machine means adding a folder. CI asks the flake for `nixosConfigurations`, gets the folder names back and builds a job for each. There's no list to keep in sync. The catch is that the folder name is the machine's name, so renaming the folder renames the machine.
 
-## Facts stated once
+## Facts about a machine, written down once
 
-The most useful pattern in the repo is `host.*` options in `diy-modules/`. A machine's facts are written down once, in its own folder, and everything else reads them back:
+Each machine's details are `host.*` options set in its own folder, defined in `diy-modules/`. Everything else reads them from there:
 
 | Fact | Read by |
 |---|---|
@@ -44,44 +42,42 @@ The most useful pattern in the repo is `host.*` options in `diy-modules/`. A mac
 | `host.dmi` | the installer, to recognise the machine |
 | `host.gpu`, `host.cursor` | drivers, cursor size in the user layer |
 
-The monitors are the clearest win. Three screens on io, one on each laptop, and two compositors that each want positions and scales in their own syntax. Writing them once as data and generating both configs means they can't disagree.
+Monitors were the reason I started doing this. io has three screens, the laptops have one each, and niri and sway both want positions and scales in their own format. Now I describe the screens once and both configs are generated from that, so they can't end up disagreeing.
 
-Feature switches sit on top: `host.laptop`, `host.secureboot`, `host.gaming`, `host.upgrade`. Each bundles several settings behind one option, so a host file reads like a description of the machine rather than a list of tweaks.
+On top of that are switches like `host.laptop`, `host.secureboot`, `host.gaming` and `host.upgrade`. Each one turns on a group of settings, so a host's file mostly says what kind of machine it is.
 
-## Secrets that switch things on
+## Secrets turn things on
 
-There is one sops file, encrypted for every host's age key plus a backup key. Some modules have no enable option at all: they turn on because their secret exists. `host_backup.nix` starts a daily restic backup of the home directory once the file holds `<hostname>-restic`. `host_atuin.nix` logs in to the sync server once it holds `atuin`.
+There's one sops file, encrypted for every host's age key and a backup key. A few modules don't have an enable option: they switch on when their secret is there. `host_backup.nix` starts a daily restic backup of my home directory once the file has a `<hostname>-restic` entry, and `host_atuin.nix` logs in to the sync server once it has `atuin`.
 
-The trade-off is discoverability. Reading a host's folder doesn't tell you it's backed up; you have to know the convention. I accepted that because the alternative, an enable flag *and* a secret, gives you two things to get out of sync and a config that evaluates but fails at runtime.
+The downside is you can't tell from a host's folder that it's being backed up, you have to know how it works. I'm fine with that. With an enable flag and a secret, I'd have two things that can disagree, and a config that builds but breaks once it runs.
 
-## Build once, download everywhere
+## Built once, downloaded everywhere
 
-This is the part that makes four machines feel like one.
+1. On whatever machine I'm at, I run `deploy "message"`. It rebases onto main, formats, lints and switches that machine, and only then commits and pushes.
+2. GitHub Actions builds every host from that push and pushes the results to [attic](/work/attic-behind-tailscale/), my own binary cache. The few packages that take ages to build go to cachix as well.
+3. The other machines follow main by themselves twice a day and only download what CI already built. That part has [its own page](/work/following-main/).
 
-1. I run `deploy "message"` on whichever machine I'm at. It rebases onto main, formats, lints, switches locally, and only then commits and pushes.
-2. GitHub Actions builds every host on that push and pushes the closures to [attic](/work/attic-behind-tailscale/), my self-hosted binary cache. The handful of packages that take ages to build also go to cachix.
-3. Every other machine follows main by itself, twice a day, and only ever downloads what CI built. That mechanism has [its own page](/work/following-main/).
+So nothing gets compiled on a host. If CI didn't build it, the host doesn't take it, and a machine I've switched by hand is left alone until I tell it otherwise.
 
-Nothing is compiled on a host. If CI hasn't built it, the host doesn't take it, and a machine I've switched by hand is left alone until I say otherwise.
+Updates to the lock file go the same way. `update-flake.yml` bumps `flake.lock` every Monday, and the pinned extras (AppImage browsers, the Pangolin client, VS Code extensions) every day. It builds every host before it opens a pull request, so if there's a PR, it already builds, and merging it is the upgrade.
 
-Lock file updates go through the same pipeline. `update-flake.yml` bumps `flake.lock` every Monday, and the pinned extras (AppImage browsers, the Pangolin client, VS Code extensions) daily. It builds every host first and only opens a pull request if that passes, so an open PR is already known good and merging it is the whole upgrade.
+## The installer knows nothing
 
-## The installer carries no configuration
+The installer ISO doesn't contain any of my configuration. It boots, clones the repository and runs `scripts/setup-host.sh`, the same script I'd run on a machine that already has NixOS. If the machine's DMI name matches a host's `host.dmi`, it gets installed as that host. A new machine gets a folder made from what its hardware reports.
 
-The installer ISO is deliberately dumb. It boots, clones the repo, and runs the same `scripts/setup-host.sh` I'd run on an existing NixOS machine. A machine whose DMI name matches some host's `host.dmi` is recognised and installed as that host. A new machine gets a folder generated from what the hardware reports.
+Because it clones when it runs, the stick doesn't go out of date when I change a host. CI only rebuilds the image when `installer/`, `flake.nix` or the lock file changes.
 
-Because the stick clones at runtime, it never goes stale when hosts change. CI only rebuilds the image when `installer/`, `flake.nix` or the lock changes.
+There's an optional second stick, labelled `CEL_KEYS`, with the host's age key, disk passphrase and wifi profiles. With that plugged in, the install doesn't ask anything and secrets work from the first boot.
 
-An optional second stick labelled `CEL_KEYS` carries the host's age key, disk passphrase and wifi profiles. With it the install asks nothing and secrets work from the first boot.
+## The downsides
 
-## What it costs
+Because every machine follows main, a bad merge ends up on all of them. Hosts take a new system at the next boot instead of switching while I'm using them, they never overwrite something I built by hand, and they only take what CI could build. That still assumes that if it built, it works. `nix flake check`, with a VM test of the upgrade unit, is most of what checks that.
 
-Following main means a bad merge reaches every machine. Three things soften that: hosts take the new generation at next *boot* rather than switching live, a generation made by hand is never overwritten, and nothing lands that CI couldn't build. It still trusts that "it built" means "it works", and `nix flake check` with a VM test of the upgrade unit is most of what stands between those two.
+The cache runs on my home connection. CI pushes through it and every machine away from home pulls through it, so when my connection at home is slow, so is everything else. Cachix covers the packages that matter most, but the free tier is 5 GB, so only a short list goes there.
 
-The cache sits behind my home uplink. Every CI job pushes through it and every remote machine pulls through it, so a slow connection at home makes everything slow. Cachix is the CDN fallback for the packages that matter most, but its free tier is 5 GB, so only a short list goes there.
+And Nix took me a while. I spent weeks on the language before this structure made sense, and it's still easy to write something that evaluates fine and does the wrong thing.
 
-Nix itself is the biggest cost. I spent weeks learning the language before the structure here made sense, and it's still easy to write something that evaluates and does the wrong thing.
+## More
 
-## Where to look
-
-The [structure doc](https://github.com/68656c6c/celestial/blob/main/docs/structure.md) has the diagrams and a "where does a change go" table. Anyone can clone and use it, but my secrets are no use to you and the layout is whatever made sense to me at the time.
+The [structure doc](https://github.com/68656c6c/celestial/blob/main/docs/structure.md) has diagrams and a table of where a change should go. You're welcome to clone it, but my secrets won't do you any good, and the layout is whatever made sense to me at the time.
