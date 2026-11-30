@@ -78,6 +78,11 @@ a:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px dashe
 .backdrop path.mid { stroke: #452a37; stroke-width: 1.2; }
 .backdrop path.near { stroke: #5e3441; stroke-width: 1.8; }
 .backdrop use.crow { fill: #0b0507; stroke: #0b0507; }
+/* fixtures stand out from the poles: transformer cans lighter with a rose
+   rim, lamp arms a shade lighter, and a lit bulb at each lamp head */
+.backdrop use.can { fill: #6b3c4b; stroke: #c06a80; stroke-width: 1.2px; }
+.backdrop use.lamp { fill: #6b3c4b; stroke: #6b3c4b; }
+.backdrop .bulb { fill: #f3c4cf; filter: drop-shadow(0 0 3px #d2738a); }
 /* transformer pilot lights: a faint slow pulse */
 .backdrop .pilot { fill: #d2738a; filter: drop-shadow(0 0 2px #d2738a); animation: pilot 6s ease-in-out infinite; }
 @keyframes pilot { 0%, 100% { opacity: .7; } 50% { opacity: .55; } }
