@@ -5,6 +5,7 @@ import { draw } from "./backdrop.js";
 const clock = document.querySelector(".clock");
 const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let hello = () => {};
 
 // Sparks: each wire line in the backdrop is a run of spans. Every run waits
 // a random while, then sends a spark along itself, near to far or back,
@@ -91,6 +92,8 @@ if (reenter && backdrop) {
     await coming;
     for (const el of layers) el.style.transformOrigin = "";
     reenter.disabled = false;
+    sessionStorage.removeItem("wired-hello");
+    setTimeout(hello, 600);
     document.documentElement.classList.add("interfere");
     setTimeout(() => document.documentElement.classList.remove("interfere"), 420);
   });
@@ -175,11 +178,32 @@ if (tuner) {
   const needle = tuner.querySelector(".needle");
   const heard = tuner.querySelector(".heard");
   const lo = 87.5, hi = 108.0;
-  const voices = ["is anyone there", "still listening", "the line is open", "16 poles, 16 seconds", "you are connected", "signal found", "keep the dial here"];
-  const stations = { 101.6: "i hear you.", 91.6: "you shouldn't be on this frequency.", 96.1: "stay on the line.", 104.8: "we've been waiting for you." };
-  const near = (x) => Object.keys(stations).map(Number).find((s) => Math.abs(s - x) < 0.05);
+  // things the radio says when it catches something on its own
+  const voices = [
+    "is anyone there", "still listening", "the line is open", "16 poles, 16 seconds",
+    "you are connected", "signal found", "keep the dial here", "can you hear the hum",
+    "the crows are counting", "present day, present time", "don't change the channel",
+    "someone is on the wire", "it's late where we are", "come closer", "we never left", "turn it up",
+  ];
+  // 8 stations spread across the band, each with its own things to say
+  const stations = {
+    88.9: ["you came back.", "we kept your place.", "it's colder on this side.", "your name is still on the list."],
+    91.4: ["you shouldn't be on this frequency.", "turn it off. please.", "how did you find this?", "they'll hear you too."],
+    93.9: ["the crows count the poles at night.", "sixteen. always sixteen.", "they never land on the seventeenth.", "one of them is watching you."],
+    96.4: ["stay on the line.", "don't hang up yet.", "we're almost through.", "keep talking, it helps."],
+    98.9: ["present day. present time.", "what day is it where you are?", "the clocks here stopped.", "it's always evening on this wire."],
+    101.6: ["i hear you.", "you sound further away than before.", "say it again, slower.", "you're coming through clearer now."],
+    104.1: ["we've been waiting for you.", "the others are already here.", "leave the light on.", "don't look at the streetlights too long."],
+    106.7: ["no one is supposed to answer.", "this is a recording. isn't it?", "...hello?", "if you hear this, the line still works."],
+  };
+  const bands = Object.keys(stations).map(Number);
+  const near = (x) => bands.find((s) => Math.abs(s - x) < 0.05);
   let f = 88.0, target = null, locked = false, manualUntil = 0, lastCaught = null;
 
+  // Closing in on a station the signal starts breaking through: static rises,
+  // the colours split, the wires shake. On the station itself it settles.
+  const root = document.documentElement.style;
+  const settle = () => { root.setProperty("--near", 0); root.setProperty("--jx", 0); };
   const show = () => {
     freq.textContent = f.toFixed(1);
     needle.style.setProperty("--at", `${((f - lo) / (hi - lo)) * 100}%`);
@@ -188,6 +212,12 @@ if (tuner) {
       knob.setAttribute("aria-valuenow", f.toFixed(1));
       knob.setAttribute("aria-valuetext", `${f.toFixed(1)} megahertz`);
     }
+    if (still) return;
+    const gap = Math.min(...bands.map((s) => Math.abs(s - f)));
+    if (gap < 0.05 || tuner.classList.contains("locked")) return settle();
+    const p = Math.max(0, 1 - gap / 1.2) ** 1.5;
+    root.setProperty("--near", p.toFixed(3));
+    root.setProperty("--jx", ((Math.random() - 0.5) * p * 10).toFixed(1));
   };
   const interfere = () => {
     document.documentElement.classList.add("interfere");
@@ -210,6 +240,7 @@ if (tuner) {
   const lock = () => {
     locked = true;
     tuner.classList.add("locked");
+    settle();
     interfere();
     say(voices[Math.floor(Math.random() * voices.length)]);
     setTimeout(() => {
@@ -219,26 +250,29 @@ if (tuner) {
     }, 4200);
   };
   const schedule = () => setTimeout(() => {
-    if (Date.now() > manualUntil) target = near(Object.keys(stations)[Math.floor(Math.random() * 4)]);
+    if (Date.now() > manualUntil) target = pick(bands);
     else schedule();
   }, 16000 + Math.random() * 14000);
 
   // tuned by hand onto a station: the signal opens a terminal and asks
+  // tuned by hand onto a station: the signal opens a terminal and asks
+  const openers = ["is anyone there?", "hello? can you hear me?", "who's listening?", "is this thing on?", "are you real?", "say something if you can hear this."];
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
   const catchSignal = (s) => {
     if (lastCaught === s && terminals.signal) return;
     lastCaught = s;
     tuner.classList.add("locked");
+    settle();
     if (!still) interfere();
-    say("is anyone there");
+    say(pick(voices));
     terminal("signal", `${s.toFixed(1)} FM`, [
       [`carrier found on ${s.toFixed(1)} MHz`, "sys"],
       ["...", "sys"],
-      "is anyone there?",
-    ], (said) => [
-      "...",
-      stations[s],
-      [`[carrier lost on ${s.toFixed(1)}]`, "sys"],
-    ]).addEventListener("closed", () => { lastCaught = null; });
+      pick(openers),
+    ], () => {
+      const said = [...stations[s]].sort(() => Math.random() - 0.5).slice(0, 2);
+      return ["...", said[0], ["...", "sys"], said[1], [`[carrier lost on ${s.toFixed(1)}]`, "sys"]];
+    }).addEventListener("closed", () => { lastCaught = null; });
   };
   const turn = (to) => {
     manualUntil = Date.now() + 30000;
@@ -292,17 +326,19 @@ if (tuner) {
     }, 90);
   }
 
-  // first visit this session: a terminal says hello and points at the dial
-  if (!sessionStorage.getItem("wired-hello")) {
-    setTimeout(() => {
-      terminal("hello", "wired", [
-        ["connecting to the wired...", "sys"],
-        ["user: guest    poles: 16    crows: 16", "sys"],
-        "the radio is live.",
-        "turn the dial. someone might be listening.",
-      ]).addEventListener("closed", () => sessionStorage.setItem("wired-hello", "1"));
-    }, still ? 0 : 1600);
-  }
+  // the hello terminal: opens on the first visit of a session, and any time
+  // from the >_ button or after re-entering the wired
+  const greetings = [
+    [["connecting to the wired...", "sys"], ["user: guest    poles: 16    crows: 16", "sys"], "the radio is live.", "turn the dial. someone might be listening."],
+    [["link established", "sys"], ["node: 68656c6c    layer: 00", "sys"], "you're early. or late.", "there are voices between the stations. find them."],
+    [["carrier detected on the wire", "sys"], ["16 poles answered the ping", "sys"], "the crows saw you come in.", "try the dial. 8 stations, if you're patient."],
+    [["present day. present time.", "sys"], ["guest session open", "sys"], "nobody configured this by hand.", "but someone is still talking on the radio."],
+    [["re-routing through the old lines...", "sys"], ["signal: weak    hum: steady", "sys"], "listen past the static.", "turn the knob until something turns back."],
+  ];
+  hello = () => terminal("hello", "wired", greetings[Math.floor(Math.random() * greetings.length)])
+    .addEventListener("closed", () => sessionStorage.setItem("wired-hello", "1"));
+  document.querySelector(".term-open")?.addEventListener("click", hello);
+  if (!sessionStorage.getItem("wired-hello")) setTimeout(hello, still ? 0 : 1600);
 }
 
 if (clock) {
