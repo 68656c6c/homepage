@@ -217,7 +217,8 @@ if (tuner) {
     if (gap < 0.05 || tuner.classList.contains("locked")) return settle();
     const p = Math.max(0, 1 - gap / 1.2) ** 1.5;
     root.setProperty("--near", p.toFixed(3));
-    root.setProperty("--jx", ((Math.random() - 0.5) * p * 10).toFixed(1));
+    // a slow sway rather than a random shake
+    root.setProperty("--jx", (Math.sin(Date.now() / 400) * p * 4).toFixed(1));
   };
   const interfere = () => {
     document.documentElement.classList.add("interfere");
@@ -314,16 +315,21 @@ if (tuner) {
   show();
   if (!still) {
     schedule();
+    // The dial drifts slowly in one direction at a time and turns around
+    // gently, instead of jumping about; gliding onto a station is slow too.
+    let drift = 0.02;
     setInterval(() => {
       if (locked || document.hidden || Date.now() < manualUntil) return;
       if (target != null) {
-        f += Math.sign(target - f) * Math.min(Math.abs(target - f), 0.6);
+        f += Math.sign(target - f) * Math.min(Math.abs(target - f), 0.2);
         if (Math.abs(target - f) < 0.05) { f = target; show(); lock(); return; }
       } else {
-        f = Math.min(hi, Math.max(lo, f + (Math.random() - 0.5) * 0.8));
+        drift = Math.max(-0.03, Math.min(0.03, drift + (Math.random() - 0.5) * 0.006));
+        if (f + drift < lo || f + drift > hi) drift = -drift;
+        f += drift;
       }
       show();
-    }, 90);
+    }, 300);
   }
 
   // the hello terminal: opens on the first visit of a session, and any time
