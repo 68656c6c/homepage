@@ -137,7 +137,7 @@ export const draw = (seed) => {
       // evenly spaced along a tile line, so they recede in step with the floor
       const z = 3.3 + k * 4, hf = rnd(0.97, 1.05), a = rnd(-2, 2);
       const s = (F * 5 * hf) / z / 400, x = gx(side * 6, z), foot = gy(z);
-      poles.push({ side, z, s, x, foot, a, c: Math.cos((a * Math.PI) / 180), sn: Math.sin((a * Math.PI) / 180), lamp: z > 5 && z < 30 && rand() < 0.45 });
+      poles.push({ side, hf, wx: side * 6, z, s, x, foot, a, c: Math.cos((a * Math.PI) / 180), sn: Math.sin((a * Math.PI) / 180), lamp: z > 5 && z < 30 && rand() < 0.45 });
     }
     return poles;
   });
@@ -146,9 +146,23 @@ export const draw = (seed) => {
     return [p.x + dx * p.c - dy * p.sn, p.foot + dx * p.sn + dy * p.c];
   };
   const cls = (z) => (z < 8 ? "near" : z < 20 ? "mid" : "far");
-  const wire = (p, q, i, c, sagK) => {
-    const [ax, ay] = pt(p, i), [bx, by] = pt(q, i), sag = (26 * (p.s + q.s) + 3) * sagK;
-    return { d: `M${n(ax)} ${n(ay)} Q ${n((ax + bx) / 2)} ${n(Math.max(ay, by) + sag)} ${n(bx)} ${n(by)}`, ax, ay, bx, by, cy: Math.max(ay, by) + sag, c };
+  // A wire is hung in the world, not on the screen: it sags straight down by
+  // the same amount between every pair of poles and is then put through the
+  // same camera as the floor, so it shrinks and flattens with distance.
+  const world = (p, i) => {
+    const u = (5 * p.hf) / 400, dx = (AU[i] - 30) * u, dy = (400 - AV[i]) * u;
+    return [p.wx + dx * p.c + dy * p.sn, -dx * p.sn + dy * p.c, p.z];
+  };
+  const wire = (p, q, i, c, sag) => {
+    const A = world(p, i), B = world(q, i);
+    const zAt = (t) => A[2] + (B[2] - A[2]) * t;
+    const at = (t) => {
+      const z = zAt(t), y = A[1] + (B[1] - A[1]) * t - sag * 4 * t * (1 - t);
+      return [CX + (F * (A[0] + (B[0] - A[0]) * t)) / z, HZ - (F * (y - CAM)) / z];
+    };
+    let d = "";
+    for (let k = 0; k <= 16; k++) { const [x, y] = at(k / 16); d += `${k ? "L" : "M"}${n(x)} ${n(y)}`; }
+    return { d, at, zAt, c };
   };
   const zaps = [], perch = [];
   for (const poles of rows) {
@@ -159,28 +173,27 @@ export const draw = (seed) => {
       o.push(`<use class="pole ${cls(p.z)}" href="#pole" transform="rotate(${n(p.a)} ${n(p.x)} ${n(p.foot)}) translate(${n(p.x - 30 * p.s)} ${n(p.foot - 400 * p.s)}) scale(${p.s.toFixed(3)})"/>`);
       if (p.lamp) {
         // a streetlight: an arm out over the road, a shade, a bulb under it and its glow
-        const dir = -p.side, ax = 30 + dir * 78;
+        const dir = p.side, ax = 30 + dir * 78;
         o.push(`<g class="lamp" transform="rotate(${n(p.a)} ${n(p.x)} ${n(p.foot)}) translate(${n(p.x - 30 * p.s)} ${n(p.foot - 400 * p.s)}) scale(${p.s.toFixed(3)})"><circle class="lampglow" cx="${ax}" cy="150" r="78" fill="url(#glow)"/><path class="cone" d="M${ax - 9} 146 L${ax - 46} 400 H${ax + 46} L${ax + 9} 146Z"/><path class="arm" d="M30 168 Q${30 + dir * 26} 128 ${ax} 132 M30 150 L${30 + dir * 24} 141"/><path class="shade" d="M${ax - 15} 142 Q${ax} 122 ${ax + 15} 142Z"/><circle class="bulb" cx="${ax}" cy="146" r="5"/></g>`);
       }
     }
     for (let i = 0; i < 4; i++) {
       const run = [];
       for (let k = 0; k < 7; k++) {
-        const w = wire(poles[k], poles[k + 1], i, cls(poles[k + 1].z), 0.7 + ((k * 3 + i * 5) % 9) / 10);
+        const w = wire(poles[k], poles[k + 1], i, cls(poles[k + 1].z), 0.34 + ((k * 3 + i * 5) % 5) * 0.03);
         o.push(`<path class="wire ${w.c}" d="${w.d}"/>`);
         run.push(`<path class="zap" pathLength="1" d="${w.d}"/>`);
-        if (k >= 1 && k <= 4 && i < 2) perch.push({ w, s: (poles[k].s + poles[k + 1].s) / 2 });
+        if (k >= 1 && k <= 4 && i < 2) perch.push(w);
       }
       zaps.push(`<g class="run">${run.join("")}</g>`);
     }
   }
   // sixteen crows, four wires
   for (const count of [5, 4, 4, 3]) {
-    const { w, s } = perch.splice(int(perch.length), 1)[0];
+    const w = perch.splice(int(perch.length), 1)[0];
     for (let c = 0; c < count; c++) {
       const t = 0.12 + (0.76 * (c + 0.5)) / count + rnd(-0.04, 0.04);
-      const x = (1 - t) ** 2 * w.ax + 2 * (1 - t) * t * ((w.ax + w.bx) / 2) + t ** 2 * w.bx;
-      const y = (1 - t) ** 2 * w.ay + 2 * (1 - t) * t * w.cy + t ** 2 * w.by;
+      const [x, y] = w.at(t), s = (F * 5) / w.zAt(t) / 400;
       o.push(`<use class="crow" href="#crow" transform="translate(${n(x)} ${n(y)}) scale(${rand() < 0.3 ? "-" : ""}${(s * 1.5).toFixed(3)} ${(s * 1.5).toFixed(3)})"/>`);
     }
   }
