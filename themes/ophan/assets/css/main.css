@@ -415,3 +415,6 @@ input[type="search"], .voice input { cursor: text !important; }
 .scene .tv .btn:active .tvknob { fill: #e0413f; }
 /* two more number channels: 3 and 11, alongside 16 */
 .scene .tv[data-ch="16"] .c16, .scene .tv[data-ch="17"] .c17 { display: block; }
+/* 3 is blue and 11 is purple; 16 and everything else stays red */
+.scene .tv .c16 .big { fill: #4f8dff; }
+.scene .tv .c17 .big { fill: #a968ff; }
