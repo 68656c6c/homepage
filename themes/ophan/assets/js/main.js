@@ -65,19 +65,6 @@ if (!still) {
   }, { passive: true });
 }
 
-// A crow crosses the sky: one now and then, several when a station comes in.
-const flyCrow = () => {
-  if (still || !scene || document.hidden) return;
-  const crow = document.createElementNS("http://www.w3.org/2000/svg", "use");
-  const dir = Math.random() < 0.5 ? 1 : -1, y = 60 + Math.random() * 240, size = 1.2 + Math.random() * 1.6;
-  crow.setAttribute("href", "#crow");
-  crow.setAttribute("class", "crow flying");
-  scene.append(crow);
-  const at = (x, dy) => `translate(${x}px, ${y + dy}px) scale(${dir * size}, ${size})`;
-  crow.animate([{ transform: at(dir > 0 ? -60 : 1660, 0) }, { transform: at(800, -50 - Math.random() * 60) }, { transform: at(dir > 0 ? 1660 : -60, 20) }], { duration: 8000 + Math.random() * 7000, easing: "linear" }).finished.then(() => crow.remove());
-};
-if (!still) (function loop() { setTimeout(() => { flyCrow(); loop(); }, 18000 + Math.random() * 30000); })();
-
 // The radio: drifts slowly along the band; the knob tunes it by hand. On a
 // station a line comes through, and every wire in the scene sparks at once.
 const freq = $(".freq"), knob = $(".knob"), needle = $(".needle"), heard = $(".heard");
@@ -148,7 +135,6 @@ if (freq && knob) {
     say("carrier found");
     if (voice) speak(s);
     for (const run of runs) if (Math.random() < 0.6) spark(run);
-    for (let i = 0; i < 3; i++) setTimeout(flyCrow, i * 500);
   };
   const turn = (to) => {
     manualUntil = Date.now() + 30000;

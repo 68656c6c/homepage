@@ -10,6 +10,7 @@ const DEFS = `<defs>
 <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0d0f"/><stop offset=".22" stop-color="#0a0304" stop-opacity="0"/></linearGradient>
 <clipPath id="lidclip"><path d="M-22 0 Q0 -17 22 0 Q0 17 -22 0Z"/></clipPath>
 <clipPath id="tvclip"><rect x="-51" y="-94" width="78" height="70" rx="13"/></clipPath>
+<radialGradient id="moonglow"><stop offset="0" stop-color="#e9d9c9" stop-opacity=".28"/><stop offset=".45" stop-color="#e0413f" stop-opacity=".08"/><stop offset="1" stop-color="#e0413f" stop-opacity="0"/></radialGradient>
 <radialGradient id="glow"><stop offset="0" stop-color="#ff8a80" stop-opacity=".5"/><stop offset="1" stop-color="#e0413f" stop-opacity="0"/></radialGradient>
 </defs>`;
 
@@ -35,6 +36,16 @@ export const draw = (seed) => {
   let stars = "";
   for (let i = 0; i < 60; i++) stars += `<circle cx="${n(rnd(0, 1600))}" cy="${n(rnd(0, 300))}" r="${n(rnd(0.4, 1.3))}"/>`;
   o.push(`<g class="stars">${stars}</g>`);
+  // a moon low in the sky behind everything, to one side of the machine
+  {
+    const r = rnd(54, 82), x = rand() < 0.5 ? rnd(170, 430) : rnd(1170, 1430), y = rnd(90, 190);
+    let craters = "";
+    for (let i = 0; i < 6; i++) {
+      const a = rnd(0, Math.PI * 2), d = rnd(0, r * 0.7), cr = rnd(r * 0.07, r * 0.2);
+      craters += `<circle cx="${n(x + d * Math.cos(a))}" cy="${n(y + d * Math.sin(a))}" r="${n(cr)}"/>`;
+    }
+    o.push(`<g class="moon"><circle class="halo" cx="${n(x)}" cy="${n(y)}" r="${n(r * 2.4)}" fill="url(#moonglow)"/><circle class="disc" cx="${n(x)}" cy="${n(y)}" r="${n(r)}"/><g class="craters">${craters}</g><circle class="shade" cx="${n(x + r * 0.28)}" cy="${n(y - r * 0.1)}" r="${n(r * 1.02)}" clip-path="circle(${n(r)}px at ${n(x)}px ${n(y)}px)"/></g>`);
+  }
   // long flat clouds, drifting; the nearer ones lower and faster
   for (let i = 0; i < 6; i++) {
     const y = 60 + i * 52 + rnd(-14, 14), w = rnd(260, 520), h = rnd(10, 22);
@@ -50,7 +61,7 @@ export const draw = (seed) => {
       tiles += `M${n(gx(xi * 2, z0))} ${n(gy(z0))}L${n(gx(xi * 2 + 2, z0))} ${n(gy(z0))}L${n(gx(xi * 2 + 2, z1))} ${n(gy(z1))}L${n(gx(xi * 2, z1))} ${n(gy(z1))}Z`;
     }
   }
-  o.push(`<rect x="0" y="${HZ}" width="1600" height="300" fill="#070203"/><path class="tiles" d="${tiles}"/><ellipse class="pool" cx="800" cy="${n(gy(9))}" rx="520" ry="46" fill="url(#glow)"/><rect x="0" y="${HZ}" width="1600" height="300" fill="url(#haze)"/><rect class="horizon" x="0" y="${HZ - 1}" width="1600" height="2"/>`);
+  o.push(`<rect x="0" y="${HZ}" width="1600" height="300" fill="#070203"/><path class="tiles" d="${tiles}"/><rect x="0" y="${HZ}" width="1600" height="300" fill="url(#haze)"/><rect class="horizon" x="0" y="${HZ - 1}" width="1600" height="2"/>`);
 
   // the machine, hanging over the vanishing point
   const mx = CX, my = 228, R = 178;
