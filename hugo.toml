@@ -1,5 +1,5 @@
 baseURL = "https://68656c6c.com/"
-languageCode = "en-gb"
+locale = "en-gb"
 title = "68656c6c"
 theme = "wired"
 enableGitInfo = true

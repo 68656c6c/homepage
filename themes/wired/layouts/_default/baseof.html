@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ site.LanguageCode | default "en-gb" }}">
+<html lang="{{ site.Language.Locale | default "en-gb" }}">
 <head>{{ partial "head.html" . }}</head>
 <body class="{{ if .IsHome }}is-home{{ else }}kind-{{ .Kind }} section-{{ .Section }}{{ end }}">
   <a class="skip" href="#main">skip to content</a>
