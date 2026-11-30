@@ -4,6 +4,8 @@ date: 2026-11-29
 weight: 10
 label: nixos
 stack: [nix, home-manager, github actions, sops]
+figure: celestial
+figure_caption: "FIG. 02 — built once, downloaded everywhere"
 repo: https://github.com/68656c6c/celestial
 toc: true
 description: "My NixOS setup: one flake for a desktop and three laptops, where hosts are folders, secrets turn features on, and no machine ever compiles anything."

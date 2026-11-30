@@ -7,6 +7,8 @@
     {{ partial "tags.html" . }}
     {{ end }}
   </header>
+  {{ with .Params.figure }}<figure class="plate diagram">{{ partial (printf "figures/%s.html" .) $ }}{{ with $.Params.figure_caption }}<figcaption>{{ . }}</figcaption>{{ end }}</figure>{{ end }}
+  {{ with .Params.plates }}<div class="plates">{{ range . }}<figure class="plate"><img src="{{ .src }}" alt="{{ .alt }}" loading="lazy">{{ with .caption }}<figcaption>{{ . }}</figcaption>{{ end }}</figure>{{ end }}</div>{{ end }}
   {{ if and .Params.toc (gt (len .TableOfContents) 40) }}<details class="toc"><summary>contents</summary>{{ .TableOfContents }}</details>{{ end }}
   <div class="prose">{{ .Content }}</div>
 </article>

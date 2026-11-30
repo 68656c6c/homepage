@@ -1,0 +1,16 @@
+<svg viewBox="0 0 760 330" role="img" aria-labelledby="fh"><title id="fh">Two sites with three small machines each, joined over a private network, with backups on site, off site and at a friend's place.</title><defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow push" d="M0,0 L10,5 L0,10 z"/></marker><marker id="fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow pull" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<rect class="box net" x="10" y="14" width="330" height="150" rx="3"/><text class="net" x="24" y="34">SITE A // PROXMOX CLUSTER</text>
+<rect class="box net" x="420" y="14" width="330" height="150" rx="3"/><text class="net" x="434" y="34">SITE B // PROXMOX CLUSTER</text>
+<g><rect class="box" x="28" y="56" width="90" height="56" rx="2"/><text x="40" y="80">node 1</text><text class="small" x="40" y="98">M720q</text>
+<rect class="box" x="130" y="56" width="90" height="56" rx="2"/><text x="142" y="80">node 2</text><text class="small" x="142" y="98">M720q</text>
+<rect class="box" x="232" y="56" width="90" height="56" rx="2"/><text x="244" y="80">node 3</text><text class="small" x="244" y="98">M720q</text></g>
+<g><rect class="box" x="438" y="56" width="90" height="56" rx="2"/><text x="450" y="80">node 1</text><text class="small" x="450" y="98">M720q</text>
+<rect class="box" x="540" y="56" width="90" height="56" rx="2"/><text x="552" y="80">node 2</text><text class="small" x="552" y="98">M720q</text>
+<rect class="box" x="642" y="56" width="90" height="56" rx="2"/><text x="654" y="80">node 3</text><text class="small" x="654" y="98">M720q</text></g>
+<text class="small" x="28" y="142">DNS · DHCP · identity</text><text class="small" x="438" y="142">DNS · DHCP · identity</text>
+<path class="edge pull" d="M340 88 L416 88" marker-end="url(#fb)"/><path class="edge pull" d="M420 100 L344 100" marker-end="url(#fb)"/><text class="small" x="348" y="78">private</text><text class="small" x="350" y="120">link</text>
+<rect class="box hot" x="110" y="232" width="150" height="58" rx="2"/><text x="124" y="256">backup server</text><text class="small" x="124" y="274">on site</text>
+<rect class="box" x="320" y="232" width="130" height="58" rx="2"/><text x="334" y="256">second copy</text><text class="small" x="334" y="274">off site</text>
+<rect class="box" x="510" y="232" width="150" height="58" rx="2"/><text x="524" y="256">third copy</text><text class="small" x="524" y="274">at a friend's place</text>
+<path class="edge push" d="M175 164 L183 228" marker-end="url(#fa)"/><path class="edge push" d="M585 164 L196 228" marker-end="url(#fa)"/><path class="edge push" d="M260 261 L316 261" marker-end="url(#fa)"/><path class="edge push" d="M450 261 L506 261" marker-end="url(#fa)"/>
+<text class="small" x="110" y="314">restored once a month, as a test</text></svg>
