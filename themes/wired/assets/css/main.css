@@ -33,7 +33,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: radial-gradient(90% 50% at 50% 0%, #2a1119 0%, transparent 70%), var(--bg);
+  background: radial-gradient(120% 70% at 50% 0%, #2a1119 0%, rgba(42,17,25,.55) 50%, transparent 100%), var(--bg);
   background-attachment: fixed;
   color: var(--fg);
   font: 14.5px/1.8 var(--mono);
@@ -299,7 +299,7 @@ hr { border: 0; border-top: 2px solid var(--red-dim); margin: 2.5em 0; }
 .prose figcaption { font: 11px/1.5 var(--mono); color: var(--dim); margin-top: 10px; }
 
 .toc { max-width: var(--measure); margin: 0 0 28px; border: 1px solid var(--line-2); background: var(--bg); padding: 12px 18px; font: 13px/1.6 var(--mono); }
-.toc summary { cursor: pointer; color: var(--red); letter-spacing: var(--wide); text-transform: uppercase; font-size: 10px; }
+.toc summary { color: var(--red); letter-spacing: var(--wide); text-transform: uppercase; font-size: 10px; }
 .toc ul { list-style: none; padding-left: 1em; margin: .4em 0; }
 .toc > nav > ul { padding-left: 0; }
 .toc a { color: var(--fg-2); }
@@ -417,13 +417,11 @@ h1 { text-shadow: -1px 0 rgba(210,115,138,.55), 1px 0 rgba(120,190,180,.3); }
   background: repeating-conic-gradient(from 0deg, #2a1a21 0 6deg, #1a0f14 6deg 12deg);
   border: 1px solid var(--line-2);
   box-shadow: inset 0 0 0 3px var(--bg), 0 0 0 1px #000;
-  cursor: grab;
   touch-action: none;
   transform: rotate(var(--turn));
 }
 .knob i { position: absolute; left: 50%; top: 2px; width: 2px; height: 7px; margin-left: -1px; background: var(--red); box-shadow: 0 0 4px var(--red); }
 .knob:hover, .knob.held { border-color: var(--red-dim); }
-.knob.held { cursor: grabbing; }
 .knob:focus-visible { outline: 1px dashed var(--red); outline-offset: 3px; }
 
 /* terminals: a hello on first visit, bottom left; a voice when you tune
@@ -444,7 +442,7 @@ h1 { text-shadow: -1px 0 rgba(210,115,138,.55), 1px 0 rgba(120,190,180,.3); }
 .term-hello { left: 18px; }
 .term-signal { right: 18px; }
 .term header { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px 4px 10px; background: var(--bg-3); font-size: 10px; letter-spacing: var(--wide); text-transform: uppercase; color: var(--red); }
-.term-x { background: none; border: 0; color: var(--fg-2); font: 16px/1 var(--mono); padding: 2px 6px; cursor: pointer; }
+.term-x { background: none; border: 0; color: var(--fg-2); font: 16px/1 var(--mono); padding: 2px 6px; }
 .term-x:hover, .term-x:focus-visible { color: var(--red); }
 .term pre { margin: 0; padding: 10px 12px 4px; white-space: pre-wrap; font: inherit; min-height: 3em; }
 .term pre .sys { color: var(--dim); }
@@ -475,8 +473,14 @@ h1 { text-shadow: -1px 0 rgba(210,115,138,.55), 1px 0 rgba(120,190,180,.3); }
   letter-spacing: inherit;
   text-transform: inherit;
   padding: 3px 8px;
-  cursor: pointer;
 }
 .site-footer .reenter:hover, .site-footer .reenter:focus-visible { background: var(--red); color: #000; outline: none; }
 .site-footer .reenter:disabled { opacity: .5; cursor: wait; }
 @media (max-width: 480px) { .clock { display: none; } }
+
+/* cursors: a chunky 1-bit arrow and pointing hand, from before anything was
+   antialiased; drawn here, nothing borrowed */
+html { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='38' viewBox='0 0 12 19' shape-rendering='crispEdges'%3E%3Cpath d='M.5 .5 V16 L4 12.5 L7 18.5 L9.5 17.5 L6.5 11.5 H11 Z' fill='%23fff' stroke='%23000'/%3E%3C/svg%3E") 1 1, auto; }
+a, button, summary, label, .knob, [role="slider"] { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='34' viewBox='0 0 14 17' shape-rendering='crispEdges'%3E%3Cpath d='M4.5 .5 H6.5 V6.5 H8.5 V5.5 H10.5 V6.5 H12.5 V7.5 H13.5 V12.5 H12.5 V14.5 H11.5 V16.5 H4.5 V14.5 H3.5 V12.5 H2.5 V11.5 H1.5 V10.5 H.5 V8.5 H2.5 V9.5 H4.5 Z' fill='%23fff' stroke='%23000'/%3E%3Cpath d='M8.5 7 V10 M10.5 7 V10' stroke='%23000'/%3E%3C/svg%3E") 10 1, pointer; }
+.knob.held { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='34' viewBox='0 0 14 17' shape-rendering='crispEdges'%3E%3Cpath d='M4.5 .5 H6.5 V6.5 H8.5 V5.5 H10.5 V6.5 H12.5 V7.5 H13.5 V12.5 H12.5 V14.5 H11.5 V16.5 H4.5 V14.5 H3.5 V12.5 H2.5 V11.5 H1.5 V10.5 H.5 V8.5 H2.5 V9.5 H4.5 Z' fill='%23fff' stroke='%23000'/%3E%3Cpath d='M8.5 7 V10 M10.5 7 V10' stroke='%23000'/%3E%3C/svg%3E") 10 1, grabbing; }
+input, textarea { cursor: text; }

@@ -36,7 +36,7 @@ const burst = () => {
 };
 
 // The scene: seed 16 unless this session re-entered the wired.
-const backdrop = document.querySelector(".backdrop");
+let backdrop = document.querySelector(".backdrop");
 const seedLabel = document.querySelector(".margin .seed");
 const render = (seed) => {
   if (!backdrop) return;
@@ -46,8 +46,10 @@ const render = (seed) => {
 };
 render(Number(sessionStorage.getItem("wired-seed")) || 16);
 
-// "re-enter the wired": the screen switches off like a CRT, collapsing to a
-// line and then a point, and comes back on in a world drawn from a new seed.
+// "re-enter the wired": the page switches off like a CRT, collapsing to a
+// line and then a point. Behind it, the new world is already drawn in a layer
+// under the old one, and the old one fades away while the screen is dark,
+// so when the page comes back on the new world is simply there.
 const reenter = document.querySelector(".reenter");
 if (reenter && backdrop) {
   reenter.addEventListener("click", async () => {
@@ -55,31 +57,36 @@ if (reenter && backdrop) {
     sessionStorage.setItem("wired-seed", seed);
     if (still) return render(seed);
     reenter.disabled = true;
-    // Each layer collapses on its own toward the middle of the screen; a
-    // transform on <body> would unpin the fixed backdrop and make it jump.
-    const layers = [backdrop, ...document.querySelectorAll(".margin, .site-header, main, .site-footer, .term")];
+
+    const old = backdrop;
+    const next = old.cloneNode(false);
+    next.innerHTML = draw(seed);
+    old.before(next);
+    backdrop = next;
+    if (seedLabel) seedLabel.textContent = `seed ${seed}`;
+    old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: 200, easing: "ease-in-out", fill: "forwards" })
+      .finished.then(() => { old.remove(); startSparks(); });
+
+    // each layer collapses toward the middle of the screen on its own; a
+    // transform on <body> would unpin the fixed elements and make them jump
+    const layers = [...document.querySelectorAll(".margin, .site-header, main, .site-footer, .term")];
     for (const el of layers) {
       const box = el.getBoundingClientRect();
-      // the backdrop is an <svg>: its own units, but always the full screen
-      el.style.transformOrigin = el === backdrop ? "50% 50%" : `${innerWidth / 2 - box.left}px ${innerHeight / 2 - box.top}px`;
+      el.style.transformOrigin = `${innerWidth / 2 - box.left}px ${innerHeight / 2 - box.top}px`;
     }
     const play = (frames, options) => Promise.all(layers.map((el) => el.animate(frames, options).finished));
-    const off = [
+    await play([
       { transform: "scale(1, 1)", filter: "brightness(1)" },
       { transform: "scale(1, .006)", filter: "brightness(3)", offset: 0.55 },
       { transform: "scale(0, .004)", filter: "brightness(6)" },
-    ];
-    await play(off, { duration: 420, easing: "ease-in", fill: "forwards" });
-    // the new world is drawn while the screen is dark, so it comes on whole
-    render(seed);
-    await wait(260);
-    const on = [
+    ], { duration: 420, easing: "ease-in", fill: "forwards" });
+    await wait(500);
+    const coming = play([
       { transform: "scale(0, .004)", filter: "brightness(6)" },
       { transform: "scale(1, .006)", filter: "brightness(3)", offset: 0.35 },
       { transform: "scale(1, 1.02)", filter: "brightness(1.4)", offset: 0.8 },
       { transform: "scale(1, 1)", filter: "brightness(1)" },
-    ];
-    const coming = play(on, { duration: 520, easing: "ease-out" });
+    ], { duration: 520, easing: "ease-out" });
     for (const el of layers) el.getAnimations().filter((a) => a.effect.getKeyframes().length === 3).forEach((a) => a.cancel());
     await coming;
     for (const el of layers) el.style.transformOrigin = "";

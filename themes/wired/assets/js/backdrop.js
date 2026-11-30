@@ -29,18 +29,26 @@ export const draw = (seed) => {
   const depth = (z) => (z < 5 ? "near" : z < 20 ? "mid" : "far");
   const VY = 420, F = 600, H = 5, CAM = 1.6;
 
-  // rows: pole count, vanishing point, world x offset, first distance, and
-  // how far apart the rest fall. 7 + 6 + 3 = 16 poles.
+  // rows: pole count, vanishing point (it drifts a little per seed), world x
+  // offset, and the nearest and farthest pole. 7 + 6 + 3 = 16 poles.
   const rows = [
-    { n: 7, vx: 210, x: -1.4, z0: [1.1, 2.2], gap: [1.3, 2.6], pts: 6 },
-    { n: 6, vx: 1390, x: 1.4, z0: [1.5, 3.2], gap: [1.3, 2.6], pts: 6 },
-    { n: 3, vx: 1330, x: -1.2, z0: [6, 10], gap: [1.5, 2.4], pts: 4 },
+    { n: 7, vx: 210 + rnd(-50, 50), x: -1.4, near: [1.2, 1.8], far: [45, 70], pts: 6 },
+    { n: 6, vx: 1390 + rnd(-50, 50), x: 1.4, near: [1.6, 2.6], far: [35, 55], pts: 6 },
+    // the short back row stands on either side, so neither margin is always the busy one
+    rand() < 0.5
+      ? { n: 3, vx: 1330 + rnd(-40, 40), x: -1.2, near: [6, 9], far: [30, 50], pts: 4 }
+      : { n: 3, vx: 270 + rnd(-40, 40), x: 1.2, near: [6, 9], far: [30, 50], pts: 4 },
   ];
   for (const row of rows) {
-    let d = rnd(...row.z0);
+    // Distances climb a ladder from near to far, each rung jittered, so a
+    // row always spans foreground to horizon instead of bunching up or
+    // running off; poles are never closer than 1.15 times the last.
+    const zn = rnd(...row.near), zf = rnd(...row.far);
     row.poles = [];
+    let last = 0;
     for (let k = 0; k < row.n; k++) {
-      if (k) d *= rnd(...row.gap);
+      const d = Math.max(zn * (zf / zn) ** (k / (row.n - 1)) * rnd(0.85, 1.18), last * 1.15);
+      last = d;
       const hf = rnd(0.7, 1.4);
       const a = rand() < 0.25 ? rnd(-20, 20) : rnd(-9, 9);
       row.poles.push({
@@ -52,14 +60,24 @@ export const draw = (seed) => {
       });
     }
   }
+  // on screen: inside the frame, crossbar not above the top
+  const seen = (p) => p.x > -20 && p.x < 1620 && p.t + 30 * p.s > -40;
+
+  // fixtures only on poles you can see: transformers on about a quarter,
+  // streetlights on about a third of the mid-distance ones, never fewer than two
+  const lit = [];
   for (const row of rows)
     for (const p of row.poles) {
+      if (!seen(p)) continue;
       p.tx = rand() < 0.25;
-      if (p.z > 2.5 && p.z < 40 && rand() < 0.35) {
-        p.lamp = rnd(0.1, 16);
-        [p.lu, p.lsym] = rand() < 0.5 ? [84, "lamp"] : [-24, "lampL"];
-      }
+      if (p.z > 2.5 && p.z < 40) lit.push(p);
     }
+  const light = (p) => {
+    p.lamp = rnd(0.1, 16);
+    [p.lu, p.lsym] = rand() < 0.5 ? [84, "lamp"] : [-24, "lampL"];
+  };
+  for (const p of lit) if (rand() < 0.35) light(p);
+  while (lit.length >= 2 && lit.filter((p) => p.lamp).length < 2) light(lit[int(lit.length)]);
 
   const P = (r, k) => rows[r].poles[k];
   const ux = (p, u, v) => p.x + (u - 30) * p.s * p.c - (v - 400) * p.s * p.sn;
@@ -113,7 +131,16 @@ export const draw = (seed) => {
   span(1, 4, 3, 2, 1, 0, "far");
 
   // 16 crows, the darkest things in the scene
-  crows(1, 2, 1, 5); crows(0, 3, 0, 4); crows(0, 2, 4, 3); crows(1, 1, 5, 4);
+  // on four wires you can see, both ends in view and not right in your face
+  const perches = [];
+  rows.forEach((row, r) => {
+    for (let k = 0; k < row.n - 1; k++)
+      if (seen(P(r, k)) && seen(P(r, k + 1)) && P(r, k).z > 2.5)
+        for (let i = 0; i < row.pts; i++) perches.push([r, k, i]);
+  });
+  [5, 4, 3, 4].forEach((count) => {
+    if (perches.length) crows(...perches.splice(int(perches.length), 1)[0], count);
+  });
 
   // 16 more wires, strung wherever: skipping poles, crossing, doubling back
   for (let w = 0; w < 16; w++) {
