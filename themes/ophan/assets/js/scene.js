@@ -8,6 +8,7 @@ const DEFS = `<defs>
 <symbol id="crow" width="1" height="1" overflow="visible"><path d="M-7.6 3.6 L-5.4 -1.2 C-6.2 -5.2 -4.4 -9.2 -1.4 -11.2 C-0.2 -14 3 -15.4 5.4 -14 C6.8 -13.7 8.2 -13 9.6 -12.1 C8.4 -11.5 7.2 -11.2 6.2 -11.1 L6 -10.1 L5.3 -9.5 L5.8 -8.6 C5.7 -5.9 4.9 -3.6 3 -2.2 C1.5 -1.4 -1.5 -1.2 -3.4 -1.4 Z"/></symbol>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030102"/><stop offset=".7" stop-color="#1a0506"/><stop offset="1" stop-color="#6a1719"/></linearGradient>
 <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0d0f"/><stop offset=".22" stop-color="#0a0304" stop-opacity="0"/></linearGradient>
+<filter id="soft" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
 <clipPath id="lidclip"><path d="M-22 0 Q0 -17 22 0 Q0 17 -22 0Z"/></clipPath>
 <clipPath id="tvclip"><rect x="-51" y="-94" width="78" height="70" rx="13"/></clipPath>
 <radialGradient id="moonglow"><stop offset="0" stop-color="#e9d9c9" stop-opacity=".28"/><stop offset=".45" stop-color="#e0413f" stop-opacity=".08"/><stop offset="1" stop-color="#e0413f" stop-opacity="0"/></radialGradient>
@@ -47,7 +48,7 @@ export const draw = (seed) => {
       const a = rnd(0, Math.PI * 2), d = rnd(0, r * 0.7), cr = rnd(r * 0.07, r * 0.2);
       craters += `<circle cx="${n(x + d * Math.cos(a))}" cy="${n(y + d * Math.sin(a))}" r="${n(cr)}"/>`;
     }
-    o.push(`<g class="moon"><circle class="halo" cx="${n(x)}" cy="${n(y)}" r="${n(r * 2.4)}" fill="url(#moonglow)"/><circle class="disc" cx="${n(x)}" cy="${n(y)}" r="${n(r)}"/><g class="craters">${craters}</g><circle class="shade" cx="${n(x + r * 0.28)}" cy="${n(y - r * 0.1)}" r="${n(r * 1.02)}" clip-path="circle(${n(r)}px at ${n(x)}px ${n(y)}px)"/></g>`);
+    o.push(`<g class="moon"><circle class="halo" cx="${n(x)}" cy="${n(y)}" r="${n(r * 2.4)}" fill="url(#moonglow)"/><circle class="disc" cx="${n(x)}" cy="${n(y)}" r="${n(r)}"/><g class="craters">${craters}</g><clipPath id="moonclip"><circle cx="${n(x)}" cy="${n(y)}" r="${n(r)}"/></clipPath><circle class="shade" cx="${n(x + r * 0.42)}" cy="${n(y - r * 0.12)}" r="${n(r * 1.05)}" clip-path="url(#moonclip)"/></g>`);
   }
   // long flat clouds, drifting; the nearer ones lower and faster
   for (let i = 0; i < 6; i++) {
@@ -80,8 +81,8 @@ export const draw = (seed) => {
   m.push(`<path class="rays" d="${rays}"/>`);
   for (const side of [-1, 1])
     for (let i = 0; i < 9; i++) {
-      const a = ((-70 + i * 13 + rnd(-2, 2)) * Math.PI) / 180, len = 330 - Math.abs(i - 3) * 26 + rnd(-10, 10);
-      const ox = mx + side * 60, oy = my + 30, ex = ox + side * len * Math.cos(a), ey = oy + len * Math.sin(a);
+      const a = ((-70 + i * 13 + rnd(-2, 2)) * Math.PI) / 180, len = 250 - Math.abs(i - 3) * 22 + rnd(-8, 8);
+      const ox = mx + side * R * 0.86, oy = my + 26, ex = ox + side * len * Math.cos(a), ey = oy + len * Math.sin(a);
       const nx = -Math.sin(a) * 15, ny = Math.cos(a) * 15 * side, hx = (ox + ex) / 2, hy = (oy + ey) / 2;
       m.push(`<path class="feather" d="M${n(ox)} ${n(oy)} Q${n(hx + side * nx)} ${n(hy + ny)} ${n(ex)} ${n(ey)} Q${n(hx - side * nx)} ${n(hy - ny)} ${n(ox)} ${n(oy)}"/>`);
     }
@@ -100,7 +101,7 @@ export const draw = (seed) => {
   }
   m.push(`<g class="turn t2">${ring2}</g>`);
   const r3 = R * 0.5;
-  m.push(`<g class="turn t3"><path id="ins" fill="none" stroke="none" d="M${n(mx - r3)} ${my}a${n(r3)} ${n(r3)} 0 1 1 ${n(2 * r3)} 0a${n(r3)} ${n(r3)} 0 1 1 ${n(-2 * r3)} 0"/><circle cx="${mx}" cy="${my}" r="${n(r3 + 9)}"/><circle class="thin" cx="${mx}" cy="${my}" r="${n(r3 - 12)}"/><text class="script"><textPath href="#ins">${"BE NOT AFRAID ✦ 0x68 0x65 0x6c 0x6c ✦ THE LINE IS OPEN ✦ ".repeat(2)}</textPath></text></g>`);
+  m.push(`<g class="turn t3"><path id="ins" fill="none" stroke="none" d="M${n(mx - r3)} ${my}a${n(r3)} ${n(r3)} 0 1 1 ${n(2 * r3)} 0a${n(r3)} ${n(r3)} 0 1 1 ${n(-2 * r3)} 0"/><circle cx="${mx}" cy="${my}" r="${n(r3 + 9)}"/><circle class="thin" cx="${mx}" cy="${my}" r="${n(r3 - 12)}"/><text class="script"><textPath href="#ins" textLength="${n(2 * Math.PI * r3 * 0.985)}" lengthAdjust="spacing">BE NOT AFRAID ✦ 0x68 0x65 0x6c 0x6c ✦ THE LINE IS OPEN ✦ WE ARE HERE ✦</textPath></text></g>`);
   // Two tilted rings with four star-eyes on each. The rings are hoops seen at
   // an angle: their upper half passes behind the wheels and their lower half
   // in front, and the eyes travel round them, shrinking and dimming on the

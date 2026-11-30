@@ -240,7 +240,6 @@ const place = (el, t) => {
   const ex = rx * Math.cos(p), ey = ry * Math.sin(p), depth = Math.sin(p);
   const x = 800 + ex * Math.cos(tilt) - ey * Math.sin(tilt), y = 228 + ex * Math.sin(tilt) + ey * Math.cos(tilt);
   el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(1 + depth * 0.32).toFixed(3)})`);
-  el.style.opacity = (0.72 + depth * 0.28).toFixed(2);
   const home = el.ownerSVGElement.querySelector(depth < 0 ? ".orbit-back" : ".orbit-front");
   if (el.parentNode !== home) home.append(el);
 };

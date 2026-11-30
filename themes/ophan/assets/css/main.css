@@ -418,3 +418,8 @@ input[type="search"], .voice input { cursor: text !important; }
 /* 3 is blue and 11 is purple; 16 and everything else stays red */
 .scene .tv .c16 .big { fill: #4f8dff; }
 .scene .tv .c17 .big { fill: #a968ff; }
+/* star-eyes on the far side are darker, never see-through */
+.mach .orbit-back .star { fill: #050203; stroke: #5a1719; }
+.mach .orbit-back .eye .lid, .mach .orbit-back .eye .rim { stroke: #8a2426; }
+.mach .orbit-back .eye .iris { fill: #a89684; }
+.mach .script { font-size: 10px; letter-spacing: 0; }
