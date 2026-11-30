@@ -1,0 +1,7 @@
+{{ $where := cond .IsHome "home" (.Section | default .Title | lower) }}
+<div class="margin left" aria-hidden="true">
+  <span>0x68 0x65 0x6c 0x6c</span><b>───</b><span>wired</span><b>───</b><span>layer: {{ $where }}</span><b>───</b><span>16 poles · 16 crows</span><b>───</b><span class="seed">seed 16</span>
+</div>
+<div class="margin right" aria-hidden="true">
+  <span>101.6 · 91.6 · 96.1 · 104.8</span><b>───</b><span>{{ site.Params.quote }}</span>
+</div>
