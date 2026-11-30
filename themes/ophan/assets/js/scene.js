@@ -177,8 +177,8 @@ export const draw = (seed) => {
     const d = t.side * 26;
     o.push(`<g class="tv" data-ch="${t.ch}" transform="translate(${n(t.px)} ${n(t.py)}) rotate(${n(t.a)}) scale(${t.s.toFixed(3)})">
 <ellipse class="shadow" cx="${d / 2}" cy="2" rx="86" ry="9"/>
-<path class="side" d="M${t.side * 66} -8 l${d} -12 v-92 l${-d} 12z"/><path class="lidtop" d="M-66 -108 h132 l${d} -12 h-132z"/>
-<rect class="body" x="-66" y="-108" width="132" height="100" rx="7"/>
+<path class="side" d="M${t.side * 66} -8 l${d} -12 v-100 l${-d} 12z"/><path class="lidtop" d="M-66 -108 h132 l${d} -12 h-132z"/>
+<rect class="body" x="-66" y="-108" width="132" height="100"/>
 <rect class="bezel" x="-56" y="-99" width="88" height="80" rx="12"/>
 <g class="screen" clip-path="url(#tvclip)" style="--v:${n(rnd(0.6, 1.8))}"><rect x="-51" y="-94" width="78" height="70" rx="13"/>
 <g class="ch c0"><path d="M-51 -84h78M-51 -74h78M-51 -64h78M-51 -54h78M-51 -44h78M-51 -34h78"/></g>
@@ -192,7 +192,7 @@ export const draw = (seed) => {
 <rect class="hold" x="-51" y="-94" width="78" height="70"/>
 <rect class="glass" x="-51" y="-94" width="78" height="70" rx="13"/></g>
 <circle class="knob" cx="48" cy="-84" r="7"/><circle class="knob" cx="48" cy="-62" r="7"/><path class="grille" d="M40 -44h17M40 -38h17M40 -32h17M40 -26h17"/>
-<path class="legs" d="M-52 -8v8M52 -8v8"/><path class="aerial" d="M-10 -108 L-38 -160 M6 -108 L30 -164"/><circle class="knob" cx="-2" cy="-110" r="5"/>
+<path class="legs" d="M-52 -8v8M52 -8v8"/><path class="aerial" d="M${d / 2} -114 l-30 -50 M${d / 2} -114 l30 -50"/><circle class="knob" cx="${d / 2}" cy="-114" r="5"/>
 <circle class="tvglow" cx="-12" cy="-59" r="95" fill="url(#glow)"/></g>`);
   }
   o.push(`<g class="zaps">${zaps.join("")}</g>`);
