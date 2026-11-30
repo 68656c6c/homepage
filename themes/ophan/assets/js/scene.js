@@ -172,9 +172,14 @@ export const draw = (seed) => {
       o.push(`<use class="pole refl" href="#pole" transform="translate(${n(p.x - 30 * p.s)} ${n(p.foot + 400 * p.s * 0.55)}) scale(${p.s.toFixed(3)} ${(-p.s * 0.55).toFixed(3)})"/><ellipse class="foot" cx="${n(p.x)}" cy="${n(p.foot)}" rx="${n(34 * p.s)}" ry="${n(7 * p.s)}"/>`);
       o.push(`<use class="pole ${cls(p.z)}" href="#pole" transform="rotate(${n(p.a)} ${n(p.x)} ${n(p.foot)}) translate(${n(p.x - 30 * p.s)} ${n(p.foot - 400 * p.s)}) scale(${p.s.toFixed(3)})"/>`);
       if (p.lamp) {
-        // a streetlight: an arm out over the road, a shade, a bulb under it and its glow
-        const dir = p.side, ax = 30 + dir * 78;
-        o.push(`<g class="lamp" transform="rotate(${n(p.a)} ${n(p.x)} ${n(p.foot)}) translate(${n(p.x - 30 * p.s)} ${n(p.foot - 400 * p.s)}) scale(${p.s.toFixed(3)})"><circle class="lampglow" cx="${ax}" cy="150" r="78" fill="url(#glow)"/><path class="cone" d="M${ax - 9} 146 L${ax - 46} 400 H${ax + 46} L${ax + 9} 146Z"/><path class="arm" d="M30 168 Q${30 + dir * 26} 128 ${ax} 132 M30 150 L${30 + dir * 24} 141"/><path class="shade" d="M${ax - 15} 142 Q${ax} 122 ${ax + 15} 142Z"/><circle class="bulb" cx="${ax}" cy="146" r="5"/></g>`);
+        // A streetlight on an arm that points in any direction round the pole:
+        // toward the road, away from it, toward you or off into the distance.
+        // Drawn in the pole's own colour, with a small lit bulb under the shade.
+        const th = rnd(0, Math.PI * 2), tz = p.z + 1.15 * Math.sin(th), st = (F * 5) / tz / 400;
+        const pr = (X, Y, Z) => [CX + (F * X) / Z, HZ - (F * (Y - CAM)) / Z];
+        const [bx, by] = pr(p.wx + 3.0 * p.sn, 3.0, p.z), [tx, ty] = pr(p.wx + 3.3 * p.sn + 1.15 * Math.cos(th), 3.3, tz);
+        const [kx, ky] = pr(p.wx + 3.5 * p.sn + 0.5 * Math.cos(th), 3.62, p.z + 0.5 * Math.sin(th));
+        o.push(`<g class="lamp ${cls(p.z)}"><circle class="lampglow" cx="${n(tx)}" cy="${n(ty + 6 * st)}" r="${n(60 * st)}" fill="url(#glow)"/><path class="arm" style="stroke-width:${n(Math.max(1, 4 * p.s))}" d="M${n(bx)} ${n(by)} Q${n(kx)} ${n(ky)} ${n(tx)} ${n(ty)}"/><path class="shade" d="M${n(tx - 13 * st)} ${n(ty + 4 * st)} Q${n(tx)} ${n(ty - 12 * st)} ${n(tx + 13 * st)} ${n(ty + 4 * st)}Z"/><circle class="bulb" cx="${n(tx)}" cy="${n(ty + 5 * st)}" r="${n(Math.max(1.1, 3.4 * st))}"/></g>`);
       }
     }
     for (let i = 0; i < 4; i++) {
@@ -183,19 +188,24 @@ export const draw = (seed) => {
         const w = wire(poles[k], poles[k + 1], i, cls(poles[k + 1].z), 0.34 + ((k * 3 + i * 5) % 5) * 0.03);
         o.push(`<path class="wire ${w.c}" d="${w.d}"/>`);
         run.push(`<path class="zap" pathLength="1" d="${w.d}"/>`);
-        if (k >= 1 && k <= 4 && i < 2) perch.push(w);
+        if (k <= 5) perch.push(w);
       }
       zaps.push(`<g class="run">${run.join("")}</g>`);
     }
   }
-  // sixteen crows, four wires
-  for (const count of [5, 4, 4, 3]) {
-    const w = perch.splice(int(perch.length), 1)[0];
-    for (let c = 0; c < count; c++) {
-      const t = 0.12 + (0.76 * (c + 0.5)) / count + rnd(-0.04, 0.04);
-      const [x, y] = w.at(t), s = (F * 5) / w.zAt(t) / 400;
-      o.push(`<use class="crow" href="#crow" transform="translate(${n(x)} ${n(y)}) scale(${rand() < 0.3 ? "-" : ""}${(s * 1.5).toFixed(3)} ${(s * 1.5).toFixed(3)})"/>`);
-    }
+  // Sixteen crows along the whole length of the lines. A crow's place is
+  // picked evenly along the wire as it appears on screen (not along its real
+  // length, which would bunch them at the far pole), and never on top of
+  // another crow.
+  const placed = [];
+  for (let tries = 0; placed.length < 16 && tries < 2000; tries++) {
+    const w = perch[int(perch.length)], u = rnd(0.08, 0.92);
+    const z1 = w.zAt(0), z2 = w.zAt(1), z = 1 / ((1 - u) / z1 + u / z2), t = (z - z1) / (z2 - z1);
+    const [x, y] = w.at(t), s = ((F * 5) / z / 400) * 1.5;
+    if (x < 10 || x > 1590 || y < 10) continue;
+    if (placed.some((c) => Math.hypot(c.x - x, c.y - y) < 14 * (c.s + s))) continue;
+    placed.push({ x, y, s });
+    o.push(`<use class="crow" href="#crow" transform="translate(${n(x)} ${n(y)}) scale(${rand() < 0.3 ? "-" : ""}${s.toFixed(3)} ${s.toFixed(3)})"/>`);
   }
   // Televisions left out on the floor. Each is a boxy set seen slightly from
   // the side, with its own channel; none overlaps another or the road's centre.
