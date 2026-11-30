@@ -71,18 +71,17 @@ a:focus-visible, input:focus-visible, summary:focus-visible { outline: 1px dashe
    scripts/backdrop.awk, dimmer with distance */
 .backdrop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 .backdrop path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.backdrop use.far { fill: #24161c; stroke: #24161c; }
-.backdrop use.mid { fill: #301d25; stroke: #301d25; }
-.backdrop use.near { fill: #3e2531; stroke: #3e2531; }
-.backdrop path.far { stroke: #3a2430; stroke-width: .8; }
-.backdrop path.mid { stroke: #563444; stroke-width: 1.2; }
-.backdrop path.near { stroke: #74404f; stroke-width: 1.8; }
+.backdrop use.far { fill: #1c1116; stroke: #1c1116; }
+.backdrop use.mid { fill: #26171d; stroke: #26171d; }
+.backdrop use.near { fill: #321d27; stroke: #321d27; }
+.backdrop path.far { stroke: #2e1d26; stroke-width: .8; }
+.backdrop path.mid { stroke: #452a37; stroke-width: 1.2; }
+.backdrop path.near { stroke: #5e3441; stroke-width: 1.8; }
 
-/* a spark down each line every 16 seconds; each segment takes .36s of it */
+/* sparks: wired.js runs each one along its line. Hidden unless running, and
+   dash lengths measured along the wire, so nothing is left behind. */
 .backdrop .zaps { filter: drop-shadow(0 0 3px #d2738a) drop-shadow(0 0 8px rgba(210,115,138,.5)); }
-.backdrop path.zap { stroke: #f3c4cf; stroke-width: 2; stroke-dasharray: .1 2; stroke-dashoffset: -1.1; }
-.backdrop .zaps > g > path { animation: zap 16s linear infinite; animation-delay: inherit; }
-@keyframes zap { 0% { stroke-dashoffset: .1; } 2.25%, 100% { stroke-dashoffset: -1.1; } }
+.backdrop path.zap { vector-effect: none; stroke: #f3c4cf; stroke-width: 2; stroke-dasharray: .1 2; stroke-dashoffset: -1.1; opacity: 0; }
 
 .site-header { position: relative; padding-top: 10px; }
 

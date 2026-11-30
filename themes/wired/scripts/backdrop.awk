@@ -47,15 +47,18 @@ BEGIN {
   VX = 760; VY = 420; F = 600; H = 5; CAM = 1.6
 
   # rows: world x offset, then distances from the viewer; 16 poles in all
+  # rows: pole count, world x offset, first distance, and how far apart the
+  # rest fall; each pole then wanders off its line a little. 16 poles in all.
   nrow = 3
-  rx[1] = -5;  rz[1] = "1.6 3 5.5 10 18 32 60"
-  rx[2] = 7;   rz[2] = "2.2 4.5 8 14 26 50"
-  rx[3] = 24;  rz[3] = "9 20 45"
+  n[1] = 7; rx[1] = -5; z0lo[1] = 1.1; z0hi[1] = 2.2; glo[1] = 1.3; ghi[1] = 2.8
+  n[2] = 6; rx[2] = 7;  z0lo[2] = 1.5; z0hi[2] = 3.5; glo[2] = 1.3; ghi[2] = 2.8
+  n[3] = 3; rx[3] = 24; z0lo[3] = 5;   z0hi[3] = 12;  glo[3] = 1.6; ghi[3] = 3
 
   for (r = 1; r <= nrow; r++) {
-    n[r] = split(rz[r], z, " ")
+    d = rnd(z0lo[r], z0hi[r])
     for (k = 1; k <= n[r]; k++) {
-      Z[r, k] = z[k]; S[r, k] = sc(z[k]); X[r, k] = px(rx[r], z[k]); T[r, k] = top(z[k])
+      if (k > 1) d *= rnd(glo[r], ghi[r])
+      Z[r, k] = d; S[r, k] = sc(d); X[r, k] = px(rx[r] + rnd(-1.8, 1.8), d); T[r, k] = top(d)
       # most lean a little, every fifth one badly
       A[r, k] = ((r * 6 + k) % 5 == 0) ? rnd(-16, 16) : rnd(-6, 6)
       C[r, k] = cos(A[r, k] * 3.14159265 / 180); N[r, k] = sin(A[r, k] * 3.14159265 / 180)
@@ -109,18 +112,17 @@ BEGIN {
   path(ptx(1, 4, 2), pty(1, 4, 2), -60, 380, 90, "mid")
   path(ptx(2, 2, 4), pty(2, 2, 4), 1660, 260, 140, "near")
 
-  # sparks: one runs down a line of each row, pole to pole. Every span takes
-  # the same time, so on screen a spark slows as it gets farther away.
+  # sparks: one run per wire line, nearest span first; 6 + 6 + 4 = 16 runs.
+  # wired.js fires them at random, at random speeds, in either direction.
   print "  <g class=\"zaps\">"
-  line[1] = 1; line[2] = 4; line[3] = 1
-  start[1] = 0; start[2] = 5.3; start[3] = 10.7
-  seg = 0.36
-  for (r = 1; r <= nrow; r++)
-    for (k = 1; k < n[r]; k++) {
-      printf "  <g style=\"animation-delay:%ss\">\n", sprintf("%.2f", start[r] + (k - 1) * seg)
-      span(r, k, line[r], r, k + 1, line[r], "zap")
+  for (r = 1; r <= nrow; r++) {
+    pts = (r == 3 ? 4 : 6)
+    for (i = 1; i <= pts; i++) {
+      print "  <g class=\"run\">"
+      for (k = 1; k < n[r]; k++) span(r, k, i, r, k + 1, i, "zap")
       print "  </g>"
     }
+  }
   print "  </g>"
   print "</svg>"
 }

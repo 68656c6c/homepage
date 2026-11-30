@@ -2,6 +2,32 @@
 const clock = document.querySelector(".clock");
 const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Sparks: each wire line in the backdrop is a run of spans. Every run waits
+// a random while, then sends a spark along itself, near to far or back,
+// at its own speed: a slow crawl one time, a snap the next.
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const spark = async (run) => {
+  const spans = [...run.children];
+  const back = Math.random() < 0.3;
+  if (back) spans.reverse();
+  const per = 80 + Math.random() * 900;
+  const path = back ? [{ strokeDashoffset: -1, opacity: 1 }, { strokeDashoffset: 0.1, opacity: 1 }] : [{ strokeDashoffset: 0.1, opacity: 1 }, { strokeDashoffset: -1, opacity: 1 }];
+  for (const s of spans) await s.animate(path, { duration: per, easing: "linear" }).finished;
+};
+const runs = still ? [] : [...document.querySelectorAll(".backdrop .run")];
+for (const run of runs) {
+  (async () => {
+    await wait(Math.random() * 6000);
+    for (;;) {
+      if (!document.hidden) await spark(run);
+      await wait(2000 + Math.random() * 14000);
+    }
+  })();
+}
+const burst = () => {
+  for (const run of runs) if (Math.random() < 0.25) spark(run);
+};
+
 // The radio wanders the FM band. Every 16 to 30 seconds it glides onto a
 // station, the screen breaks up for a moment and a few words come through.
 const tuner = document.querySelector(".tuner");
@@ -19,6 +45,7 @@ if (tuner) {
   };
   const interfere = () => {
     document.documentElement.classList.add("interfere");
+    burst();
     setTimeout(() => document.documentElement.classList.remove("interfere"), 420);
   };
   const say = (text) => {
