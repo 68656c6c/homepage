@@ -101,9 +101,9 @@ export const draw = (seed, opts = {}) => {
   }
   m.push(`<g class="turn t2">${ring2}</g>`);
   const r3 = R * 0.5;
-  // the inscription's baseline sits below the middle of its band, so the capitals are centred between the two rings
+  // The inscription rides a guide path kept in defs, so the guide itself is never drawn. Its baseline sits below the middle of the band, so the capitals float centred between the two rings.
   const rt = r3 - 5;
-  m.push(`<g class="turn t3"><path id="ins" fill="none" stroke="none" d="M${n(mx - rt)} ${my}a${n(rt)} ${n(rt)} 0 1 1 ${n(2 * rt)} 0a${n(rt)} ${n(rt)} 0 1 1 ${n(-2 * rt)} 0"/><circle cx="${mx}" cy="${my}" r="${n(r3 + 9)}"/><circle class="thin" cx="${mx}" cy="${my}" r="${n(r3 - 12)}"/><text class="script"><textPath href="#ins" textLength="${n(2 * Math.PI * rt * 0.985)}" lengthAdjust="spacing">BE NOT AFRAID ✦ 0x68 0x65 0x6c 0x6c ✦ THE LINE IS OPEN ✦ WE ARE HERE ✦</textPath></text></g>`);
+  m.push(`<g class="turn t3"><defs><path id="ins" d="M${n(mx - rt)} ${my}a${n(rt)} ${n(rt)} 0 1 1 ${n(2 * rt)} 0a${n(rt)} ${n(rt)} 0 1 1 ${n(-2 * rt)} 0"/></defs><circle cx="${mx}" cy="${my}" r="${n(r3 + 9)}"/><circle class="thin" cx="${mx}" cy="${my}" r="${n(r3 - 12)}"/><text class="script"><textPath href="#ins" textLength="${n(2 * Math.PI * rt * 0.985)}" lengthAdjust="spacing">BE NOT AFRAID ✦ 0x68 0x65 0x6c 0x6c ✦ THE LINE IS OPEN ✦ WE ARE HERE ✦</textPath></text></g>`);
   // Two tilted rings with four star-eyes on each. The rings are hoops seen at
   // an angle: their upper half passes behind the wheels and their lower half
   // in front, and the eyes travel round them, shrinking and dimming on the
