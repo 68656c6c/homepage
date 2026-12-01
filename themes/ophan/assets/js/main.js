@@ -16,6 +16,57 @@ const spark = async (run) => {
   const path = back ? [{ strokeDashoffset: -1, opacity: 1 }, { strokeDashoffset: 0.12, opacity: 1 }] : [{ strokeDashoffset: 0.12, opacity: 1 }, { strokeDashoffset: -1, opacity: 1 }];
   for (const s of spans) await s.animate(path, { duration: per, easing: "linear" }).finished;
 };
+
+// The heart of the machine mostly breathes. Now and then it signals in morse,
+// or tears sideways like a radio caught between two stations.
+const MORSE = { A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....", I: "..", J: ".---", K: "-.-", L: ".-..", M: "--", N: "-.", O: "---", P: ".--.", Q: "--.-", R: ".-.", S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-", Y: "-.--", Z: "--.." };
+const signals = ["YOU ARE HELPLESS", "THERE IS NOTHING FOR YOU HERE", "SURRENDER", "GIVE UP"];
+const heartbeat = async (heart) => {
+  const core = heart.parentNode, cx = Number(heart.getAttribute("cx")), cy = Number(heart.getAttribute("cy"));
+  const between = (a, b) => a + Math.random() * (b - a);
+  const live = () => heart.isConnected;
+  const watched = async () => { while (live() && (!awake || document.hidden)) await wait(700); };
+  const lit = (on) => { heart.style.opacity = on ? 1 : 0.1; heart.setAttribute("r", on ? 9 : 6); };
+  const morse = async () => {
+    const unit = 130;
+    for (const word of signals[Math.floor(Math.random() * signals.length)].split(" ")) {
+      for (const letter of word) {
+        for (const mark of MORSE[letter]) { lit(true); await wait(mark === "." ? unit : 3 * unit); lit(false); await wait(unit); }
+        await wait(2 * unit);
+      }
+      await wait(4 * unit);
+      if (!live()) return;
+    }
+  };
+  const tear = async () => {
+    const ghost = (fill) => { const g = heart.cloneNode(); g.removeAttribute("class"); g.style.cssText = `fill:${fill};stroke:none;opacity:.75;mix-blend-mode:screen`; core.insertBefore(g, heart); return g; };
+    const a = ghost("#6fd6d0"), b = ghost("#ff8a80");
+    const tri = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    tri.setAttribute("d", `M${cx} ${cy - 36}L${cx + 31} ${cy + 18}L${cx - 31} ${cy + 18}Z`);
+    tri.style.cssText = "fill:none;stroke:#e9d9c9;stroke-width:1.2;opacity:0";
+    core.append(tri);
+    for (let i = 0, n = 14 + Math.floor(Math.random() * 16); i < n && live(); i++) {
+      const dx = between(-11, 11);
+      a.style.transform = `translate(${dx}px, ${between(-1.5, 1.5)}px)`;
+      b.style.transform = `translate(${-dx}px, 0)`;
+      heart.style.transform = `translate(${between(-3, 3)}px, 0)`;
+      heart.style.opacity = Math.random() < 0.2 ? 0 : 1;
+      tri.style.opacity = Math.random() < 0.4 ? 0.85 : 0;
+      tri.style.transform = `translate(${between(-5, 5)}px, 0)`;
+      await wait(between(40, 120));
+    }
+    a.remove(); b.remove(); tri.remove();
+    heart.style.transform = "";
+  };
+  while (live()) {
+    await wait(between(8000, 20000));
+    await watched();
+    if (!live()) return;
+    heart.style.animation = "none";
+    await (Math.random() < 0.55 ? morse() : tear());
+    heart.style.opacity = ""; heart.style.animation = ""; heart.setAttribute("r", 7);
+  }
+};
 const render = (seed) => {
   if (!scene) return;
   scene.innerHTML = draw(seed, { inner: document.body.classList.contains("is-inner") });
@@ -24,6 +75,8 @@ const render = (seed) => {
   if (!still) for (const z of scene.querySelectorAll(".zap")) (lines[z.dataset.run] ??= []).push(z);
   runs = Object.values(lines).map((l) => l.sort((a, b) => a.dataset.k - b.dataset.k));
   queueMicrotask(() => hauntAll());
+  const heart = scene.querySelector(".mach .core .heart");
+  if (heart && !still) heartbeat(heart);
   for (const run of runs)
     (async () => {
       await wait(Math.random() * 5000);
