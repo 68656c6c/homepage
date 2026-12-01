@@ -98,8 +98,7 @@ a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 
 .mach .t3 { animation-duration: 110s; }
 @keyframes turn { to { transform: rotate(360deg); } }
 /* the hoops the star-eyes ride: the far half is fainter, and its eyes darker */
-.mach .hoop { stroke: #c0393b; stroke-width: 1.4; }
-.mach .hoop.far { stroke: #6a1c1e; stroke-width: 1; }
+.mach .hoop { stroke: #c0393b; stroke-width: 1.2; stroke-linecap: round; }
 /* eyes: the iris stays put, script aims each pupil, a blink is the lid closing */
 .mach .eye .lid { fill: #0a0304; stroke: var(--red); }
 .mach .eye .rim { fill: none; stroke: var(--red); }
