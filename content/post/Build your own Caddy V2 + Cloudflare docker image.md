@@ -60,7 +60,7 @@ networks:
 
 Get your `CF_API_TOKEN=` from Cloudflare and create a token that only has Edit and Read permissions on the specific zone you would like:
 
-![Pasted_image_20250126145627.png](/images/Pasted_image_20250126145627.png)
+![Cloudflare custom API token form: Zone DNS Read and Edit permissions, limited to one specific zone](/images/Pasted_image_20250126145627.png)
 
 Make sure to add your own app in the `your-app-here` section in the **docker-compose.yml** file.
 

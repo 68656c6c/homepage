@@ -5,7 +5,7 @@ theme = "ophan"
 enableGitInfo = true
 
 [params]
-  description = "DevOps engineer at an MSP. Declarative systems, a homelab that runs itself, and tabletop house rules."
+  description = "Automation freak, solution fanatic and a lunatic for all things mysterious and macabre."
   handle = "68656c6c"
   github = "https://github.com/68656c6c"
   quote = "No matter where you go, everyone's connected."
