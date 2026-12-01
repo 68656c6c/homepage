@@ -5,7 +5,7 @@ weight: 30
 label: nixos / systemd
 stack: [nix, systemd, bash]
 figure: following-main
-figure_caption: "FIG. 03 — one run of the upgrade unit"
+figure_caption: "FIG. 03 // one run of the upgrade unit"
 repo: https://github.com/68656c6c/celestial/blob/main/diy-modules/host_upgrade.nix
 toc: true
 description: "host.upgrade: a systemd timer that keeps every NixOS machine on main, only ever downloading what CI built, and leaving alone anything I set up by hand."

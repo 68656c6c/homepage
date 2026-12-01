@@ -5,7 +5,7 @@ weight: 5
 label: homelab
 stack: [proxmox, nixos, opentofu, ansible, forgejo]
 figure: homelab
-figure_caption: "FIG. 01 — two sites, six machines, three copies"
+figure_caption: "FIG. 01 // two sites, six machines, three copies"
 description: "Two Proxmox clusters in two places on six Lenovo M720q's, backups in three more, and one repository that describes all of it."
 ---
 I've run a homelab for more than eight years. For most of that it lived in my own server rack, full-size servers and all, with the noise and the power bill that come with them. A lot of what I know about infrastructure I learned by breaking something in there first.
