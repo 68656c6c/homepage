@@ -112,8 +112,11 @@ export const draw = (seed, opts = {}) => {
   [rnd(16, 30), -rnd(16, 30)].forEach((tilt, ri) => {
     const rx = R * 1.32, ry = R * rnd(0.24, 0.36);
     const rot = `transform="rotate(${n(tilt)} ${mx} ${my})"`;
-    back.push(`<path class="hoop far" ${rot} d="M${n(mx - rx)} ${my}A${n(rx)} ${n(ry)} 0 0 1 ${n(mx + rx)} ${my}"/>`);
-    front.push(`<path class="hoop" ${rot} d="M${n(mx - rx)} ${my}A${n(rx)} ${n(ry)} 0 0 0 ${n(mx + rx)} ${my}"/>`);
+    // one gradient across the hoop, far edge to near edge, so the line dims
+    // as it goes round the back instead of changing colour at the tips
+    const ink = `style="stroke:url(#hoop${ri})"`;
+    back.push(`<linearGradient id="hoop${ri}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(my - ry)}" x2="0" y2="${n(my + ry)}"><stop offset="0" stop-color="#6a1c1e"/><stop offset="1" stop-color="#c0393b"/></linearGradient><path class="hoop far" ${ink} ${rot} d="M${n(mx - rx)} ${my}A${n(rx)} ${n(ry)} 0 0 1 ${n(mx + rx)} ${my}"/>`);
+    front.push(`<path class="hoop" ${ink} ${rot} d="M${n(mx - rx)} ${my}A${n(rx)} ${n(ry)} 0 0 0 ${n(mx + rx)} ${my}"/>`);
     const period = rnd(46, 70) * (ri ? -1 : 1), phases = [];
     while (phases.length < 4) {
       const c = rnd(0, Math.PI * 2);
