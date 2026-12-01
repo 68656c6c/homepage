@@ -145,7 +145,7 @@ a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 
 
 /* channels: only the one named by data-ch shows */
 .scene .tv .ch { display: none; }
-.scene .tv[data-ch="0"] .c0, .scene .tv[data-ch="1"] .c1, .scene .tv[data-ch="2"] .c2, .scene .tv[data-ch="3"] .c3, .scene .tv[data-ch="4"] .c4, .scene .tv[data-ch="5"] .c5, .scene .tv[data-ch="6"] .c6, .scene .tv[data-ch="7"] .c7, .scene .tv[data-ch="8"] .c8, .scene .tv[data-ch="9"] .c9, .scene .tv[data-ch="10"] .c10, .scene .tv[data-ch="11"] .c11, .scene .tv[data-ch="12"] .c12, .scene .tv[data-ch="13"] .c13, .scene .tv[data-ch="14"] .c14, .scene .tv[data-ch="15"] .c15, .scene .tv[data-ch="16"] .c16, .scene .tv[data-ch="17"] .c17, .scene .tv[data-ch="18"] .c18, .scene .tv[data-ch="19"] .c19, .scene .tv[data-ch="20"] .c20, .scene .tv[data-ch="21"] .c21, .scene .tv[data-ch="22"] .c22 { display: block; }
+.scene .tv[data-ch="0"] .c0, .scene .tv[data-ch="1"] .c1, .scene .tv[data-ch="2"] .c2, .scene .tv[data-ch="3"] .c3, .scene .tv[data-ch="4"] .c4, .scene .tv[data-ch="5"] .c5, .scene .tv[data-ch="6"] .c6, .scene .tv[data-ch="7"] .c7, .scene .tv[data-ch="8"] .c8, .scene .tv[data-ch="9"] .c9, .scene .tv[data-ch="10"] .c10, .scene .tv[data-ch="11"] .c11, .scene .tv[data-ch="12"] .c12, .scene .tv[data-ch="13"] .c13, .scene .tv[data-ch="14"] .c14, .scene .tv[data-ch="15"] .c15, .scene .tv[data-ch="16"] .c16, .scene .tv[data-ch="17"] .c17, .scene .tv[data-ch="18"] .c18, .scene .tv[data-ch="19"] .c19, .scene .tv[data-ch="20"] .c20, .scene .tv[data-ch="21"] .c21, .scene .tv[data-ch="22"] .c22, .scene .tv[data-ch="23"] .c23 { display: block; }
 .scene .tv .c0 path { stroke: #e9d9c9; stroke-width: 3; opacity: .55; stroke-dasharray: 7 5 2 9; animation: snow .5s steps(3) infinite; }
 @keyframes snow { to { stroke-dashoffset: 46; } }
 .scene .tv .c1 rect { fill: #e0413f; opacity: .8; }
@@ -175,10 +175,11 @@ a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 
 @keyframes starpulse { from { transform: scale(.35) rotate(0deg); } to { transform: scale(1.05) rotate(45deg); } }
 .scene .tv .chk { fill: #e9d9c9; opacity: .65; animation: chk calc(1.6s * var(--v)) linear infinite; }
 @keyframes chk { to { transform: translate(26px, 0); } }
-/* 16 is red, 3 is blue, 11 is purple */
+/* 16 is red, 3 is blue, 11 is purple, 1111 is pastel pink */
 .scene .tv .big { font: 34px var(--title); fill: #e0413f; animation: caret calc(1.2s * var(--v)) steps(1) infinite; }
 .scene .tv .c16 .big { fill: #4f8dff; }
 .scene .tv .c17 .big { fill: #a968ff; }
+.scene .tv .c23 .big { fill: #ffb3d1; }
 .scene .tv .msg { font: 11px var(--label); fill: #e9d9c9; letter-spacing: 0; animation: caret calc(2.6s * var(--v)) steps(1) infinite; }
 .scene .tv .sine { stroke: #ff8a80; stroke-width: 2.5; stroke-linejoin: round; animation: slide calc(1.6s * var(--v)) linear infinite; }
 .scene .tv .sine.s2 { stroke: #e9d9c9; stroke-width: 1.5; opacity: .7; animation-duration: calc(.7s * var(--v)); animation-direction: reverse; }
