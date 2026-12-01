@@ -1,6 +1,6 @@
 ---
 title: "About"
-description: "Who runs this site and what they get up to."
+description: "Who I am, where the homelab came from and what I do when I'm not behind a terminal."
 ---
 I love automation, solving problems, working out how to get to a solution and thinking outside the box.
 

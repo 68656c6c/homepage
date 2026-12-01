@@ -6,7 +6,7 @@ label: ci / networking
 stack: [attic, tailscale, github actions, nix]
 repo: https://github.com/68656c6c/celestial/blob/main/.github/actions/attic/action.yml
 toc: true
-description: "How GitHub Actions pushes NixOS builds into my own attic cache, which only answers on my tailnet and lab network, with no open port and a real certificate."
+description: "How I get GitHub Actions to push my NixOS builds into my own Attic cache without putting it on the internet."
 ---
 Every push to [celestial](/work/celestial/) builds four NixOS systems on GitHub's runners, and those builds have to end up in attic, the binary cache in my lab, so that my machines can actually download them instead of compiling everything themselves. The easy way would have been to just put attic on the internet, and honestly, I didn't want to.
 

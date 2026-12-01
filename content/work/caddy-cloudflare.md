@@ -5,7 +5,7 @@ weight: 40
 label: container image
 stack: [docker, caddy, cloudflare]
 repo: https://github.com/68656c6c/caddy-cloudflare
-description: "A Caddy v2 image with the Cloudflare DNS module built in, so internal services get real certificates through the DNS-01 challenge without opening port 80."
+description: "My own Caddy image with the Cloudflare DNS module, so I can get real certificates on internal services without opening any ports."
 ---
 Stock Caddy can't solve the ACME DNS-01 challenge against Cloudflare, and the HTTP-01 challenge needs the service to be reachable from the internet. For anything internal that's exactly what I don't want. I want a valid certificate on a name that only resolves inside the lab.
 
