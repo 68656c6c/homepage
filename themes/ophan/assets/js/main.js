@@ -286,7 +286,7 @@ const transmit = (tv) => {
   spans.forEach((s, i) => { s.textContent = lines[i] ?? ""; s.setAttribute("y", top + i * 12); });
 };
 const haunt = (tv) => {
-  const pick = () => { tv.dataset.ch = (Number(tv.dataset.ch) + 1 + Math.floor(Math.random() * 22)) % 23; transmit(tv); };
+  const pick = () => { tv.dataset.ch = (Number(tv.dataset.ch) + 1 + Math.floor(Math.random() * 23)) % 24; transmit(tv); };
   const briefly = async (cls, ms) => { tv.classList.add(cls); await wait(ms); if (!(cls === "off" && tv.dataset.held)) tv.classList.remove(cls); };
   (async () => {
     await wait(Math.random() * 6000);
@@ -375,7 +375,7 @@ scene?.addEventListener("click", (e) => {
   } else {
     tv.classList.remove("off");
     delete tv.dataset.held;
-    tv.dataset.ch = (Number(tv.dataset.ch) + 1) % 23;
+    tv.dataset.ch = (Number(tv.dataset.ch) + 1) % 24;
     transmit(tv);
     tv.classList.add("switching");
     setTimeout(() => tv.classList.remove("switching"), 120);
