@@ -1,5 +1,5 @@
 ---
-title: "Celestial, my NixOS flake"
+title: "Celestial, my NixOS behemoth"
 date: 2026-11-29
 weight: 10
 label: nixos

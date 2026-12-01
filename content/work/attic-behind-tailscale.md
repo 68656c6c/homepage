@@ -44,7 +44,7 @@ GitHub's runners sit in someone else's datacentre, on addresses I don't control,
   <path class="edge pull" d="M552 100 C 640 110, 668 160, 671 210" marker-end="url(#al)"/>
   <text class="small" x="490" y="170">substitute</text>
 </svg>
-<figcaption>Red is the push from CI, teal is hosts reading. Nothing in this picture listens on a public address.</figcaption>
+<figcaption>Red is the push from CI, the dashed lines are hosts reading. Nothing in this picture listens on a public address.</figcaption>
 </figure>
 
 For the length of one job the runner joins my tailnet as a temporary device tagged `tag:github-ci`. The tailnet policy only lets that tag reach attic on port 443, and when the job ends the device disappears again.
