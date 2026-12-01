@@ -5,7 +5,7 @@ date: 2026-05-30
 slug: starfinder-2e-house-rules
 aliases:
   - "/post/starfinder-2e---house-rules/"
-description: "The house rules I use when I run Starfinder 2E."
+description: "The house rules for my Starfinder 2E games: starting level, ephemeral points and hero points."
 tags:
   - tabletop
 ---

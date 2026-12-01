@@ -5,7 +5,7 @@ date: 2026-05-30
 slug: pathfinder-2e-house-rules
 aliases:
   - "/post/pathfinder-2e---house-rules/"
-description: "The house rules I use when I run Pathfinder 2E."
+description: "The house rules for my Pathfinder 2E games: starting level, ephemeral points, hero points and item changes."
 tags:
   - tabletop
 ---

@@ -5,7 +5,7 @@ date: 2026-05-30
 slug: pathbuilder-2e
 aliases:
   - "/post/how-to-use-pathbuilder-2e/"
-description: "How to get started with Pathbuilder for my tables, and how far you should build your character."
+description: "Getting started with Pathbuilder for my tables: what to pick and how far to build your character."
 tags:
   - tabletop
 ---
