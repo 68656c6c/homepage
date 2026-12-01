@@ -9,6 +9,7 @@ enableGitInfo = true
   handle = "68656c6c"
   github = "https://github.com/68656c6c"
   quote = "No matter where you go, everyone's connected."
+  vpn = "https://pangolin.net/install?platform=windows"
 
 [menu]
   [[menu.main]]

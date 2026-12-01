@@ -18,4 +18,4 @@ I've used Linux as my own system for close to thirteen years. My [dotfiles from 
 
 A small Flask app from 2023. You fill in a name, template, CPUs, memory and disk size, and it hands those to an Ansible playbook that builds the VM in vSphere. The point was that asking for a VM shouldn't require knowing your way around the vSphere client, or Ansible.
 
-It only ever ran on an internal network, which is a good thing. If I wrote it again I'd pass the values to Ansible as proper arguments instead of gluing a shell command together out of the form, and I'd run the jobs through a queue so the page could tell you whether the build actually worked.
+It only ever ran on an internal network. If I wrote it again I'd pass the values to Ansible as proper arguments instead of gluing a shell command together out of the form, and I'd run the jobs through a queue so the page could tell you whether the build actually worked.

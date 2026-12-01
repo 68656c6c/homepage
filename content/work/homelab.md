@@ -10,11 +10,13 @@ description: "Two Proxmox clusters in two places on six Lenovo M720q's, backups 
 ---
 I've run a homelab for more than eight years. For most of that it lived in my own server rack, full-size servers and all, with the noise and the power bill that come with them. A lot of what I know about infrastructure I learned by breaking something in there first.
 
+It also stopped being a test environment a long time ago. I use it for a lot of my day-to-day work, and it holds my documentation, my password manager and most of how I organise my life.
+
 ## Smaller
 
 The rack is gone. Everything now runs on six Lenovo ThinkCentre M720q's, split into two Proxmox clusters in two different places. If one site loses power or its connection, the other just keeps going. DNS, DHCP and identity run at both.
 
-Going small changed how I build things far more than the hardware itself did. There's no spare capacity to throw at a problem anymore, so a VM has to be worth its RAM. And a node has to be something I can rebuild from the repository, not from memory. My memory is not a backup strategy.
+Going small changed how I build things far more than the hardware itself did. There's no spare capacity to throw at a problem anymore, so a VM has to be worth its RAM. And a node has to be something I can rebuild from the repository, not from memory.
 
 ## One repository
 
