@@ -101,7 +101,9 @@ export const draw = (seed, opts = {}) => {
   }
   m.push(`<g class="turn t2">${ring2}</g>`);
   const r3 = R * 0.5;
-  m.push(`<g class="turn t3"><path id="ins" fill="none" stroke="none" d="M${n(mx - r3)} ${my}a${n(r3)} ${n(r3)} 0 1 1 ${n(2 * r3)} 0a${n(r3)} ${n(r3)} 0 1 1 ${n(-2 * r3)} 0"/><circle cx="${mx}" cy="${my}" r="${n(r3 + 9)}"/><circle class="thin" cx="${mx}" cy="${my}" r="${n(r3 - 12)}"/><text class="script"><textPath href="#ins" textLength="${n(2 * Math.PI * r3 * 0.985)}" lengthAdjust="spacing">BE NOT AFRAID ✦ 0x68 0x65 0x6c 0x6c ✦ THE LINE IS OPEN ✦ WE ARE HERE ✦</textPath></text></g>`);
+  // the inscription's baseline sits below the middle of its band, so the capitals are centred between the two rings
+  const rt = r3 - 5;
+  m.push(`<g class="turn t3"><path id="ins" fill="none" stroke="none" d="M${n(mx - rt)} ${my}a${n(rt)} ${n(rt)} 0 1 1 ${n(2 * rt)} 0a${n(rt)} ${n(rt)} 0 1 1 ${n(-2 * rt)} 0"/><circle cx="${mx}" cy="${my}" r="${n(r3 + 9)}"/><circle class="thin" cx="${mx}" cy="${my}" r="${n(r3 - 12)}"/><text class="script"><textPath href="#ins" textLength="${n(2 * Math.PI * rt * 0.985)}" lengthAdjust="spacing">BE NOT AFRAID ✦ 0x68 0x65 0x6c 0x6c ✦ THE LINE IS OPEN ✦ WE ARE HERE ✦</textPath></text></g>`);
   // Two tilted rings with four star-eyes on each. The rings are hoops seen at
   // an angle: their upper half passes behind the wheels and their lower half
   // in front, and the eyes travel round them, shrinking and dimming on the
@@ -167,7 +169,7 @@ export const draw = (seed, opts = {}) => {
     return { d, at, zAt, c };
   };
   const perch = [];
-  rows.forEach((poles, ri) => {
+  const spanRows = rows.map((poles, ri) => {
     // wires first as data, one list per span; they are laid between the poles below
     const spans = [];
     for (let i = 0; i < 4; i++) {
@@ -179,26 +181,38 @@ export const draw = (seed, opts = {}) => {
         if (k <= 5) perch.push(w);
       }
     }
-    for (let k = 7; k >= 0; k--) {
+    // lamp directions are drawn here, in the order they always were, so a seed keeps its scene
+    for (let k = 7; k >= 0; k--) if (poles[k].lamp) poles[k].th = rnd(0, Math.PI * 2);
+    return spans;
+  });
+  // Far to near, both rows together: a pole in one row covers whatever in the
+  // other row stands behind it.
+  for (let k = 7; k >= 0; k--) {
+    rows.forEach((poles) => {
       const p = poles[k];
       // its reflection in the polished floor, and the shadow where it stands
       o.push(`<use class="pole refl" href="#pole" transform="translate(${n(p.x - 30 * p.s)} ${n(p.foot + 400 * p.s * 0.55)}) scale(${p.s.toFixed(3)} ${(-p.s * 0.55).toFixed(3)})"/><ellipse class="foot" cx="${n(p.x)}" cy="${n(p.foot)}" rx="${n(34 * p.s)}" ry="${n(7 * p.s)}"/>`);
-      o.push(`<use class="pole ${cls(p.z)}" href="#pole" transform="rotate(${n(p.a)} ${n(p.x)} ${n(p.foot)}) translate(${n(p.x - 30 * p.s)} ${n(p.foot - 400 * p.s)}) scale(${p.s.toFixed(3)})"/>`);
+      const pole = `<use class="pole ${cls(p.z)}" href="#pole" transform="rotate(${n(p.a)} ${n(p.x)} ${n(p.foot)}) translate(${n(p.x - 30 * p.s)} ${n(p.foot - 400 * p.s)}) scale(${p.s.toFixed(3)})"/>`;
+      let lamp = "", away = false;
       if (p.lamp) {
         // A streetlight on an arm that points in any direction round the pole:
         // toward the road, away from it, toward you or off into the distance.
         // Drawn in the pole's own colour, with a small lit bulb under the shade.
-        const th = rnd(0, Math.PI * 2), tz = p.z + 1.15 * Math.sin(th), st = (F * 5) / tz / 400;
+        // The arm is short enough that, seen down the row, it never reaches the next pole.
+        const th = p.th, L = Math.min(0.7, 14 / (p.z + 4)), tz = p.z + L * Math.sin(th), st = (F * 5) / tz / 400;
         const pr = (X, Y, Z) => [CX + (F * X) / Z, HZ - (F * (Y - CAM)) / Z];
-        const [bx, by] = pr(p.wx + 3.0 * p.sn, 3.0, p.z), [tx, ty] = pr(p.wx + 3.3 * p.sn + 1.15 * Math.cos(th), 3.3, tz);
-        const [kx, ky] = pr(p.wx + 3.5 * p.sn + 0.5 * Math.cos(th), 3.62, p.z + 0.5 * Math.sin(th));
-        o.push(`<g class="lamp ${cls(p.z)}"><circle class="lampglow" cx="${n(tx)}" cy="${n(ty + 6 * st)}" r="${n(60 * st)}" fill="url(#glow)"/><path class="arm" style="stroke-width:${n(Math.max(1, 4 * p.s))}" d="M${n(bx)} ${n(by)} Q${n(kx)} ${n(ky)} ${n(tx)} ${n(ty)}"/><path class="shade" d="M${n(tx - 13 * st)} ${n(ty + 4 * st)} Q${n(tx)} ${n(ty - 12 * st)} ${n(tx + 13 * st)} ${n(ty + 4 * st)}Z"/><circle class="bulb" cx="${n(tx)}" cy="${n(ty + 5 * st)}" r="${n(Math.max(1.1, 3.4 * st))}"/></g>`);
+        const [bx, by] = pr(p.wx + 3.0 * p.sn, 3.0, p.z), [tx, ty] = pr(p.wx + 3.3 * p.sn + L * Math.cos(th), 3.3, tz);
+        const [kx, ky] = pr(p.wx + 3.5 * p.sn + 0.43 * L * Math.cos(th), 3.62, p.z + 0.43 * L * Math.sin(th));
+        lamp = `<g class="lamp ${cls(p.z)}"><circle class="lampglow" cx="${n(tx)}" cy="${n(ty + 6 * st)}" r="${n(60 * st)}" fill="url(#glow)"/><path class="arm" style="stroke-width:${n(Math.max(1, 4 * p.s))}" d="M${n(bx)} ${n(by)} Q${n(kx)} ${n(ky)} ${n(tx)} ${n(ty)}"/><path class="shade" d="M${n(tx - 13 * st)} ${n(ty + 4 * st)} Q${n(tx)} ${n(ty - 12 * st)} ${n(tx + 13 * st)} ${n(ty + 4 * st)}Z"/><circle class="bulb" cx="${n(tx)}" cy="${n(ty + 5 * st)}" r="${n(Math.max(1.1, 3.4 * st))}"/></g>`;
+        away = tz > p.z;
       }
-      // the span from the next pole toward the viewer comes after this pole, so
-      // a nearer pole always covers the wires behind it
-      if (k > 0) o.push(spans[k - 1].join(""));
-    }
-  });
+      // a lamp that points away hangs behind its own pole; one that points at you hangs in front
+      o.push(away ? lamp + pole : pole + lamp);
+    });
+    // the spans from this pole toward the viewer come after it, in both rows,
+    // so a nearer pole always covers the wires behind it
+    if (k > 0) spanRows.forEach((s) => o.push(s[k - 1].join("")));
+  }
   // Sixteen crows along the whole length of the lines. A crow's place is
   // picked evenly along the wire as it appears on screen (not along its real
   // length, which would bunch them at the far pole), and never on top of
