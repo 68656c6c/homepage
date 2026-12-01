@@ -3,6 +3,6 @@ title: "68656c6c"
 ---
 Automation freak, solution fanatic and a lunatic for all things mysterious and macabre.
 
-I've had a homelab for over eight years, and it stopped being a test environment a long time ago. These days it's two small Proxmox clusters in two different places, and it runs a lot of my day-to-day: documentation, passwords and most of how I organise my life. Everything comes out of two NixOS flakes, celestial for my own machines and homelab for the lab.
+I love technology, it's an obsession to me. The idea that I can never run out of new things to discover excites me, and gives me a drive I can't put to words.
 
-Outside of that I play a lot of games, indie horror most of all, make small ones in Godot and run Pathfinder. The rest goes to books, vacations, and friends and family.
+This page is housing a few things about me, my homelab, how I manage my life with it (because a lot of my life is behind a screen) and opening up to the occasional rant-y blog post.
