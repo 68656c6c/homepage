@@ -1,5 +1,5 @@
 ---
 title: "Work"
-description: "Write-ups of things I built for my own machines and lab."
+description: "Things I built for my own machines and lab, and why they ended up the way they did."
 ---
-Write-ups of things I built for my own machines and lab, mostly about why they ended up the way they did.
+Things I built for my own machines and lab, and mostly why they ended up the way they did.
