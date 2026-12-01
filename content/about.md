@@ -10,7 +10,7 @@ That's also the day job: I automate other people's infrastructure, so their mach
 
 It started when I was exploring Plex in its very early days. I was always taught to sail the seven seas: we could never really afford to do much when we were little, so that was our main form of entertainment, and I read somewhere that people hosted their files instead of keeping physical copies.
 
-Around the same time I got really interested in Minecraft as a kid and hosted my own server. I remember taking it out to Lebanon on a disc, because I had to leave on holiday and there were other people relying on me for that server, so I needed a backup to bring with me and host it from there. When I arrived at my grandparents' home and tried to extract the files, the disc was scratched up enough that it wasn't salvageable.
+Around the same time I got really interested in Minecraft as a kid and hosted my own server. I remember taking it out to Lebanon on a disc, because I had to leave for vacation and there were other people relying on me for that server, so I needed a backup to bring with me and host it from there. When I arrived at my grandparents' home and tried to extract the files, the disc was scratched up enough that it wasn't salvageable.
 
 Honestly, it was always just stubbornness and the idea that I wanted to do something with it. Then came the layers that made me, me: education, friends who do the same thing, my first Arch Linux install and ricing it, and browsing /r/unixporn (no, it's not actual porn) for inspiration on how others do things, how they write their scripts or lay out their aesthetics.
 
@@ -26,7 +26,7 @@ That makes two NixOS flakes in total: homelab for the lab, and [celestial](/work
 
 I trust a config much more than clicks I performed while tired and immediately forgot about, or commands that for some reason never reached the server's history, leaving me to guess at the what and the how. This way I can actually read and verify what is on the server. And because it's declarative and reproducible, I can give it a level of trust I never thought was possible.
 
-Everything I have to do more than once irks me to no end. I either forget about it entirely or solve it in whichever way possible. That includes literally everything, from the way I have hotkeys set up on my NixOS stack for my personal computers to an ErgoDox EZ that is wired to a lot of shortcuts that make things easier on myself.
+Everything I have to do more than once irks me to no avail. I either forget about it entirely or solve it in whichever way possible. That includes literally everything, from the way I have hotkeys set up on my NixOS stack for my personal computers to an ErgoDox EZ that is wired to a lot of shortcuts that make things easier on myself.
 
 I also keep as little as possible reachable from the internet. Most of what I run only answers on Tailscale, or comes in through a tunnel I host myself.
 
@@ -36,6 +36,6 @@ I love games. In my free time I'm usually playing some indie horror game, and I 
 
 I occasionally do the Strong Viking runs. I love going through antique stores, I collect a lot of small oddities for around the house, and there are trinkets all around.
 
-The rest of my time goes to enjoying life: going on holiday, spending time with friends and family, and reading books.
+The rest of my time goes to enjoying life: going on vacations, spending time with friends and family, and reading books.
 
 Code is on [GitHub](https://github.com/68656c6c), and the blog has an [RSS feed](/index.xml) if you're into that.
