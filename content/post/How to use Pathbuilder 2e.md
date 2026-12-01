@@ -2,8 +2,12 @@
 share: true
 title: How to use Pathbuilder 2e
 date: 2026-05-30
+slug: pathbuilder-2e
+aliases:
+  - "/post/how-to-use-pathbuilder-2e/"
+description: "Getting started with Pathbuilder for my tables: what to pick and how far to build your character."
 tags:
-  - 
+  - tabletop
 ---
 Navigate to https://pathbuilder2e.com/ and create a new character on **STARBUILDER 2E**
 

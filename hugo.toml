@@ -1,7 +1,7 @@
 baseURL = "https://68656c6c.com/"
 locale = "en-gb"
 title = "68656c6c"
-theme = "wired"
+theme = "ophan"
 enableGitInfo = true
 
 [params]
@@ -15,17 +15,17 @@ enableGitInfo = true
     identifier = "about"
     name = "about"
     url = "/about/"
-    weight = 1
+    weight = 3
   [[menu.main]]
     identifier = "work"
     name = "work"
     url = "/work/"
-    weight = 2
+    weight = 1
   [[menu.main]]
     identifier = "blog"
     name = "blog"
     url = "/post/"
-    weight = 3
+    weight = 2
   [[menu.main]]
     identifier = "tags"
     name = "tags"

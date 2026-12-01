@@ -3,12 +3,16 @@ share: true
 title: Tailscale in an Alpine Linux LXC in Proxmox
 date: 2024-03-03
 tags:
-  - technology/alpine/tailscale
+  - tailscale
+slug: tailscale-alpine-lxc
+aliases:
+  - "/post/tailscale-in-an-alpine-linux-lxc-in-proxmox/"
+description: "Running Tailscale inside an Alpine Linux LXC container on Proxmox, with the tun device it needs."
 ---
 I'll honestly start by saying that a lot of this is generally not supported or recommended, I do it anyway because of the benefits of an LXC container.
 
 I shifted away from this strategy a while back, but for anyone looking up how to do this, here's some documentation.
-# Installing Tailscale to Alpine Linux LXC
+## Installing Tailscale
 
 Install Tailscale
 ```bash
@@ -30,12 +34,12 @@ lxc.mount.entry: /dev/net/tun dev/net/tun none bind,create=file
 
 Now you can turn the container back on, and if everything went right you will be able to do the following on Alpine Linux 3.21 & 3.20
 
-## Start Tailscale service
+### Start the service
 ```bash
 rc-service tailscale start
 ```
 
-### Alternatives start-ups if those don't work 
+### Other ways to start it
 ```bash
 /etc/init.d/tailscale start
 ```
@@ -55,7 +59,7 @@ tailscale up --ssh --advertise-tags=tag:
 ```
 
 
-## Multiple serve options
+## Serve options
 
 You can even "reverse proxy" with Tailscale with their serve option.
 

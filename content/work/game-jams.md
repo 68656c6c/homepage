@@ -4,6 +4,9 @@ date: 2025-10-17
 weight: 50
 label: game development
 stack: [godot, gdscript, fmod]
+plates:
+  - { src: /img/3ftunder.png, alt: "Three Feet Under title card, dithered in red", caption: "FIG. 04 — 3ft Under" }
+  - { src: /img/somnambulist.png, alt: "Somnambulist cover, dithered in red", caption: "FIG. 05 — Somnambulist" }
 repo: https://artesia-dev.itch.io/
 description: "3ft Under, a 3D sneaking game for the Little Guy Game Jam, and Somnambulist, a horror game with FMOD audio for Scream Jam 2025. Both made in Godot and playable on itch.io."
 ---

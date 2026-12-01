@@ -1,0 +1,467 @@
+/* ophan: a framed scene full of life at the top, clean terminal panels below */
+
+@font-face { font-family: "Departure Mono"; src: url("/fonts/DepartureMono-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Anton"; src: url("/fonts/Anton-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/IBMPlexMono-Regular.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; font-style: italic; src: url("/fonts/IBMPlexMono-Italic.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; src: url("/fonts/IBMPlexMono-Medium.woff2") format("woff2"); font-display: swap; }
+
+:root {
+  --bg: #050203;
+  --panel: #080304;
+  --fg: #e9d9c9;
+  --fg-2: #b9a898;
+  --dim: #7d5a56;
+  --red: #e0413f;
+  --red-dim: #7d2426;
+  --line: #2a1112;
+  --hot: #ff8a80;
+  --label: "Departure Mono", ui-monospace, Menlo, Consolas, monospace;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --title: "Anton", "Impact", "Haettenschweiler", sans-serif;
+  --col: 820px;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14.5px/1.75 var(--mono); }
+a { color: var(--red); text-decoration: none; }
+a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: .25em; }
+:focus-visible { outline: 1px dashed var(--red); outline-offset: 3px; }
+::selection { background: var(--red); color: var(--bg); }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: 12px; top: 8px; z-index: 10; background: var(--bg); padding: 4px 8px; }
+
+/* ---- the frame: everything that moves lives in here ---- */
+.frame { position: relative; height: 62vh; min-height: 360px; max-height: 720px; overflow: hidden; border-bottom: 1px solid var(--red); background: #030102; }
+.is-inner .frame { height: 36vh; min-height: 240px; }
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.frame-tag { position: absolute; top: 12px; font-size: 10px; letter-spacing: .28em; color: var(--dim); }
+.frame-tag.tl { left: 16px; }
+.frame-tag.tr { right: 16px; }
+.ident { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px max(16px, calc(50% - var(--col) / 2)) 16px; background: linear-gradient(transparent, rgba(5,2,3,.92) 70%); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 28px; }
+.brand { white-space: nowrap; font-size: clamp(1.05rem, .5rem + 3vw, 2.5rem); line-height: 1.1; color: var(--red); letter-spacing: .03em; text-shadow: 0 0 14px rgba(224,65,63,.5); }
+.brand:hover { color: var(--hot); text-decoration: none; }
+.brand span { font-size: .4em; letter-spacing: .3em; color: var(--dim); margin-right: 1em; vertical-align: middle; text-shadow: none; }
+.ident nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.ident nav a { border: 1px solid var(--red-dim); padding: 4px 10px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; background: rgba(5,2,3,.7); }
+.ident nav a i { font-style: normal; font-size: 9px; color: var(--dim); margin-right: .7em; }
+.ident nav a:hover, .ident nav a[aria-current="page"] { background: var(--red); color: var(--bg); text-decoration: none; }
+.ident nav a:hover i, .ident nav a[aria-current="page"] i { color: var(--bg); }
+
+/* scene colours */
+
+.scene .tiles { fill: #5c1719; }
+.scene .horizon { fill: var(--red); opacity: .8; }
+.scene .pole.far { fill: #1c0708; } .scene .pole.mid { fill: #260a0b; } .scene .pole.near { fill: #300c0e; }
+.scene .wire { fill: none; stroke-linecap: round; }
+.scene .wire.far { stroke: #4a1416; stroke-width: .7; } .scene .wire.mid { stroke: #6a1c1e; stroke-width: 1; } .scene .wire.near { stroke: #8a2426; stroke-width: 1.5; }
+.scene .crow { fill: #000; }
+.scene .bulb { fill: #ffd9d4; }
+.scene .lampglow { opacity: .8; }
+.scene .zap { fill: none; stroke: var(--hot); stroke-width: 2; stroke-linecap: round; stroke-dasharray: .12 2; stroke-dashoffset: -1.2; opacity: 0; filter: drop-shadow(0 0 3px var(--red)); }
+
+.mach circle, .mach ellipse, .mach path { fill: none; stroke: #c0393b; stroke-width: 1.4; }
+.mach .aura { stroke: none; opacity: .5; animation: breathe 12s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .32; } }
+.mach .thin { stroke: #7d2426; stroke-width: .8; }
+.mach .dash { stroke-dasharray: 12 6 2 6; }
+.mach .rays { stroke: #7d2426; stroke-width: .8; }
+.mach .feather { stroke: #9a2c2e; stroke-width: .9; fill: rgba(224,65,63,.06); }
+.mach .script { font: 9px var(--mono); letter-spacing: .3em; fill: #e9d9c9; opacity: .8; }
+.mach .star { fill: #050203; stroke: #9a2c2e; }
+.mach .core circle { fill: #050203; }
+.mach .core .heart { fill: var(--red); stroke: none; animation: breathe 6s ease-in-out infinite; }
+.mach .turn { transform-box: view-box; transform-origin: 800px 228px; animation: turn 240s linear infinite; }
+.mach .t2 { animation-duration: 170s; animation-direction: reverse; }
+.mach .t3 { animation-duration: 110s; }
+@keyframes turn { to { transform: rotate(360deg); } }
+.mach .eye .lid { fill: #0a0304; stroke: var(--red); }
+.mach .eye .iris { fill: var(--fg); stroke: var(--red-dim); }
+.mach .eye .pupil { fill: #050203; stroke: none; }
+.mach .eye .ball { transform: translate(calc(var(--lx, 0) * 6px), calc(var(--ly, 0) * 4px)); transition: transform .6s ease-out; animation: blink 19s linear infinite; animation-delay: var(--d); }
+@keyframes blink { 0%, 96.5%, 100% { opacity: 1; } 97.5%, 99% { opacity: 0; } }
+/* tuned to a station: the machine brightens while the voice is on */
+.tuned .mach .aura { opacity: .9; animation: none; }
+
+/* ---- the control strip ---- */
+.strip { display: flex; flex-wrap: wrap; gap: 0; max-width: var(--col); margin: 0 auto; border: 1px solid var(--line); border-top: 0; font-size: 12px; }
+.cell { flex: 1 1 auto; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-right: 1px solid var(--line); min-height: 40px; white-space: nowrap; }
+.cell:last-child { border-right: 0; }
+.cell.radio { flex: 3 1 320px; }
+.label { font-size: 9px; letter-spacing: .26em; text-transform: uppercase; color: var(--dim); }
+.band { color: var(--dim); }
+.freq { font-weight: 400; color: var(--fg); min-width: 3.4em; text-align: right; }
+.tuned .freq { color: var(--red); }
+.knob { --turn: -150deg; position: relative; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--red-dim); background: repeating-conic-gradient(#2a0b0d 0 8deg, #120405 8deg 16deg); transform: rotate(var(--turn)); cursor: grab; touch-action: none; flex: none; }
+.knob i { position: absolute; left: 50%; top: 1px; width: 2px; height: 7px; margin-left: -1px; background: var(--red); }
+.needle { position: relative; flex: 0 1 110px; min-width: 50px; height: 8px; background: repeating-linear-gradient(90deg, var(--red-dim) 0 1px, transparent 1px 6px) bottom / 100% 4px no-repeat; border-bottom: 1px solid var(--red-dim); }
+.needle i { position: absolute; left: var(--at, 0%); bottom: 0; width: 1px; height: 8px; background: var(--hot); }
+.heard { color: var(--hot); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.seed b { font-weight: 400; color: var(--fg); }
+.reenter { margin-left: auto; background: none; border: 1px solid var(--red-dim); color: var(--red); font: inherit; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 3px 9px; cursor: pointer; }
+.reenter:hover { background: var(--red); color: var(--bg); }
+
+/* ---- panels: nothing behind the words ---- */
+main, .foot { max-width: var(--col); margin: 0 auto; padding: 0 16px; }
+main { padding-top: 36px; }
+.panel { position: relative; background: var(--panel); border: 1px solid var(--red-dim); padding: 38px 20px 28px; margin-bottom: 30px; }
+@media (min-width: 720px) { .panel { padding: 44px 40px 34px; } }
+.panel::before { content: attr(data-name); position: absolute; left: 0; right: 0; top: 0; height: 13px; padding: 0 10px; font-size: 8px; line-height: 13px; letter-spacing: .24em; text-transform: uppercase; color: var(--bg); background: repeating-linear-gradient(90deg, var(--bg) 0 2px, transparent 2px 7px) right 10px center / 70px 5px no-repeat, var(--red); }
+h1, h2, h3 { font-weight: 400; line-height: 1.3; }
+.head { margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.head h1 { font-size: 20px; letter-spacing: .06em; text-transform: uppercase; color: var(--hot); margin: 0 0 6px; }
+.meta { font-size: 11px; letter-spacing: .14em; color: var(--dim); margin: 0; }
+.meta span, .foot span { margin: 0 .7em; color: var(--red-dim); }
+.tags { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 0; padding: 0; font-size: 11px; }
+.lede p:first-child { color: var(--fg); }
+.lede { color: var(--fg-2); max-width: 64ch; }
+.lede p:last-child { margin-bottom: 0; }
+
+.rows { list-style: none; margin: 0; padding: 0; }
+.row { display: grid; grid-template-columns: 7.5em 1fr; gap: 0 14px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.row time { font-size: 11px; letter-spacing: .12em; color: var(--dim); padding-top: 3px; }
+.row > a { color: var(--fg); }
+.row > a::before { content: "▸ "; color: var(--red); }
+.row > a:hover { color: var(--hot); }
+.row p { grid-column: 2; margin: 2px 0 0; font-size: 12px; line-height: 1.6; color: var(--dim); }
+@media (max-width: 560px) { .row { grid-template-columns: 1fr; } .row p { grid-column: 1; } }
+.more { margin: 16px 0 0; font-size: 12px; letter-spacing: .12em; }
+.filter { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); padding: 0 12px; margin-bottom: 14px; max-width: 380px; }
+.filter span { color: var(--red); font-size: 11px; }
+.filter input { flex: 1; min-width: 0; background: none; border: 0; color: var(--fg); font: inherit; padding: 9px 0; }
+.filter input:focus { outline: none; }
+.empty { color: var(--dim); }
+.cloud { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; padding: 0; margin: 0; }
+.cloud li { border: 1px solid var(--line); padding: 4px 10px; font-size: 12px; }
+.cloud span { color: var(--dim); }
+
+/* ---- reading ---- */
+.prose { max-width: 70ch; }
+.prose > :first-child { margin-top: 0; }
+.prose h2 { font-size: 16px; letter-spacing: .04em; margin: 2.2em 0 .6em; color: var(--fg); }
+.prose h2::before { content: "// "; color: var(--red); }
+.prose h3 { font-size: 14px; margin: 1.8em 0 .4em; color: var(--fg-2); }
+.prose p { margin: 0 0 1em; }
+.prose ul, .prose ol { padding-left: 1.4em; margin: 0 0 1em; }
+.prose li::marker { color: var(--red); }
+.prose strong { color: var(--hot); font-weight: 400; }
+.prose em { color: var(--fg-2); }
+.prose img { max-width: 100%; height: auto; border: 1px solid var(--line); }
+.prose hr { border: 0; border-top: 1px solid var(--red-dim); margin: 2.4em 0; }
+.prose blockquote { margin: 1.4em 0; padding: .5em 1em; border-left: 2px solid var(--red); color: var(--fg-2); }
+.prose blockquote p:last-child { margin-bottom: 0; }
+.prose code { background: #000; border: 1px solid var(--line); padding: .05em .35em; color: var(--hot); font-size: .93em; }
+.prose pre, .highlight pre { background: #000 !important; border: 1px solid var(--line); border-left: 2px solid var(--red-dim); padding: 12px 14px; overflow-x: auto; font: 12.5px/1.6 var(--mono); margin: 1.3em 0; }
+.prose pre code { background: none; border: 0; padding: 0; color: var(--fg); font-size: inherit; }
+.highlight pre { margin: 0; } .highlight { margin: 1.3em 0; }
+.prose table { width: 100%; border-collapse: collapse; margin: 1.3em 0; font-size: 12.5px; display: block; overflow-x: auto; }
+.prose th, .prose td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { font-size: 10px; font-weight: 400; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+.prose figure { margin: 1.8em 0; } .prose figcaption { font-size: 11px; color: var(--dim); margin-top: 8px; }
+.toc { border: 1px solid var(--line); padding: 8px 14px; margin: 0 0 24px; font-size: 12px; max-width: 70ch; }
+.toc summary { cursor: pointer; color: var(--red); letter-spacing: .2em; text-transform: uppercase; font-size: 10px; }
+.toc ul { list-style: none; padding-left: 1em; margin: .4em 0; } .toc > nav > ul { padding-left: 0; }
+.toc a { color: var(--fg-2); }
+.callout { border: 1px solid var(--line); border-left: 2px solid var(--red); padding: 12px 16px; margin: 1.5em 0; }
+.callout > :last-child { margin-bottom: 0; }
+.callout .label { display: block; margin-bottom: 4px; color: var(--red); }
+
+.diagram svg { width: 100%; height: auto; display: block; }
+.diagram { border: 1px solid var(--line); background: #000; padding: 12px; overflow-x: auto; }
+.diagram .box { fill: #120405; stroke: var(--red-dim); } .diagram .box.hot { stroke: var(--red); }
+.diagram .box.net { fill: none; stroke: var(--dim); stroke-dasharray: 4 4; }
+.diagram text { font: 13px var(--mono); fill: var(--fg); } .diagram text.small { font-size: 11px; fill: var(--dim); }
+.diagram text.net { fill: var(--dim); font-size: 11px; letter-spacing: .12em; }
+.diagram .edge { stroke: var(--fg-2); stroke-width: 1.3; fill: none; } .diagram .edge.push { stroke: var(--red); }
+.diagram .edge.pull { stroke: var(--fg-2); stroke-dasharray: 5 4; }
+.diagram .arrow { fill: var(--fg-2); } .diagram .arrow.push { fill: var(--red); } .diagram .arrow.pull { fill: var(--fg-2); }
+
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 30px; }
+.pager a { border: 1px solid var(--line); padding: 10px 14px; color: var(--fg); font-size: 13px; }
+.pager a:hover { border-color: var(--red); text-decoration: none; }
+.pager span { display: block; font-size: 9px; letter-spacing: .24em; text-transform: uppercase; color: var(--dim); }
+.pager .next { text-align: right; grid-column: 2; }
+
+.foot { padding-top: 10px; padding-bottom: 36px; text-align: center; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+.foot .quote { color: var(--fg-2); }
+
+@media (max-width: 640px) { .frame-tag.tr { display: none; } .cell { border-right: 0; border-bottom: 1px solid var(--line); flex-basis: 100%; } .cell:last-child { border-bottom: 0; } }
+@media (prefers-reduced-motion: reduce) { .mach .turn, .mach .aura, .mach .eye .ball, .mach .core .heart, .scene .tv .screen { animation: none; transition: none; } }
+@media print { .frame, .strip, .foot, .pager { display: none; } body { background: #fff; color: #000; } .panel { border: 0; background: none; } }
+
+/* the voice: opens under the strip while the dial sits on a station */
+.voice { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; padding: 10px 14px; border-top: 1px solid var(--red-dim); background: #0b0304; }
+.voice[hidden] { display: none; }
+.voice .chan { color: var(--red); }
+.voice .said { margin: 0; flex: 1 1 300px; display: flex; flex-direction: column; color: var(--fg); white-space: normal; }
+.voice .said .you { color: var(--fg-2); }
+.voice .said .lost { color: var(--dim); font-size: 11px; }
+.voice form { flex: 1 0 100%; display: flex; gap: 8px; color: var(--red); }
+.voice form[hidden] { display: none; }
+.voice input { flex: 1; min-width: 0; background: none; border: 0; border-bottom: 1px solid var(--red-dim); color: var(--fg); font: inherit; padding: 0 0 2px; }
+.voice input:focus { outline: none; border-bottom-color: var(--red); }
+
+/* figures: one plate at the head of a page, captioned like a manual */
+.plate { margin: 0 0 26px; }
+.plate figcaption { font-size: 10px; letter-spacing: .26em; text-transform: uppercase; color: var(--dim); margin-top: 8px; }
+.plate img { display: block; width: 100%; height: auto; border: 1px solid var(--red-dim); image-rendering: pixelated; }
+.plates { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; align-items: end; }
+
+/* clouds cross the sky slowly, behind the machine */
+.scene .cloud ellipse { fill: #3a0c0e; }
+.scene .cloud { opacity: var(--o); animation: drift var(--t) linear infinite; animation-delay: var(--d); }
+@keyframes drift { from { transform: translate(-400px, var(--y)); } to { transform: translate(2000px, var(--y)); } }
+
+/* televisions: boxy sets, each on its own channel */
+.scene .tv rect, .scene .tv circle, .scene .tv path, .scene .tv ellipse { stroke: none; fill: none; stroke-width: 2; }
+.scene .tv .shadow { fill: #000; opacity: .55; }
+.scene .tv .body { fill: #2a0d0f; stroke: #8a2426; }
+.scene .tv .side { fill: #160607; stroke: #5a1719; }
+.scene .tv .lidtop { fill: #3a1214; stroke: #8a2426; }
+.scene .tv .bezel { fill: #0c0304; stroke: #5a1719; }
+.scene .tv .screen > rect:first-child { fill: #1d0708; }
+.scene .tv .tvknob { fill: #0c0304; stroke: #a8383a; }
+.scene .tv .grille, .scene .tv .legs, .scene .tv .aerial { stroke: #8a2426; }
+.scene .tv .legs { stroke-width: 5; }
+.scene .tv .ch { display: none; }
+.scene .tv[data-ch="0"] .c0, .scene .tv[data-ch="1"] .c1, .scene .tv[data-ch="2"] .c2, .scene .tv[data-ch="3"] .c3 { display: block; }
+.scene .tv .c0 path { stroke: #e9d9c9; stroke-width: 3; opacity: .55; stroke-dasharray: 7 5 2 9; animation: snow .5s steps(3) infinite; }
+@keyframes snow { to { stroke-dashoffset: 46; } }
+.scene .tv .c1 rect { fill: #e0413f; opacity: .8; }
+.scene .tv .c2 .lid { fill: #e9d9c9; } .scene .tv .c2 circle { fill: #e0413f; stroke: #050203; stroke-width: 5; }
+.scene .tv .c3 circle, .scene .tv .c3 path { stroke: #e9d9c9; stroke-width: 2.5; opacity: .8; }
+.scene .tv .glass { fill: rgba(255,138,128,.10); stroke: #ff8a80; stroke-width: 1.5; }
+.scene .tv .tvglow { opacity: .55; animation: tv 7s ease-in-out infinite; }
+@keyframes tv { 50% { opacity: .35; } }
+.scene .tv.switching .screen { filter: brightness(2.2); }
+.scene .lampglow { animation: lamp 23s linear infinite; }
+@keyframes lamp { 0%, 91%, 93%, 100% { opacity: .8; } 92% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .scene .cloud, .scene .tv .c0 path, .scene .tv .tvglow, .scene .lampglow { animation: none; } }
+
+/* ---- type: a poster face for titles, a plain mono to read, the pixel face for labels ---- */
+.frame-tag, .label, .panel::before, .meta, .row time, .ident nav a, .strip, .tags, .more, .foot, .pager span, .toc summary, .plate figcaption, .filter span, .prose th, .cloud, .reenter, .mach .script { font-family: var(--label); }
+.brand { font-family: var(--title); letter-spacing: .05em; word-spacing: .12em; font-size: clamp(1.5rem, .8rem + 4vw, 3.4rem); }
+.brand span { font-family: var(--label); }
+.head h1 { font: 400 clamp(1.5rem, 1.1rem + 1.6vw, 2.2rem)/1.15 var(--title); letter-spacing: .03em; color: var(--fg); }
+.prose h2 { font: 400 1.25rem/1.25 var(--title); letter-spacing: .05em; text-transform: uppercase; }
+.prose h3 { font: 500 14.5px/1.4 var(--mono); }
+.prose strong { font-weight: 500; }
+.prose em { font-style: italic; }
+.row > a { font-weight: 500; }
+
+/* ---- life below the frame ---- */
+/* rows answer the pointer */
+.row { position: relative; transition: padding-left .18s ease-out, background-color .18s; }
+.row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--red); transform: scaleY(0); transition: transform .18s ease-out; }
+.row:hover, .row:focus-within { padding-left: 14px; background: rgba(224,65,63,.06); }
+.row:hover::before, .row:focus-within::before { transform: scaleY(1); }
+/* panels arrive as they scroll into view */
+.js .panel { opacity: 0; transform: translateY(14px); transition: opacity .5s ease-out, transform .5s ease-out; }
+.js .panel.seen { opacity: 1; transform: none; }
+/* the meter in each panel's bar ticks */
+.panel::before { animation: meter 2.4s steps(7) infinite; }
+@keyframes meter { to { background-position: right 17px center, 0 0; } }
+/* a readout in the corner: real numbers */
+.panel[data-foot]::after { content: attr(data-foot); position: absolute; right: 10px; bottom: 6px; font: 9px/1 var(--label); letter-spacing: .2em; text-transform: uppercase; color: var(--dim); }
+/* the intro types itself */
+.typed { display: inline-block; overflow: hidden; white-space: nowrap; max-width: 100%; vertical-align: bottom; font: 11px/1.6 var(--label); letter-spacing: .2em; color: var(--red); border-right: 7px solid var(--red); width: 0; animation: typing 2.2s steps(34) .5s forwards, caret 1s steps(1) infinite; margin-bottom: 14px; }
+@keyframes typing { to { width: 34ch; } }
+@keyframes caret { 50% { border-color: transparent; } }
+/* how far down the page you are */
+.progress { position: fixed; left: 0; top: 0; height: 2px; width: 100%; background: var(--red); transform-origin: 0 50%; transform: scaleX(var(--read, 0)); z-index: 5; }
+/* an eye at the foot of every page */
+.foot .watch { display: block; margin: 0 auto 14px; width: 74px; height: 44px; }
+.foot .watch .lid { fill: #0a0304; stroke: var(--red); stroke-width: 1.5; }
+.foot .watch .iris { fill: var(--fg); } .foot .watch .pupil { fill: #050203; }
+.foot .watch .ball { transform: translate(calc(var(--lx, 0) * 7px), calc(var(--ly, 0) * 3px)); transition: transform .5s ease-out; animation: blink 11s linear infinite; }
+.foot .watch .rays { stroke: var(--red-dim); stroke-width: 1; }
+@media (prefers-reduced-motion: reduce) { .js .panel { opacity: 1; transform: none; transition: none; } .panel::before, .typed, .foot .watch .ball { animation: none; } .typed { width: auto; border: 0; } .row, .row::before { transition: none; } }
+/* typed line: revealed by a clip, so its width is whatever the text needs */
+.typed { width: auto; border-right: 0; clip-path: inset(0 100% 0 0); animation: reveal 2.2s steps(34) .5s forwards; }
+.typed::after { content: "▌"; margin-left: .2em; animation: caret 1s steps(1) infinite; }
+@keyframes reveal { to { clip-path: inset(0 0 0 0); } }
+@keyframes caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .typed { clip-path: none; animation: none; } .typed::after { animation: none; } }
+/* the hex title stays in the pixel face */
+.brand { font-family: var(--label); letter-spacing: .03em; word-spacing: 0; font-size: clamp(1.05rem, .5rem + 3vw, 2.5rem); }
+
+/* televisions: eight channels and a set of faults, each set on its own clock */
+.scene .tv[data-ch="4"] .c4, .scene .tv[data-ch="5"] .c5, .scene .tv[data-ch="6"] .c6, .scene .tv[data-ch="7"] .c7 { display: block; }
+.scene .tv .c4 .bar { fill: #e9d9c9; opacity: .6; animation: roll calc(2.6s * var(--v)) linear infinite; }
+.scene .tv .c4 .b2 { opacity: .35; animation-duration: calc(1.7s * var(--v)); }
+@keyframes roll { from { transform: translateY(-20px); } to { transform: translateY(74px); } }
+.scene .tv .c5 .wave { stroke: #ff8a80; stroke-width: 3; stroke-dasharray: .35 .15; animation: scope calc(1.4s * var(--v)) linear infinite; }
+@keyframes scope { to { stroke-dashoffset: -1; } }
+.scene .tv .c6 .ball { fill: #e0413f; animation: bx calc(1.9s * var(--v)) linear infinite alternate, by calc(1.3s * var(--v)) linear infinite alternate; }
+@keyframes bx { to { translate: 66px 0; } }
+@keyframes by { to { transform: translateY(58px); } }
+.scene .tv .c7 text { font: 11px var(--label); fill: #e9d9c9; letter-spacing: .08em; animation: caret calc(1.6s * var(--v)) steps(1) infinite; }
+.scene .tv .hold { fill: #000; opacity: 0; }
+/* faults */
+.scene .tv.off .ch, .scene .tv.off .glass { display: none !important; }
+.scene .tv.off .tvglow { opacity: 0; animation: none; }
+.scene .tv.off .hold { opacity: 1; fill: #e9d9c9; transform-box: fill-box; transform-origin: center; animation: collapse .35s ease-in forwards; }
+@keyframes collapse { to { transform: scale(.02, .02); opacity: 0; } }
+.scene .tv.rolling .ch { animation: vroll .5s linear 3; }
+@keyframes vroll { from { transform: translateY(-70px); } to { transform: translateY(70px); } }
+.scene .tv.jitter .ch { animation: hjit .12s steps(2) 8; }
+@keyframes hjit { 50% { transform: translateX(6px) skewX(-8deg); } }
+.scene .tv.dim .screen { opacity: .35; }
+@media (prefers-reduced-motion: reduce) { .scene .tv .ch *, .scene .tv .ch { animation: none !important; } }
+
+/* eyes: the gaze is eased in script, and a blink is the eye closing, not vanishing */
+.mach .eye .ball, .foot .watch .ball { transition: none; transform-box: fill-box; transform-origin: center; animation-name: lidclose; animation-timing-function: ease-in-out; }
+@keyframes lidclose { 0%, 96%, 100% { scale: 1 1; } 98% { scale: 1 .06; } }
+@media (prefers-reduced-motion: reduce) { .mach .eye .ball, .foot .watch .ball { animation: none; } }
+
+/* eyeballs stay in their sockets: small travel, clipped to the lid */
+.mach .eye .ball { transform: translate(calc(var(--lx, 0) * 3px), calc(var(--ly, 0) * 1.2px)); }
+.mach .eye .rim { fill: none; stroke: var(--red); }
+.foot .watch .ball { transform: translate(calc(var(--lx, 0) * 5px), calc(var(--ly, 0) * 1.5px)); }
+
+/* NO SIGNAL sits in the middle of the screen, two short lines */
+.scene .tv .c7 text { font: 12px var(--label); letter-spacing: 0; }
+/* the square is moved by script, to a new random spot each time */
+.scene .tv .c6 .ball { animation: none; }
+/* the iris stays put in the middle of the eye; only the pupil looks around */
+.mach .eye .ball, .foot .watch .ball { transform: none; }
+.mach .eye .pupil { transform: translate(calc(var(--lx, 0) * 2.2px), calc(var(--ly, 0) * 1.6px)); }
+.foot .watch .pupil { transform: translate(calc(var(--lx, 0) * 3px), calc(var(--ly, 0) * 2px)); }
+
+/* the hoops the star-eyes ride: the far half is fainter than the near half */
+.mach .hoop { stroke: #c0393b; stroke-width: 1.4; }
+.mach .hoop.far { stroke: #6a1c1e; stroke-width: 1; }
+/* television edges meet cleanly */
+.scene .tv .body, .scene .tv .side, .scene .tv .lidtop { stroke-linejoin: round; }
+.scene .tv .aerial { stroke-linecap: round; }
+.scene .tv .legs { stroke-width: 5; stroke-linecap: round; }
+/* legs sit under the set; the far pair is darker. Rabbit-ear aerial on a small dome. */
+.scene .tv .legs.back { stroke: #4a1416; }
+.scene .tv .aerial { stroke: #a8383a; stroke-width: 1.6; }
+.scene .tv .tip { fill: #a8383a; }
+.scene .tv .base { fill: #0c0304; stroke: #a8383a; stroke-width: 1.6; }
+
+/* sixteen channels */
+.scene .tv[data-ch="8"] .c8, .scene .tv[data-ch="9"] .c9, .scene .tv[data-ch="10"] .c10, .scene .tv[data-ch="11"] .c11, .scene .tv[data-ch="12"] .c12, .scene .tv[data-ch="13"] .c13, .scene .tv[data-ch="14"] .c14, .scene .tv[data-ch="15"] .c15 { display: block; }
+.scene .tv .tun { stroke: #e9d9c9; stroke-width: 2.5; animation: tunnel calc(2.4s * var(--v)) linear infinite; }
+.scene .tv .tun.t2 { animation-delay: calc(-.8s * var(--v)); } .scene .tv .tun.t3 { animation-delay: calc(-1.6s * var(--v)); }
+@keyframes tunnel { from { transform: scale(.05); opacity: 1; } to { transform: scale(1.5); opacity: .2; } }
+.scene .tv .ecg { stroke: #ff8a80; stroke-width: 3; stroke-linejoin: round; stroke-dasharray: .3 .7; animation: scope calc(1.6s * var(--v)) linear infinite; }
+.scene .tv .rain { stroke: #e9d9c9; stroke-width: 3; opacity: .7; stroke-dasharray: 5 9 2 12; animation: rain calc(.9s * var(--v)) linear infinite; }
+@keyframes rain { to { stroke-dashoffset: -28; } }
+.scene .tv .c11 circle { stroke: #e9d9c9; stroke-width: 1.5; opacity: .6; }
+.scene .tv .sweep path { stroke: #ff8a80; stroke-width: 3; }
+.scene .tv .sweep { animation: turn calc(2.8s * var(--v)) linear infinite; }
+.scene .tv .tick { font: 15px var(--label); fill: #e9d9c9; animation: ticker calc(9s * var(--v)) linear infinite; }
+@keyframes ticker { from { transform: translateX(30px); } to { transform: translateX(-470px); } }
+.scene .tv .pulse { fill: #e0413f; animation: starpulse calc(1.8s * var(--v)) ease-in-out infinite alternate; }
+@keyframes starpulse { from { transform: scale(.35) rotate(0deg); } to { transform: scale(1.05) rotate(45deg); } }
+.scene .tv .chk { fill: #e9d9c9; opacity: .65; animation: chk calc(1.6s * var(--v)) linear infinite; }
+@keyframes chk { to { transform: translate(26px, 0); } }
+.scene .tv .big { font: 34px var(--title); fill: #e0413f; animation: caret calc(1.2s * var(--v)) steps(1) infinite; }
+
+/* the two knobs work: top is power, bottom changes channel */
+.scene .tv .hit { fill: transparent; stroke: none; pointer-events: all; cursor: pointer; }
+.scene .tv .mark { stroke: #a8383a; stroke-width: 1.6; }
+.scene .tv .led { fill: #ff8a80; filter: drop-shadow(0 0 2px #e0413f); }
+.scene .tv.off .led { fill: #2a0b0d; filter: none; }
+.ident { pointer-events: none; }
+.ident a { pointer-events: auto; }
+.frame-tag { pointer-events: none; }
+
+/* the scene stands on its floor */
+.scene .pole.refl { fill: #3a0f11; opacity: .22; }
+.scene .foot { fill: #000; opacity: .6; }
+
+/* the moon: pale, cratered, part in shadow, behind the clouds */
+.scene .moon .disc { fill: #c9b8a8; }
+.scene .moon .craters circle { fill: #a89684; opacity: .7; }
+.scene .moon .shade { fill: #1a0506; opacity: .55; }
+
+/* streetlights: arm, shade, bulb, a faint cone of light down to the floor */
+.scene .lamp .arm { fill: none; stroke: #5a1719; stroke-width: 5; stroke-linecap: round; }
+.scene .lamp .shade { fill: #2a0b0d; stroke: #8a2426; stroke-width: 2; }
+.scene .lamp .cone { fill: #ff8a80; opacity: .05; }
+.scene .lamp .bulb { fill: #ffd9d4; }
+.scene .stars circle { fill: #e9d9c9; }
+.scene .stars .tw { animation: twinkle 5s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes twinkle { 50% { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { .scene .stars .tw { animation: none; } }
+.scene .lamp .cone { opacity: .018; }
+.scene .lampglow { opacity: .55; }
+@keyframes lamp { 0%, 91%, 93%, 100% { opacity: .55; } 92% { opacity: .35; } }
+.scene .wire, .scene .zap { stroke-linejoin: round; }
+
+/* streetlights take their pole's colour; no cone, a small bulb, a modest glow */
+.scene .lamp .arm { fill: none; stroke-linecap: round; }
+.scene .lamp.far .arm { stroke: #1c0708; } .scene .lamp.mid .arm { stroke: #260a0b; } .scene .lamp.near .arm { stroke: #300c0e; }
+.scene .lamp .shade { stroke: none; }
+.scene .lamp.far .shade { fill: #1c0708; } .scene .lamp.mid .shade { fill: #260a0b; } .scene .lamp.near .shade { fill: #300c0e; }
+.scene .lamp .bulb { fill: #ffd9d4; }
+.scene .lampglow { opacity: .45; }
+@keyframes lamp { 0%, 91%, 93%, 100% { opacity: .45; } 92% { opacity: .3; } }
+
+/* an old desktop's pointer everywhere: a white arrow with a black edge, and a
+   pointing hand on anything you can press. Drawn for this site. */
+*, *::before, *::after { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='29' viewBox='0 0 12 19' shape-rendering='crispEdges'%3E%3Cpath d='M.5 .5 V16 L4 12.5 L7 18.5 L9.5 17.5 L6.5 11.5 H11 Z' fill='%23fff' stroke='%23000'/%3E%3C/svg%3E") 1 1, auto !important; }
+a, a *, button, summary, label, .knob, .knob *, [role="slider"], .scene .tv .hit { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='26' viewBox='0 0 14 17' shape-rendering='crispEdges'%3E%3Cpath d='M4.5 .5 H6.5 V6.5 H8.5 V5.5 H10.5 V6.5 H12.5 V7.5 H13.5 V12.5 H12.5 V14.5 H11.5 V16.5 H4.5 V14.5 H3.5 V12.5 H2.5 V11.5 H1.5 V10.5 H.5 V8.5 H2.5 V9.5 H4.5 Z' fill='%23fff' stroke='%23000'/%3E%3Cpath d='M8.5 7 V10 M10.5 7 V10' stroke='%23000'/%3E%3C/svg%3E") 8 1, pointer !important; }
+input[type="search"], .voice input { cursor: text !important; }
+/* a television knob lights up only when the pointer is on that knob */
+.scene .tv .btn:hover .tvknob { fill: #3a1214; stroke: #ff8a80; }
+.scene .tv .btn:hover .mark { stroke: #ffd9d4; }
+.scene .tv .btn:active .tvknob { fill: #e0413f; }
+/* two more number channels: 3 and 11, alongside 16 */
+.scene .tv[data-ch="16"] .c16, .scene .tv[data-ch="17"] .c17 { display: block; }
+/* 3 is blue and 11 is purple; 16 and everything else stays red */
+.scene .tv .c16 .big { fill: #4f8dff; }
+.scene .tv .c17 .big { fill: #a968ff; }
+/* star-eyes on the far side are darker, never see-through */
+.mach .orbit-back .star { fill: #050203; stroke: #5a1719; }
+.mach .orbit-back .eye .lid, .mach .orbit-back .eye .rim { stroke: #8a2426; }
+.mach .orbit-back .eye .iris { fill: #a89684; }
+.mach .script { font-size: 10px; letter-spacing: 0; }
+
+/* ================= after the independent review ================= */
+/* the title and nav sit in their own bar under the frame, so nothing covers the scene */
+.frame { height: 56vh; }
+.is-inner .frame { height: 42vh; min-height: 260px; }
+.ident { position: static; padding: 14px max(16px, calc(50% - var(--col) / 2)); background: none; border-bottom: 1px solid var(--line); pointer-events: auto; align-items: center; }
+.strip { flex-wrap: wrap; }
+@media (min-width: 900px) { .strip .cell { flex: 1 1 0; min-width: 0; } .strip .cell.radio { flex: 1.7 1 0; } .strip .reenter { margin-left: auto; } }
+/* small labels: enough contrast to read (5.4:1 on the panel) and never under 9px */
+:root { --dim: #9c7c76; }
+.panel::before { font-size: 9px; line-height: 14px; height: 14px; }
+/* focus is always visible on the two text boxes */
+.filter:focus-within { border-color: var(--red); outline: 1px dashed var(--red); outline-offset: 2px; }
+.voice input:focus-visible { outline: 1px dashed var(--red); outline-offset: 3px; }
+/* diagrams keep a readable size on a phone and scroll sideways instead of shrinking */
+.diagram svg { min-width: 620px; }
+.plate.diagram { overflow-x: auto; }
+/* the dial is a comfortable target */
+.knob { width: 26px; height: 26px; }
+/* sparks: no per-wire filter; the frame rests when out of view */
+.scene .zap { filter: none; stroke-width: 2.4; }
+.scene.asleep * { animation-play-state: paused !important; }
+/* heard only by screen readers */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* machine script fits on the smaller ring */
+@media print { .js .panel { opacity: 1; transform: none; } .ident { border: 0; } }
+/* the strip needs more room than the text column to hold its three cells on one line */
+@media (min-width: 900px) { .strip { max-width: min(1100px, calc(100% - 32px)); } .strip .cell { flex: 1 1 auto; } .strip .cell.radio { flex: 2 1 auto; } }
+
+/* pupils are aimed by script, each from its own eye; they glide between aims */
+.mach .eye .pupil, .foot .watch .pupil { transform: none; transition: transform .22s ease-out; }
+/* five more channels: a message, two sets of sine waves, a spiral, a black triangle */
+.scene .tv[data-ch="18"] .c18, .scene .tv[data-ch="19"] .c19, .scene .tv[data-ch="20"] .c20, .scene .tv[data-ch="21"] .c21, .scene .tv[data-ch="22"] .c22 { display: block; }
+.scene .tv .msg { font: 11px var(--label); fill: #e9d9c9; letter-spacing: 0; animation: caret calc(2.6s * var(--v)) steps(1) infinite; }
+.scene .tv .sine { stroke: #ff8a80; stroke-width: 2.5; stroke-linejoin: round; animation: slide calc(1.6s * var(--v)) linear infinite; }
+.scene .tv .sine.s2 { stroke: #e9d9c9; stroke-width: 1.5; opacity: .7; animation-duration: calc(.7s * var(--v)); animation-direction: reverse; }
+.scene .tv .sine.s3 { stroke: #e0413f; animation-duration: calc(1.1s * var(--v)); }
+.scene .tv .sine.s4 { stroke: #e9d9c9; stroke-width: 1.5; opacity: .5; animation-duration: calc(2.3s * var(--v)); animation-direction: reverse; }
+@keyframes slide { to { transform: translateX(calc(var(--p) * -1px)); } }
+.scene .tv .spiral { stroke: #e9d9c9; stroke-width: 2; animation: turn calc(5s * var(--v)) linear infinite reverse; }
+.scene .tv .tri { fill: #050203; stroke: #e9d9c9; stroke-width: 2; animation: breathe calc(4s * var(--v)) ease-in-out infinite; }
+.scene .tv .fbc { font: 10px var(--label); fill: #e0413f; letter-spacing: .3em; }

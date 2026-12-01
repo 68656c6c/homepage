@@ -1,0 +1,4 @@
+{{- $kind := .Get 0 | default "note" -}}
+<div class="callout callout-{{ $kind }}"><span class="label">{{ $kind }}</span>
+{{ .Inner | .Page.RenderString (dict "display" "block") }}
+</div>

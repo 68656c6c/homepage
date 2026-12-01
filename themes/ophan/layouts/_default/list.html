@@ -1,0 +1,8 @@
+{{ define "main" }}
+<section class="panel" data-name="{{ if eq .Kind "term" }}tag // {{ .Title }}{{ else if eq .Section "work" }}layer:01 // work{{ else if eq .Section "post" }}layer:02 // blog{{ else }}index{{ end }}">
+  <header class="head"><h1>{{ if eq .Kind "term" }}#{{ end }}{{ .Title }}</h1>{{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}</header>
+  {{ if eq .Section "post" }}<label class="filter"><span>grep</span><input type="search" placeholder="title or tag" autocomplete="off" data-filter=".row"></label>{{ end }}
+  <ul class="rows">{{ range (cond (eq .Section "work") .Pages.ByWeight .Pages.ByDate.Reverse) }}{{ partial "row.html" . }}{{ end }}</ul>
+  <p class="empty" hidden>nothing matches.</p>
+</section>
+{{ end }}

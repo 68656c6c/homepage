@@ -1,0 +1,23 @@
+{{ define "main" }}
+<article class="panel" data-foot="{{ .WordCount }} words · {{ .ReadingTime }} min" data-name="{{ if eq .Section "work" }}layer:01 // work{{ with .Params.label }} // {{ . }}{{ end }}{{ else if eq .Section "post" }}layer:02 // blog{{ else }}layer:03 // {{ lower .Title }}{{ end }}">
+  <header class="head">
+    <h1>{{ .Title }}</h1>
+    {{ if or (eq .Section "post") (eq .Section "work") }}
+    <p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span>::</span>{{ .ReadingTime }} min{{ with .Params.repo }}<span>::</span><a href="{{ . }}">source</a>{{ end }}</p>
+    {{ partial "tags.html" . }}
+    {{ end }}
+  </header>
+  {{ with .Params.figure }}<figure class="plate diagram">{{ partial (printf "figures/%s.html" .) $ }}{{ with $.Params.figure_caption }}<figcaption>{{ . }}</figcaption>{{ end }}</figure>{{ end }}
+  {{ with .Params.plates }}<div class="plates">{{ range . }}<figure class="plate"><img src="{{ .src }}" alt="{{ .alt }}" loading="lazy">{{ with .caption }}<figcaption>{{ . }}</figcaption>{{ end }}</figure>{{ end }}</div>{{ end }}
+  {{ if and .Params.toc (gt (len .TableOfContents) 40) }}<details class="toc"><summary>contents</summary>{{ .TableOfContents }}</details>{{ end }}
+  <div class="prose">{{ .Content }}</div>
+</article>
+{{ if or (eq .Section "post") (eq .Section "work") }}
+<nav class="pager">
+  {{/* work is ordered by weight, the blog by date, so the words differ */}}
+  {{ $work := eq .Section "work" }}
+  {{ with .PrevInSection }}<a href="{{ .RelPermalink }}"><span>{{ if $work }}next{{ else }}older{{ end }}</span>{{ .Title }}</a>{{ else }}<span></span>{{ end }}
+  {{ with .NextInSection }}<a class="next" href="{{ .RelPermalink }}"><span>{{ if $work }}previous{{ else }}newer{{ end }}</span>{{ .Title }}</a>{{ end }}
+</nav>
+{{ end }}
+{{ end }}
