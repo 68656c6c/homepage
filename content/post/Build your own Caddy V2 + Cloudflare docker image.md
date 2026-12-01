@@ -8,7 +8,7 @@ tags:
 slug: caddy-cloudflare-image
 aliases:
   - "/post/build-your-own-caddy-v2-+-cloudflare-docker-image/"
-description: "A Caddy v2 image with the Cloudflare DNS plugin built in, with the Dockerfile, compose file and Caddyfile."
+description: "How to build a Caddy v2 image with the Cloudflare DNS plugin yourself, with the files I use."
 ---
 
 Create a file, in this case we are creating `Caddy.Dockerfile` with the following:

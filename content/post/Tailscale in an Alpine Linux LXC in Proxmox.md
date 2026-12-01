@@ -7,7 +7,7 @@ tags:
 slug: tailscale-alpine-lxc
 aliases:
   - "/post/tailscale-in-an-alpine-linux-lxc-in-proxmox/"
-description: "Running Tailscale inside an Alpine Linux LXC container on Proxmox, with the tun device it needs."
+description: "How to get Tailscale running inside an Alpine Linux LXC container on Proxmox."
 ---
 I'll honestly start by saying that a lot of this is generally not supported or recommended, I do it anyway because of the benefits of an LXC container.
 

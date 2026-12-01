@@ -4,7 +4,7 @@ date: 2023-08-08
 weight: 60
 label: scripting / web
 stack: [bash, powershell, python, flask, ansible, vsphere]
-description: "Over seven years of bash, PowerShell and Python, close to thirteen on Linux, and a Flask form that turned a VM request into an Ansible run against vSphere."
+description: "The bash, PowerShell and Python I wrote before any of this was declarative, and a small Flask form I made to request VMs in vSphere."
 ---
 Before I did any of this declaratively, I did it with scripts. A lot of what's in my NixOS modules and pipelines today started out as a script I wrote because I was sick of typing the same commands.
 

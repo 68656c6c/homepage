@@ -8,7 +8,7 @@ figure: celestial
 figure_caption: "FIG. 02 // built once, downloaded everywhere"
 repo: https://github.com/68656c6c/celestial
 toc: true
-description: "My NixOS setup: one flake for a desktop and three laptops, where hosts are folders, secrets turn features on, and no machine ever compiles anything."
+description: "The flake behind my desktop and three laptops, how I put it together and why none of them compile anything themselves."
 ---
 Celestial is the repository behind every machine I use day to day: one desktop and three laptops, all NixOS, all from one flake. They're named io, ganymedes, nymphe and aphrodite, because I needed names and Jupiter has plenty of moons.
 

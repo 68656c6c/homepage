@@ -8,7 +8,7 @@ tags:
 slug: hetzner-storage-box-smb
 aliases:
   - "/post/how-to-connect-to-your-hetzner-storage-box-with-smb-on-arm-ubuntu-22.04/"
-description: "Mounting a Hetzner Storage Box over encrypted SMB3 on ARM Ubuntu 22.04, including the missing character-set modules."
+description: "How I mounted a Hetzner Storage Box over SMB on ARM Ubuntu 22.04, including the modules that were missing."
 ---
 
 First you install the CIFS utils.

@@ -8,7 +8,7 @@ figure: following-main
 figure_caption: "FIG. 03 // one run of the upgrade unit"
 repo: https://github.com/68656c6c/celestial/blob/main/diy-modules/host_upgrade.nix
 toc: true
-description: "host.upgrade: a systemd timer that keeps every NixOS machine on main, only ever downloading what CI built, and leaving alone anything I set up by hand."
+description: "How my machines keep themselves up to date by following main, and why they only ever download what CI already built."
 ---
 This is the part of [celestial](/work/celestial/) I notice least, which is exactly the point. Twice a day every machine checks main, downloads the system CI built for it and makes that the default for the next boot. Nothing gets compiled, there's no central box SSHing into things, and there's no deploy tool. It's one module, `diy-modules/host_upgrade.nix`, switched on with `host.upgrade.enable`.
 
