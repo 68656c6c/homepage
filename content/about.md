@@ -2,7 +2,7 @@
 title: "About"
 description: "Who runs this site and what they get up to."
 ---
-I'm a DevOps engineer at a managed service provider. Most of the job is automation, so client machines keep working without someone checking on them every day. I want the same from my own machines, which is why most of my evenings end up in the homelab or my NixOS config. I've been on Linux for close to thirteen years.
+I'm an automation freak and a solution fanatic, with a soft spot for anything mysterious or macabre. By day I automate other people's infrastructure, so their machines keep working without someone checking on them every day. I want the same from my own machines, which is why most of my evenings end up in the homelab or my NixOS config. I've been on Linux for close to thirteen years.
 
 ## The homelab
 
