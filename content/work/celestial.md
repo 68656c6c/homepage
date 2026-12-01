@@ -10,13 +10,13 @@ repo: https://github.com/68656c6c/celestial
 toc: true
 description: "My NixOS setup: one flake for a desktop and three laptops, where hosts are folders, secrets turn features on, and no machine ever compiles anything."
 ---
-Celestial is the repository behind every machine I use day to day: one desktop and three laptops, all NixOS, all from one flake. They're named io, ganymedes, nymphe and aphrodite. I needed names and Jupiter has plenty of moons.
+Celestial is the repository behind every machine I use day to day: one desktop and three laptops, all NixOS, all from one flake. They're named io, ganymedes, nymphe and aphrodite, because I needed names and Jupiter has plenty of moons.
 
 This page is about how it's put together and why. Installing, keys and Secure Boot are covered in the [README](https://github.com/68656c6c/celestial#readme).
 
 ## Why
 
-With four machines, they drift apart. Something gets installed on one and not the others, a setting gets changed on another, and a laptop that sits in a drawer for a month is a month behind. I wanted all of them described by the same repository, so a change made once ends up everywhere. I also didn't want any of them compiling things, because a laptop on battery shouldn't be building a kernel.
+With four machines, they drift apart. Something gets installed on one and not the others, a setting gets changed on another, and a laptop that sits in a drawer for a month is a month behind. Having to do the same thing four times irks me, so I wanted all of them described by the same repository, where a change I make once ends up everywhere and I can actually read what a machine is supposed to be. I also didn't want any of them compiling things, because a laptop on battery shouldn't be building a kernel.
 
 ## A host is a folder
 
@@ -31,11 +31,11 @@ imports/                    third-party modules (home-manager, sops-nix, disko, 
 overlays/                   newer versions of a few apps, plus my own packages as pkgs.diy
 ```
 
-Adding a machine means adding a folder. CI asks the flake for `nixosConfigurations`, gets the folder names back and builds a job for each. There's no list to keep in sync. The catch is that the folder name is the machine's name, so renaming the folder renames the machine.
+Adding a machine means adding a folder. CI asks the flake for `nixosConfigurations`, gets the folder names back and builds a job for each, so there's no list I have to keep in sync. The catch is that the folder name is the machine's name, so renaming the folder renames the machine.
 
 ## Facts about a machine, written down once
 
-Each machine's details are `host.*` options set in its own folder, defined in `diy-modules/`. Everything else reads them from there:
+Each machine's details are `host.*` options set in its own folder, defined in `diy-modules/`, and everything else reads them from there:
 
 | Fact | Read by |
 |---|---|
@@ -44,15 +44,15 @@ Each machine's details are `host.*` options set in its own folder, defined in `d
 | `host.dmi` | the installer, to recognise the machine |
 | `host.gpu`, `host.cursor` | drivers, cursor size in the user layer |
 
-Monitors were the reason I started doing this. io has three screens, the laptops have one each, and niri and sway both want positions and scales in their own format. Now I describe the screens once and both configs are generated from that, so they can't end up disagreeing.
+Monitors were the reason I started doing this. io has three screens, the laptops have one each, and niri and sway both want positions and scales in their own format. Now I describe the screens once and both configs are generated from that, so they can't end up disagreeing with each other.
 
-On top of that are switches like `host.laptop`, `host.secureboot`, `host.gaming` and `host.upgrade`. Each one turns on a group of settings, so a host's file mostly says what kind of machine it is.
+On top of that there are switches like `host.laptop`, `host.secureboot`, `host.gaming` and `host.upgrade`. Each one turns on a group of settings, so a host's file mostly just says what kind of machine it is.
 
 ## Secrets turn things on
 
-There's one sops file, encrypted for every host's age key and a backup key. A few modules don't have an enable option: they switch on when their secret is there. `host_backup.nix` starts a daily restic backup of my home directory once the file has a `<hostname>-restic` entry, and `host_atuin.nix` logs in to the sync server once it has `atuin`.
+There's one sops file, encrypted for every host's age key and a backup key. A few modules don't have an enable option at all, they switch on when their secret is there. `host_backup.nix` starts a daily restic backup of my home directory once the file has a `<hostname>-restic` entry, and `host_atuin.nix` logs in to the sync server once it has `atuin`.
 
-The downside is you can't tell from a host's folder that it's being backed up, you have to know how it works. I'm fine with that. With an enable flag and a secret, I'd have two things that can disagree, and a config that builds but breaks once it runs.
+The downside is that you can't tell from a host's folder that it's being backed up, you have to know how it works. I'm fine with that, because with an enable flag and a secret I'd have two things that can disagree, and a config that builds but breaks the moment it runs.
 
 ## Built once, downloaded everywhere
 
@@ -66,19 +66,19 @@ Updates to the lock file go the same way. `update-flake.yml` bumps `flake.lock` 
 
 ## The installer knows nothing
 
-The installer ISO doesn't contain any of my configuration. It boots, clones the repository and runs `scripts/setup-host.sh`, the same script I'd run on a machine that already has NixOS. If the machine's DMI name matches a host's `host.dmi`, it gets installed as that host. A new machine gets a folder made from what its hardware reports.
+The installer ISO doesn't contain any of my configuration. It boots, clones the repository and runs `scripts/setup-host.sh`, which is the same script I'd run on a machine that already has NixOS. If the machine's DMI name matches a host's `host.dmi`, it gets installed as that host, and a new machine gets a folder made from what its hardware reports.
 
 Because it clones when it runs, the stick doesn't go out of date when I change a host. CI only rebuilds the image when `installer/`, `flake.nix` or the lock file changes.
 
-There's an optional second stick, labelled `CEL_KEYS`, with the host's age key, disk passphrase and wifi profiles. With that plugged in, the install doesn't ask anything and secrets work from the first boot.
+There's an optional second stick, labelled `CEL_KEYS`, with the host's age key, disk passphrase and wifi profiles. With that plugged in the install doesn't ask anything, and secrets work from the first boot.
 
 ## The downsides
 
-Because every machine follows main, a bad merge ends up on all of them. Hosts take a new system at the next boot instead of switching while I'm using them, they never overwrite something I built by hand, and they only take what CI could build. That still assumes that if it built, it works. `nix flake check`, with a VM test of the upgrade unit, is most of what checks that.
+Because every machine follows main, a bad merge ends up on all of them. Hosts take a new system at the next boot instead of switching while I'm using them, they never overwrite something I built by hand, and they only take what CI could build. That still assumes that if it built, it works, and `nix flake check`, with a VM test of the upgrade unit, is most of what checks that.
 
 The cache runs on my home connection. CI pushes through it and every machine away from home pulls through it, so when my connection at home is slow, so is everything else. Cachix covers the packages that matter most, but the free tier is 5 GB, so only a short list goes there.
 
-And Nix took me a while. I spent weeks on the language before this structure made sense, and it's still easy to write something that evaluates fine and does the wrong thing.
+And honestly, Nix took me a while. I spent weeks on the language before this structure made sense, and it's still easy to write something that evaluates fine and does the wrong thing.
 
 ## More
 

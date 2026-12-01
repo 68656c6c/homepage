@@ -10,11 +10,11 @@ repo: https://github.com/68656c6c/celestial/blob/main/diy-modules/host_upgrade.n
 toc: true
 description: "host.upgrade: a systemd timer that keeps every NixOS machine on main, only ever downloading what CI built, and leaving alone anything I set up by hand."
 ---
-This is the part of [celestial](/work/celestial/) I notice least. Twice a day every machine checks main, downloads the system CI built for it and makes that the default for the next boot. Nothing gets compiled, there's no central box SSHing into things, and there's no deploy tool. It's one module, `diy-modules/host_upgrade.nix`, switched on with `host.upgrade.enable`.
+This is the part of [celestial](/work/celestial/) I notice least, which is exactly the point. Twice a day every machine checks main, downloads the system CI built for it and makes that the default for the next boot. Nothing gets compiled, there's no central box SSHing into things, and there's no deploy tool. It's one module, `diy-modules/host_upgrade.nix`, switched on with `host.upgrade.enable`.
 
 ## Why each machine pulls
 
-A deploy tool that pushes needs the machine to be on when you deploy. Two of mine are laptops that can sleep for days, so pushing to them would mostly be retrying. When each machine pulls for itself, a laptop that's been off for a week catches up the next time it boots.
+A deploy tool that pushes needs the machine to be on when you deploy. Two of mine are laptops that can sleep for days, so pushing to them would mostly mean retrying. When each machine pulls for itself, a laptop that's been off for a week just catches up the next time it boots, and I don't have to think about it.
 
 ## What a run does
 
@@ -29,7 +29,7 @@ Step 5 is what makes all of this work. When the cache doesn't have something yet
 
 ## Why a download failed
 
-When the download fails, the unit asks the cache for the system's `.narinfo` and looks at the status code:
+When the download fails I want to know why without having to guess, so the unit asks the cache for the system's `.narinfo` and looks at the status code:
 
 | Answer | Meaning | What happens |
 |---|---|---|
@@ -47,7 +47,7 @@ Typing `upgrade` in my shell runs the same unit in a mode that takes main no mat
 
 ## Bugs I ran into
 
-If the power went out in the middle of an install, things got stuck. `nixos-rebuild` sets the system profile before it writes the boot entry, so the profile would say new and the bootloader old, and the check in step 3 would never notice. Now the unit creates a `pending` file before installing and removes it afterwards. If a `pending` file is still there, it installs again.
+If the power went out in the middle of an install, things got stuck. `nixos-rebuild` sets the system profile before it writes the boot entry, so the profile would say new and the bootloader old, and the check in step 3 would never notice. Now the unit creates a `pending` file before installing and removes it afterwards, and if a `pending` file is still there, it installs again.
 
 The timer also used to fire before wifi was up. With `Persistent=true` a missed run happens at boot, usually before there's a network, so in automatic mode `ls-remote` now gets five tries a minute apart.
 

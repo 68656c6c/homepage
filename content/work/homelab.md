@@ -35,4 +35,4 @@ Backups go to a backup server on site, then off site, and a third copy sits at a
 
 ## Getting in
 
-Nothing in the lab has a port open to the internet. Nothing. Public services go out through a tunnel I host myself, and everything else is on a tailnet. The binary cache is a good example of how that works out: [a binary cache that isn't on the internet](/work/attic-behind-tailscale/).
+Nothing in the lab has a port open to the internet. Public services go out through a tunnel I host myself, and everything else is on a tailnet. The binary cache is a good example of how that works out: [a binary cache that isn't on the internet](/work/attic-behind-tailscale/).
