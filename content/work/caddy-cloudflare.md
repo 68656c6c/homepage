@@ -1,5 +1,5 @@
 ---
-title: "Caddy with Cloudflare DNS"
+title: "A Caddy image with Cloudflare DNS"
 date: 2025-01-15
 weight: 40
 label: container image

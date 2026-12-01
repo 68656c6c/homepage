@@ -1,5 +1,5 @@
 ---
-title: "A binary cache that isn't on the internet"
+title: "Pushing to my Attic cache from GitHub Actions over Tailscale"
 date: 2026-11-29
 weight: 20
 label: ci / networking

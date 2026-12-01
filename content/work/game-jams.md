@@ -1,5 +1,5 @@
 ---
-title: "Two game jams in Godot"
+title: "3ft Under and Somnambulist, my game jam games"
 date: 2025-10-17
 weight: 50
 label: game development

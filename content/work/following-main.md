@@ -1,5 +1,5 @@
 ---
-title: "Machines that update themselves without compiling"
+title: "How my NixOS machines upgrade themselves"
 date: 2026-11-29
 weight: 30
 label: nixos / systemd
