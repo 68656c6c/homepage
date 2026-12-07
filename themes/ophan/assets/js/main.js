@@ -7,8 +7,8 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const $ = (s) => document.querySelector(s);
 let awake = true;
 
-// Each page has its own scene: the seed comes from its address, unless this
-// visit re-entered the wired, which picks one at random for the session.
+// The first page of a visit draws the scene from its address; the rest of
+// the visit keeps that seed, until re-entering the wired picks another.
 const scene = $(".scene"), seedOut = $(".seed b");
 const pageSeed = [...location.pathname].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 16) % 65536 || 16;
 let runs = [];
@@ -96,7 +96,11 @@ const render = (seed) => {
 };
 const store = { get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* private mode */ } } };
 hosts(scene);
-render(Number(store.get("seed")) || pageSeed);
+// One world per visit: the first page's seed carries across the tabs, so
+// moving between them does not redraw the sky; re-entering picks a new one.
+const visitSeed = Number(store.get("seed")) || pageSeed;
+store.set("seed", visitSeed);
+render(visitSeed);
 
 $(".reenter")?.addEventListener("click", async () => {
   const seed = 1 + Math.floor(Math.random() * 65535);
@@ -164,17 +168,30 @@ if (freq && knob) {
   // Closing: every line spins out, then the box folds shut. Tuning back in
   // while it closes cancels the fold.
   let hushing = 0;
+  // the reply line keeps its room while the box is open and fades in and out,
+  // so the box never jumps by a line
+  const ask = (on) => { form.classList.toggle("asleep", !on); form.inert = !on; if (on) form.hidden = false; };
+  // the box's height eases between nothing and its own, so what is under it
+  // slides instead of jumping
+  const fold = (open) => {
+    const h = voice.scrollHeight, shut = { height: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: 0 };
+    const full = { height: `${h}px`, opacity: 1 };
+    voice.style.overflow = "hidden";
+    const a = voice.animate(open ? [shut, full] : [full, shut], { duration: open ? 380 : 320, easing: "cubic-bezier(.3,.7,.3,1)" });
+    return a.finished.catch(() => {}).finally(() => { voice.style.overflow = ""; });
+  };
   const hush = async () => {
     if (!voice || voice.hidden) return;
     const me = ++hushing;
     if (live) live.textContent = "";
-    form.hidden = true;
+    ask(false);
     const lines = [chan, ...said.children].filter((e) => current(e));
     await Promise.all(lines.map((e) => rewrite(e, "", { lead: 60, span: 420 })));
     if (me !== hushing) return;
-    if (!still) await voice.animate([{ opacity: 1, clipPath: "inset(0 0 0 0)" }, { opacity: 0, clipPath: "inset(0 0 100% 0)" }], { duration: 260, easing: "ease-in" }).finished.catch(() => {});
+    if (!still) await fold(false);
     if (me !== hushing) return;
     voice.hidden = true;
+    form.hidden = true;
     said.replaceChildren();
   };
   const speak = async (s) => {
@@ -182,21 +199,21 @@ if (freq && knob) {
     voice.getAnimations().forEach((a) => a.cancel());
     const opening = voice.hidden;
     voice.hidden = false;
-    if (opening && !still) voice.animate([{ opacity: 0, clipPath: "inset(0 0 100% 0)" }, { opacity: 1, clipPath: "inset(0 0 0 0)" }], { duration: 280, easing: "ease-out" });
+    if (opening && !still) fold(true);
     rewrite(chan, `${s.toFixed(1)} fm`, { glyphs: DIGITS, step: 70 });
     said.replaceChildren();
-    form.hidden = true;
+    ask(false);
     const line = document.createElement("span");
     said.append(line);
     await type(line, openers[Math.floor(Math.random() * openers.length)]);
-    if (on === s) form.hidden = false;
+    if (on === s) ask(true);
   };
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const text = reply.value.trim(), s = on;
     if (!text || s === undefined) return;
     reply.value = "";
-    form.hidden = true;
+    ask(false);
     const you = document.createElement("span"), them = document.createElement("span");
     you.className = "you";
     you.textContent = `> ${text}`;
@@ -227,7 +244,7 @@ if (freq && knob) {
     const byHand = Date.now() < manualUntil;
     say(byHand ? "carrier found" : "…");
     if (voice && byHand) speak(s);
-    for (const run of runs) if (Math.random() < (byHand ? 0.6 : 0.2)) spark(run);
+    for (const run of runs) if (Math.random() < (byHand ? 0.3 : 0.12)) wait(Math.random() * 1600).then(() => spark(run));
   };
   const turn = (to) => {
     manualUntil = Date.now() + 30000;
@@ -268,7 +285,7 @@ const clock = $(".clock");
 if (clock) {
   const pad = (v) => String(v).padStart(2, "0");
   // a new minute rewrites only the digits that moved
-  const tick = () => { const d = new Date(); rewrite(clock, `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`, { changed: true, glyphs: DIGITS, step: 70 }); };
+  const tick = () => { const d = new Date(); const text = `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; if (clock.dataset.text === undefined) { clock.dataset.text = text; clock.textContent = text; } else rewrite(clock, text, { changed: true, glyphs: DIGITS, step: 70 }); };
   tick();
   setInterval(tick, 20000);
 }
