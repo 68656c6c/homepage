@@ -89,7 +89,6 @@ a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 
 .mach .thin { stroke: #7d2426; stroke-width: .8; }
 .mach .dash { stroke-dasharray: 12 6 2 6; }
 .mach .rays { stroke: #7d2426; stroke-width: .8; }
-.mach .feather { stroke: #9a2c2e; stroke-width: .9; fill: rgba(224,65,63,.06); }
 .mach .script { font: 10px var(--label); letter-spacing: 0; fill: #e9d9c9; opacity: .8; }
 .mach .star { fill: #050203; stroke: #9a2c2e; }
 .mach .core circle { fill: #050203; }
@@ -219,12 +218,15 @@ a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 
 /* the words keep their room; the dial scale gives way instead */
 .heard { flex: none; color: var(--hot); }
 .seed b { font-weight: 400; color: var(--fg); }
-/* the seed being rewritten: spinning tubes glow, each flashes as it locks */
-.seed .tube { display: inline-block; min-width: 1ch; text-align: center; }
-.seed .tube.spin { color: var(--hot); text-shadow: 0 0 4px rgba(255,138,128,.9), 0 0 12px rgba(224,65,63,.7); filter: blur(.3px); animation: flick .09s steps(2) infinite; }
-.seed .tube.lock { animation: catch .5s ease-out; }
+/* text being rewritten (seed, clock, radio, the voice): spinning characters
+   glow and flicker, each flashes as it locks; one going away fades out */
+.tube { white-space: pre; }
+.tube.spin { color: var(--hot); text-shadow: 0 0 4px rgba(255,138,128,.9), 0 0 12px rgba(224,65,63,.7); animation: flick .09s steps(2) infinite; }
+.tube.lock { animation: catch .5s ease-out; }
+.tube.gone { animation: gone .3s ease-in forwards; }
 @keyframes flick { 50% { opacity: .55; } }
-@keyframes catch { 0% { color: #fff; text-shadow: 0 0 6px #fff, 0 0 16px var(--red); transform: translateY(-1px); } 30% { opacity: .5; } 45% { opacity: 1; } 100% { color: var(--fg); text-shadow: none; transform: none; } }
+@keyframes catch { 0% { color: #fff; text-shadow: 0 0 6px #fff, 0 0 16px var(--red); } 30% { opacity: .5; } 45% { opacity: 1; } }
+@keyframes gone { to { opacity: 0; } }
 .reenter { margin-left: auto; background: none; border: 1px solid var(--red-dim); color: var(--red); font: inherit; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 3px 9px; cursor: pointer; }
 .reenter:hover { background: var(--red); color: var(--bg); }
 /* the voice: opens under the strip while the dial sits on a station */

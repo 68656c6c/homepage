@@ -1,5 +1,6 @@
 import { draw, nearness } from "./scene.js";
 import { hosts, mountHosts } from "./hosts.js";
+import { rewrite, current, HEX, DIGITS } from "./meter.js";
 
 const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -68,48 +69,15 @@ const heartbeat = async (heart) => {
     heart.style.opacity = ""; heart.style.animation = ""; heart.setAttribute("r", 7);
   }
 };
-// The seed readout rewrites itself like a divergence meter: every digit
-// spins through glyphs, then they lock in one by one from the left, each
-// with a flash as the tube catches. The first draw of a page just shows it.
-const GLYPHS = "0123456789abcdef";
-let rolling = 0;
-const rewrite = (out, text) => {
-  const run = ++rolling;
-  if (still || !out.dataset.drawn) { out.dataset.drawn = "1"; out.textContent = text; return; }
-  out.setAttribute("aria-label", text);
-  out.textContent = "";
-  const cells = [...text].map((ch, i) => {
-    const c = document.createElement("span");
-    c.className = i < 2 ? "tube" : "tube spin";
-    c.setAttribute("aria-hidden", "true");
-    c.textContent = i < 2 ? ch : GLYPHS[Math.floor(Math.random() * 16)];
-    out.append(c);
-    return c;
-  });
-  const start = performance.now();
-  const tick = () => {
-    if (run !== rolling) return;
-    const t = performance.now() - start;
-    let spinning = false;
-    cells.forEach((c, i) => {
-      if (i < 2 || !c.classList.contains("spin")) return;
-      if (t >= 420 + (i - 2) * 190) {
-        c.textContent = text[i];
-        c.className = "tube lock";
-      } else {
-        spinning = true;
-        c.textContent = GLYPHS[Math.floor(Math.random() * 16)];
-      }
-    });
-    if (spinning) setTimeout(tick, 45);
-    else setTimeout(() => { if (run === rolling) { out.textContent = text; out.removeAttribute("aria-label"); } }, 500);
-  };
-  tick();
-};
 const render = (seed) => {
   if (!scene) return;
   scene.innerHTML = draw(seed, { inner: document.body.classList.contains("is-inner") });
-  if (seedOut) rewrite(seedOut, `0x${seed.toString(16).padStart(4, "0")}`);
+  // a page's first scene just shows its seed; every new one rewrites it
+  if (seedOut) {
+    const text = `0x${seed.toString(16).padStart(4, "0")}`;
+    if (seedOut.dataset.text === undefined) { seedOut.dataset.text = text; seedOut.textContent = text; }
+    else rewrite(seedOut, text, { keep: 2, glyphs: HEX, lead: 420, step: 190 });
+  }
   const lines = {};
   if (!still) for (const z of scene.querySelectorAll(".zap")) (lines[z.dataset.run] ??= []).push(z);
   runs = Object.values(lines).map((l) => l.sort((a, b) => a.dataset.k - b.dataset.k));
@@ -190,11 +158,32 @@ if (freq && knob) {
   const type = async (el, text) => {
     if (live) live.textContent = text;
     el.setAttribute("aria-hidden", "true");
-    for (let i = 1; i <= text.length; i++) { el.textContent = text.slice(0, i); await wait(still ? 0 : 32); }
+    // stops if the line is being rewritten (the voice closing over it)
+    for (let i = 1; i <= text.length && el.dataset.text === undefined; i++) { el.textContent = text.slice(0, i); await wait(still ? 0 : 32); }
+  };
+  // Closing: every line spins out, then the box folds shut. Tuning back in
+  // while it closes cancels the fold.
+  let hushing = 0;
+  const hush = async () => {
+    if (!voice || voice.hidden) return;
+    const me = ++hushing;
+    if (live) live.textContent = "";
+    form.hidden = true;
+    const lines = [chan, ...said.children].filter((e) => current(e));
+    await Promise.all(lines.map((e) => rewrite(e, "", { lead: 60, span: 420 })));
+    if (me !== hushing) return;
+    if (!still) await voice.animate([{ opacity: 1, clipPath: "inset(0 0 0 0)" }, { opacity: 0, clipPath: "inset(0 0 100% 0)" }], { duration: 260, easing: "ease-in" }).finished.catch(() => {});
+    if (me !== hushing) return;
+    voice.hidden = true;
+    said.replaceChildren();
   };
   const speak = async (s) => {
+    hushing++;
+    voice.getAnimations().forEach((a) => a.cancel());
+    const opening = voice.hidden;
     voice.hidden = false;
-    chan.textContent = `${s.toFixed(1)} fm`;
+    if (opening && !still) voice.animate([{ opacity: 0, clipPath: "inset(0 0 100% 0)" }, { opacity: 1, clipPath: "inset(0 0 0 0)" }], { duration: 280, easing: "ease-out" });
+    rewrite(chan, `${s.toFixed(1)} fm`, { glyphs: DIGITS, step: 70 });
     said.replaceChildren();
     form.hidden = true;
     const line = document.createElement("span");
@@ -217,16 +206,12 @@ if (freq && knob) {
     await type(them, `${lines[0]} ${lines[1]}`);
     const lost = document.createElement("span");
     lost.className = "lost";
-    lost.textContent = `[carrier lost on ${s.toFixed(1)}]`;
     said.append(lost);
+    rewrite(lost, `[carrier lost on ${s.toFixed(1)}]`, { step: 40 });
   });
   const bands = Object.keys(stations).map(Number);
-  let f = 88, drift = 0.02, manualUntil = 0, on = null, typing;
-  const say = (text) => {
-    clearInterval(typing);
-    let i = 0;
-    typing = setInterval(() => { heard.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typing); }, 45);
-  };
+  let f = 88, drift = 0.02, manualUntil = 0, on = null;
+  const say = (text) => rewrite(heard, text, { lead: 160, step: 70 });
   const show = () => {
     freq.textContent = f.toFixed(1);
     const at = (f - lo) / (hi - lo);
@@ -238,7 +223,7 @@ if (freq && knob) {
     if (s === on) return;
     on = s;
     document.documentElement.classList.toggle("tuned", s !== undefined);
-    if (s === undefined) { clearInterval(typing); heard.textContent = ""; if (voice) voice.hidden = true; return; }
+    if (s === undefined) { say(""); hush(); return; }
     const byHand = Date.now() < manualUntil;
     say(byHand ? "carrier found" : "…");
     if (voice && byHand) speak(s);
@@ -282,7 +267,8 @@ if (freq && knob) {
 const clock = $(".clock");
 if (clock) {
   const pad = (v) => String(v).padStart(2, "0");
-  const tick = () => { const d = new Date(); clock.textContent = `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  // a new minute rewrites only the digits that moved
+  const tick = () => { const d = new Date(); rewrite(clock, `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`, { changed: true, glyphs: DIGITS, step: 70 }); };
   tick();
   setInterval(tick, 20000);
 }
@@ -374,7 +360,7 @@ if ($(".progress")) {
 }
 
 // The star-eyes travel round their tilted hoops. On the far half of a hoop an
-// eye is smaller and dimmer and sits behind the wings and wheels; coming round
+// eye is smaller and dimmer and sits behind the wheels; coming round
 // the near half it grows and its near twin fades in over them.
 const place = (el, t) => {
   const rx = +el.dataset.rx, ry = +el.dataset.ry, tilt = (+el.dataset.tilt * Math.PI) / 180;
