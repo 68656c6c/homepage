@@ -1,0 +1,207 @@
+// The celestial hosts: one glimmering star in the sky for each machine in
+// github.com/68656c6c/celestial (a folder under system/per_host). Hovering or
+// focusing a star opens a probe readout with the host's state in the last
+// build-hosts run on main. Each star's place comes from its name, so io is
+// always in the same spot whatever seed drew the rest of the sky.
+
+const REPO = "68656c6c/celestial";
+const API = `https://api.github.com/repos/${REPO}`;
+const KEY = "celestial:hosts";
+const TTL = 5 * 60 * 1000; // three API calls a visit, 60 an hour unauthenticated
+const NS = "http://www.w3.org/2000/svg";
+
+const STATES = {
+  ok: "dyson sphere up to date",
+  building: "dyson sphere under construction",
+  failed: "dyson sphere breached // build failed",
+  stalled: "dyson sphere stalled // build cancelled",
+  unknown: "no telemetry from the last build",
+  offline: "telemetry offline // github unreachable",
+};
+
+const cached = () => {
+  try {
+    const c = JSON.parse(localStorage.getItem(KEY));
+    return c && Date.now() - c.at < TTL ? c : null;
+  } catch { return null; }
+};
+const keep = (c) => { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch { /* private mode */ } };
+
+const get = async (path) => {
+  const r = await fetch(`${API}/${path}`, { headers: { Accept: "application/vnd.github+json" } });
+  if (!r.ok) throw new Error(`${path}: ${r.status}`);
+  return r.json();
+};
+
+const state = (job, run) => {
+  if (!job) return run && run.status !== "completed" ? "building" : "unknown";
+  if (job.status !== "completed") return "building";
+  if (job.conclusion === "success") return "ok";
+  if (job.conclusion === "cancelled" || job.conclusion === "skipped") return "stalled";
+  return "failed";
+};
+
+const fetchHosts = async () => {
+  const hit = cached();
+  if (hit) return hit;
+  const [dirs, runs] = await Promise.all([
+    get("contents/system/per_host"),
+    get("actions/workflows/build-hosts.yml/runs?branch=main&per_page=10"),
+  ]);
+  // a Set: a host shows once however the listing comes back
+  const names = [...new Set(dirs.filter((d) => d.type === "dir").map((d) => d.name))].sort();
+  const run = runs.workflow_runs.find((r) => r.event !== "pull_request") ?? null;
+  const jobs = run ? (await get(`actions/runs/${run.id}/jobs?per_page=100`)).jobs : [];
+  const byHost = new Map();
+  for (const j of jobs) {
+    const m = /^build \((.+)\)$/.exec(j.name);
+    if (m) byHost.set(m[1], j);
+  }
+  const out = {
+    at: Date.now(),
+    run: run && { sha: run.head_sha.slice(0, 7), url: run.html_url, when: run.updated_at },
+    hosts: names.map((name) => {
+      const j = byHost.get(name);
+      return { name, state: state(j, run), url: j?.html_url ?? run?.html_url ?? `https://github.com/${REPO}`, when: j?.completed_at ?? j?.started_at ?? null };
+    }),
+  };
+  keep(out);
+  return out;
+};
+
+let pending = null, info = null;
+const load = () => (pending ??= fetchHosts().catch(() => ({ run: null, hosts: null })));
+
+// a place in the sky from the name alone: either side of the machine, clear of
+// the moon and the hoops, low enough to stay in frame on a wide screen
+const hash = (s) => [...s].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 2166136261);
+const rng = (seed) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+// The scene is drawn 1600x700 and cropped to fill the frame, so on a phone
+// only the middle of the sky shows. Stars keep to the part that is in view.
+const view = (scene) => {
+  const w = scene.clientWidth || 1600, h = scene.clientHeight || 700, k = Math.max(w / 1600, h / 700);
+  const vw = w / k, vh = h / k;
+  return { x0: 800 - vw / 2, x1: 800 + vw / 2, y0: 350 - vh / 2, y1: 350 + vh / 2 };
+};
+const spots = (names, v) => {
+  const taken = [];
+  // either side of the machine's hoops (x 565 to 1035) where there is room,
+  // otherwise the outer edge of what is in view
+  const lx0 = Math.max(450, v.x0 + 22), lx1 = Math.max(lx0 + 50, 565);
+  const rx1 = Math.min(1150, v.x1 - 22), rx0 = Math.min(rx1 - 50, 1035);
+  const y0 = Math.max(190, v.y0 + 46), y1 = Math.max(y0 + 60, Math.min(400, v.y1 - 40));
+  return names.map((name) => {
+    const r = rng(hash(name));
+    let best = null;
+    for (let i = 0; i < 40; i++) {
+      const x = r() < 0.5 ? lx0 + r() * (lx1 - lx0) : rx0 + r() * (rx1 - rx0), y = y0 + r() * (y1 - y0);
+      const gap = Math.min(Infinity, ...taken.map(([tx, ty]) => Math.hypot(tx - x, ty - y)));
+      if (!best || gap > best.gap) best = { x, y, gap };
+      if (gap > 48) break;
+    }
+    taken.push([best.x, best.y]);
+    return best;
+  });
+};
+
+const ago = (iso) => {
+  if (!iso) return "";
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m}m ago`;
+  if (m < 48 * 60) return `${Math.round(m / 60)}h ago`;
+  return `${Math.round(m / 1440)}d ago`;
+};
+
+const SPARK = "M0 -9 L1.6 -1.6 L9 0 L1.6 1.6 L0 9 L-1.6 1.6 L-9 0 L-1.6 -1.6Z";
+const STAR_SVG = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${SPARK}"/><circle r="2.2"/></svg>`;
+const PLANET_SVG = `<svg viewBox="-14 -10 28 20" aria-hidden="true"><circle class="globe" r="6"/><ellipse class="ring" rx="12" ry="3.4" transform="rotate(-18)"/></svg>`;
+
+const el = (tag, attrs = {}, ns) => {
+  const e = ns ? document.createElementNS(NS, tag) : document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  return e;
+};
+
+// the readout lives in the frame as HTML, so its text stays crisp at any size
+let probe, summary;
+const ensureChrome = (frame) => {
+  if (!probe || !probe.isConnected) {
+    probe = el("div", { class: "probe", hidden: "" });
+    probe.innerHTML = `<div class="probe-eye">${STAR_SVG}</div><div class="probe-card" role="status"><span class="probe-tag"></span><div class="probe-host">${PLANET_SVG}<b></b></div><p class="probe-state"></p><span class="probe-meta"></span></div>`;
+    frame.append(probe);
+  }
+  if (!summary || !summary.isConnected) {
+    summary = el("a", { class: "frame-tag tr", href: `https://github.com/${REPO}/actions/workflows/build-hosts.yml` });
+    summary.textContent = "CELESTIAL // SCANNING";
+    frame.append(summary);
+  }
+};
+
+const show = (star) => {
+  const h = star.__host, frame = probe.parentNode;
+  const fr = frame.getBoundingClientRect(), sr = star.getBoundingClientRect();
+  const x = sr.left + sr.width / 2 - fr.left, y = sr.top + sr.height / 2 - fr.top;
+  probe.className = `probe ${h.state}${x > fr.width - 260 ? " flip" : ""}${y > fr.height - 150 ? " up" : ""}`;
+  probe.style.left = `${x.toFixed(0)}px`;
+  probe.style.top = `${y.toFixed(0)}px`;
+  probe.querySelector(".probe-tag").textContent = `host // 0x${(hash(h.name) & 0xffff).toString(16).padStart(4, "0")}`;
+  probe.querySelector(".probe-host b").textContent = h.name;
+  probe.querySelector(".probe-state").textContent = STATES[h.state];
+  const meta = [info.run?.sha && `cycle ${info.run.sha}`, ago(h.when || info.run?.when)].filter(Boolean).join(" :: ");
+  probe.querySelector(".probe-meta").textContent = meta;
+  probe.hidden = false;
+};
+const hide = () => { if (probe) probe.hidden = true; };
+
+const mount = async (scene) => {
+  const frame = scene.closest(".frame");
+  if (!frame) return;
+  ensureChrome(frame);
+  const d = (info = await load());
+  if (!scene.isConnected) return;
+  scene.querySelector(".hosts")?.remove();
+
+  if (!d.hosts) {
+    summary.textContent = "CELESTIAL // NO SIGNAL";
+    summary.className = "frame-tag tr offline";
+    return;
+  }
+  const bad = d.hosts.filter((h) => h.state === "failed").length;
+  const busy = d.hosts.filter((h) => h.state === "building").length;
+  const ok = d.hosts.filter((h) => h.state === "ok").length;
+  summary.textContent = bad ? `CELESTIAL // ${bad} BREACHED` : busy ? `CELESTIAL // ${busy} UNDER CONSTRUCTION` : `CELESTIAL // ${ok}/${d.hosts.length} SPHERES UP`;
+  summary.className = `frame-tag tr ${bad ? "failed" : busy ? "building" : ok === d.hosts.length ? "ok" : "unknown"}`;
+
+  // above the sky and the machine: the last thing drawn in the scene
+  const g = el("g", { class: "hosts" }, true);
+  spots(d.hosts.map((h) => h.name), view(scene)).forEach((p, i) => {
+    const h = d.hosts[i];
+    const a = el("a", { class: `host ${h.state}`, href: h.url, target: "_blank", rel: "noopener", "aria-label": `${h.name}: ${STATES[h.state]}`, transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`, style: `--d:-${((hash(h.name) % 70) / 10).toFixed(1)}s` }, true);
+    a.innerHTML = `<circle class="halo" r="14"/><g class="glint"><path d="${SPARK}"/></g><circle class="core" r="2.2"/><circle class="hit" r="16"/>`;
+    a.__host = h;
+    g.append(a);
+  });
+  scene.append(g);
+};
+
+// one set of listeners for every scene drawn: the stars come and go with seeds
+export const hosts = (scene) => {
+  if (!scene || scene.__hosts) return;
+  scene.__hosts = true;
+  const on = (e) => { const s = e.target.closest?.(".host"); if (s?.__host) show(s); };
+  const off = (e) => { if (e.target.closest?.(".host") && !e.relatedTarget?.closest?.(".host")) hide(); };
+  scene.addEventListener("pointerover", on);
+  scene.addEventListener("pointerout", off);
+  scene.addEventListener("focusin", on);
+  scene.addEventListener("focusout", off);
+  addEventListener("scroll", hide, { passive: true });
+  let t;
+  addEventListener("resize", () => { hide(); clearTimeout(t); t = setTimeout(() => mount(scene), 250); });
+};
+export const mountHosts = (scene) => { if (scene) mount(scene); };

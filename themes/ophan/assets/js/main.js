@@ -1,4 +1,5 @@
 import { draw } from "./scene.js";
+import { hosts, mountHosts } from "./hosts.js";
 
 const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -75,6 +76,7 @@ const render = (seed) => {
   if (!still) for (const z of scene.querySelectorAll(".zap")) (lines[z.dataset.run] ??= []).push(z);
   runs = Object.values(lines).map((l) => l.sort((a, b) => a.dataset.k - b.dataset.k));
   queueMicrotask(() => hauntAll());
+  mountHosts(scene);
   const heart = scene.querySelector(".mach .core .heart");
   if (heart && !still) heartbeat(heart);
   for (const run of runs)
@@ -87,6 +89,7 @@ const render = (seed) => {
     })();
 };
 const store = { get: (k) => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* private mode */ } } };
+hosts(scene);
 render(Number(store.get("seed")) || pageSeed);
 
 $(".reenter")?.addEventListener("click", async () => {
