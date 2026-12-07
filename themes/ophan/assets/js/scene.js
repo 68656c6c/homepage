@@ -22,6 +22,10 @@ const seeded = (seed) => () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 
+// how much of a star-eye's near twin shows, by its depth on the hoop (-1 far,
+// 1 near): none round the back, all of it round the front, a crossfade between
+export const nearness = (depth) => Math.min(1, Math.max(0, (depth + 0.3) / 0.6));
+
 export const draw = (seed, opts = {}) => {
   const rand = seeded(seed);
   const rnd = (lo, hi) => lo + rand() * (hi - lo);
@@ -125,13 +129,18 @@ export const draw = (seed, opts = {}) => {
     for (let i = 0; i < 4; i++) {
       const p = phases[i];
       const tr = (tilt * Math.PI) / 180, ox = rx * Math.cos(p), oy = ry * Math.sin(p);
-      const el = `<g class="orbiter" transform="translate(${n(mx + ox * Math.cos(tr) - oy * Math.sin(tr))} ${n(my + ox * Math.sin(tr) + oy * Math.cos(tr))}) scale(${(1 + Math.sin(p) * 0.32).toFixed(3)})" data-rx="${n(rx)}" data-ry="${n(ry)}" data-tilt="${n(tilt)}" data-p="${p.toFixed(3)}" data-period="${n(period)}"><path class="star" transform="rotate(${n(rnd(-20, 20))})" d="M0 -34 Q4 -4 34 0 Q4 4 0 34 Q-4 4 -34 0 Q-4 -4 0 -34Z"/>${eye(0, 0, 0.5, 0)}</g>`;
-      (Math.sin(p) < 0 ? back : front).push(el);
+      // Each star-eye is drawn twice at the same spot: one under the wings and
+      // wheels, one over them. The near twin fades in as the eye comes round
+      // the front, so it slides out from behind the wings instead of popping.
+      const at = `transform="translate(${n(mx + ox * Math.cos(tr) - oy * Math.sin(tr))} ${n(my + ox * Math.sin(tr) + oy * Math.cos(tr))}) scale(${(1 + Math.sin(p) * 0.32).toFixed(3)})" data-rx="${n(rx)}" data-ry="${n(ry)}" data-tilt="${n(tilt)}" data-p="${p.toFixed(3)}" data-period="${n(period)}"`;
+      const body = `<path class="star" transform="rotate(${n(rnd(-20, 20))})" d="M0 -34 Q4 -4 34 0 Q4 4 0 34 Q-4 4 -34 0 Q-4 -4 0 -34Z"/>${eye(0, 0, 0.5, 0)}`;
+      back.push(`<g class="orbiter far" ${at}>${body}</g>`);
+      front.push(`<g class="orbiter near" style="opacity:${nearness(Math.sin(p)).toFixed(2)}" ${at}>${body}</g>`);
     }
   });
-  // far halves go under the wheels, near halves over them
-  const wheels = m.findIndex((s) => s.startsWith(`<g class="turn t1">`));
-  m.splice(wheels, 0, `<g class="orbit-back">${back.join("")}</g>`);
+  // far halves go under the wings and the wheels, near halves over them
+  const wings = m.findIndex((s) => s.startsWith(`<path class="feather"`));
+  m.splice(wings, 0, `<g class="orbit-back">${back.join("")}</g>`);
   m.push(`<g class="core"><circle cx="${mx}" cy="${my}" r="22"/><circle class="heart" cx="${mx}" cy="${my}" r="7"/></g>`);
   m.push(`<g class="orbit-front">${front.join("")}</g>`);
   o.push(`<g class="mach">${m.join("")}</g>`);

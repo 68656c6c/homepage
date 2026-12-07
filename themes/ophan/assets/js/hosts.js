@@ -88,21 +88,29 @@ const view = (scene) => {
   const vw = w / k, vh = h / k;
   return { x0: 800 - vw / 2, x1: 800 + vw / 2, y0: 350 - vh / 2, y1: 350 + vh / 2 };
 };
-const spots = (names, v) => {
+// Open sky only: not behind the wheels and their rays, the wings or the
+// moon, which would hide a star. The name picks the order the candidates are
+// tried in, so a host keeps its place unless the scene in front of it moves.
+const spots = (names, v, scene) => {
+  const wings = [...scene.querySelectorAll(".mach .feather")];
+  const moon = scene.querySelector(".moon .disc");
+  const mx = moon ? +moon.getAttribute("cx") : -1e3, my = moon ? +moon.getAttribute("cy") : -1e3, mr = moon ? +moon.getAttribute("r") + 14 : 0;
+  const x0 = v.x0 + 24, x1 = v.x1 - 24, y0 = Math.max(30, v.y0 + 44), y1 = Math.max(y0 + 40, Math.min(400, v.y1 - 40));
+  const pt = (x, y) => { const q = scene.createSVGPoint(); q.x = x; q.y = y; return q; };
+  const open = (x, y) =>
+    Math.hypot(x - 800, y - 228) > 236 &&
+    Math.hypot(x - mx, y - my) > mr &&
+    ![[0, 0], [7, 0], [-7, 0], [0, 7], [0, -7]].some(([dx, dy]) => wings.some((w) => w.isPointInFill(pt(x + dx, y + dy))));
   const taken = [];
-  // either side of the machine's hoops (x 565 to 1035) where there is room,
-  // otherwise the outer edge of what is in view
-  const lx0 = Math.max(450, v.x0 + 22), lx1 = Math.max(lx0 + 50, 565);
-  const rx1 = Math.min(1150, v.x1 - 22), rx0 = Math.min(rx1 - 50, 1035);
-  const y0 = Math.max(190, v.y0 + 46), y1 = Math.max(y0 + 60, Math.min(400, v.y1 - 40));
   return names.map((name) => {
     const r = rng(hash(name));
     let best = null;
-    for (let i = 0; i < 40; i++) {
-      const x = r() < 0.5 ? lx0 + r() * (lx1 - lx0) : rx0 + r() * (rx1 - rx0), y = y0 + r() * (y1 - y0);
-      const gap = Math.min(Infinity, ...taken.map(([tx, ty]) => Math.hypot(tx - x, ty - y)));
-      if (!best || gap > best.gap) best = { x, y, gap };
-      if (gap > 48) break;
+    for (let i = 0; i < 160; i++) {
+      const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0);
+      const gap = Math.min(400, ...taken.map(([tx, ty]) => Math.hypot(tx - x, ty - y)));
+      const score = (open(x, y) ? 1000 : 0) + Math.min(gap, 60);
+      if (!best || score > best.score) best = { x, y, score };
+      if (score >= 1048) break;
     }
     taken.push([best.x, best.y]);
     return best;
@@ -181,7 +189,7 @@ const mount = async (scene) => {
   summary.className = `frame-tag tr ${bad ? "failed" : busy ? "building" : ok === d.hosts.length ? "ok" : "unknown"}`;
 
     const g = el("g", { class: "hosts" }, true);
-  spots(d.hosts.map((h) => h.name), view(scene)).forEach((p, i) => {
+  spots(d.hosts.map((h) => h.name), view(scene), scene).forEach((p, i) => {
     const h = d.hosts[i];
     const a = el("a", { class: `host ${h.state}`, href: h.url, target: "_blank", rel: "noopener", "aria-label": `${h.name}: ${STATES[h.state]}`, transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`, style: `--d:-${((hash(h.name) % 70) / 10).toFixed(1)}s` }, true);
     a.innerHTML = `<circle class="halo" r="7"/><path class="flare" d="${FLARE}"/><path class="flare short" d="${FLARE2}" transform="rotate(45)"/><circle class="core" r="1.25"/><circle class="hit" r="16"/>`;

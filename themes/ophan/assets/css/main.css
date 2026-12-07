@@ -88,7 +88,8 @@ a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 
 .mach .thin { stroke: #7d2426; stroke-width: .8; }
 .mach .dash { stroke-dasharray: 12 6 2 6; }
 .mach .rays { stroke: #7d2426; stroke-width: .8; }
-.mach .feather { stroke: #9a2c2e; stroke-width: .9; fill: rgba(224,65,63,.06); }
+/* the wings have body: what passes behind them is mostly hidden */
+.mach .feather { stroke: #9a2c2e; stroke-width: .9; fill: rgba(34,8,9,.86); }
 .mach .script { font: 10px var(--label); letter-spacing: 0; fill: #e9d9c9; opacity: .8; }
 .mach .star { fill: #050203; stroke: #9a2c2e; }
 .mach .core circle { fill: #050203; }
