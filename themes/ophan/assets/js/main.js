@@ -1,6 +1,7 @@
 import { draw, nearness } from "./scene.js";
 import { hosts, mountHosts } from "./hosts.js";
 import { rewrite, current, HEX, DIGITS } from "./meter.js";
+import { navigation } from "./nav.js";
 
 const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -290,16 +291,6 @@ if (clock) {
   setInterval(tick, 20000);
 }
 
-const input = $("[data-filter]");
-if (input) {
-  const rows = [...document.querySelectorAll(input.dataset.filter)], empty = $(".empty");
-  input.addEventListener("input", () => {
-    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
-    let shown = 0;
-    for (const row of rows) { row.hidden = !words.every((w) => row.dataset.search.includes(w)); if (!row.hidden) shown++; }
-    if (empty) empty.hidden = shown > 0;
-  });
-}
 
 // Every television keeps its own time. After a random wait it does one thing
 // at random: changes channel, loses vertical hold, jitters, dims, or switches
@@ -369,12 +360,39 @@ document.documentElement.classList.add("js");
 const seen = new IntersectionObserver((entries) => {
   for (const e of entries) if (e.isIntersecting) { e.target.classList.add("seen"); seen.unobserve(e.target); }
 }, { rootMargin: "0px 0px -8% 0px" });
-document.querySelectorAll(".panel").forEach((p) => seen.observe(p));
-if ($(".progress")) {
-  const read = () => document.documentElement.style.setProperty("--read", Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(3));
-  addEventListener("scroll", read, { passive: true });
+const read = () => { if ($(".progress")) document.documentElement.style.setProperty("--read", Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)).toFixed(3)); };
+addEventListener("scroll", read, { passive: true });
+
+// What each page brings under the header: run on load and after every swap.
+const page = () => {
+  document.querySelectorAll(".panel:not(.seen)").forEach((p) => seen.observe(p));
   read();
-}
+  const input = $("[data-filter]");
+  if (input) {
+    const rows = [...document.querySelectorAll(input.dataset.filter)], empty = $(".empty");
+    input.addEventListener("input", () => {
+      const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const row of rows) { row.hidden = !words.every((w) => row.dataset.search.includes(w)); if (!row.hidden) shown++; }
+      if (empty) empty.hidden = shown > 0;
+    });
+  }
+};
+page();
+
+// Links inside the site swap the page under the header instead of loading
+// it afresh. Between the home page and the rest the frame changes height
+// and the scene is redrawn for it, under a quick dip to dark.
+navigation({
+  main: $("#main"),
+  before: async ({ changed }) => {
+    if (!changed || !scene) return;
+    if (!still) await scene.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-in", fill: "forwards" }).finished.catch(() => {});
+    render(Number(store.get("seed")) || pageSeed);
+    if (!still) { scene.getAnimations().forEach((a) => a.cancel()); scene.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" }); }
+  },
+  after: page,
+});
 
 // The star-eyes travel round their tilted hoops. On the far half of a hoop an
 // eye is smaller and dimmer and sits behind the wheels; coming round
