@@ -88,7 +88,8 @@ a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 
 .mach .thin { stroke: #7d2426; stroke-width: .8; }
 .mach .dash { stroke-dasharray: 12 6 2 6; }
 .mach .rays { stroke: #7d2426; stroke-width: .8; }
-.mach .feather { stroke: #9a2c2e; stroke-width: .9; fill: rgba(224,65,63,.06); }
+/* the wings have body: what passes behind them is mostly hidden */
+.mach .feather { stroke: #9a2c2e; stroke-width: .9; fill: rgba(34,8,9,.86); }
 .mach .script { font: 10px var(--label); letter-spacing: 0; fill: #e9d9c9; opacity: .8; }
 .mach .star { fill: #050203; stroke: #9a2c2e; }
 .mach .core circle { fill: #050203; }
@@ -353,18 +354,83 @@ h1, h2, h3 { font-weight: 400; line-height: 1.3; }
 .foot .watch .ball { animation: lidclose 11s ease-in-out infinite; }
 .foot .watch .rays { stroke: var(--red-dim); stroke-width: 1; }
 
+/* ---- the celestial hosts: a star per machine, a probe readout on hover ---- */
+.frame-tag.tr { right: 16px; left: auto; pointer-events: auto; color: var(--dim); }
+.frame-tag.tr:hover { color: var(--hot); text-decoration: none; }
+@media (max-width: 640px) { .frame-tag.tr { top: auto; bottom: 10px; } }
+.frame-tag.tr.ok { color: var(--fg-2); }
+.frame-tag.tr.building { color: #ffb36b; }
+.frame-tag.tr.failed { color: var(--red); text-shadow: 0 0 8px rgba(224,65,63,.6); animation: alarm 1.6s steps(2) infinite; }
+@keyframes alarm { 50% { opacity: .45; } }
+/* the stars sit deep in the sky, so the scene in front lets the pointer
+   through; only the stars and the television knobs catch it */
+.scene * { pointer-events: none; }
+.scene .host { outline: none; color: #fff3e6; }
+.scene .host.building { color: #ffc98f; }
+.scene .host.failed { color: #ff5a55; }
+.scene .host.stalled, .scene .host.unknown { color: #a89684; }
+.scene .host .hit { fill: transparent; pointer-events: all; }
+.scene .host .halo { fill: url(#hostglow); transform-box: fill-box; transform-origin: center; animation: pulse 3.6s ease-in-out infinite; animation-delay: var(--d); }
+.scene .host .flare { fill: currentColor; transform-box: fill-box; transform-origin: center; animation: glimmer 3.6s ease-in-out infinite; animation-delay: var(--d); }
+.scene .host .flare.short { animation-name: glimmer2; }
+.scene .host .core { fill: #fff; animation: core 3.6s ease-in-out infinite; animation-delay: var(--d); }
+.scene .host.building .halo, .scene .host.building .flare, .scene .host.building .core { animation-duration: 1.5s; }
+.scene .host.failed .core { fill: #ffb3ad; }
+.scene .host.failed .halo, .scene .host.failed .flare, .scene .host.failed .core { animation-name: stutter; animation-duration: 2.6s; animation-timing-function: steps(1); }
+.scene .host.stalled .flare, .scene .host.unknown .flare { animation: none; scale: .45; opacity: .5; }
+.scene .host:hover .halo, .scene .host:focus-visible .halo { scale: 1.6; opacity: 1; animation: none; }
+.scene .host:hover .flare, .scene .host:focus-visible .flare { scale: 1.25; opacity: 1; animation: none; }
+/* a slow breath with a quick glint at its peak */
+@keyframes pulse { 0%, 100% { scale: .7; opacity: .45; } 50% { scale: 1.15; opacity: .95; } }
+@keyframes glimmer { 0%, 100% { scale: .35; opacity: .55; } 46% { scale: .85; opacity: .9; } 52% { scale: 1.15; opacity: 1; } 60% { scale: .8; opacity: .85; } }
+@keyframes glimmer2 { 0%, 100% { scale: .5; opacity: .3; } 52% { scale: 1; opacity: .8; } }
+@keyframes core { 0%, 100% { scale: .85; } 52% { scale: 1.2; } }
+@keyframes stutter { 0%, 100% { opacity: 1; scale: .9; } 12% { opacity: .15; } 18% { opacity: 1; } 61% { opacity: .3; scale: .6; } 64% { opacity: 1; } }
+
+.probe { position: absolute; z-index: 3; pointer-events: none; font-family: var(--label); --ink: var(--fg-2); --edge: var(--red-dim); }
+.probe[hidden] { display: none; }
+.probe.ok { --ink: #9fd8b0; }
+.probe.building { --ink: #ffb36b; }
+.probe.failed { --ink: var(--red); --edge: var(--red); }
+.probe.stalled, .probe.unknown, .probe.offline { --ink: var(--dim); }
+/* the magnified star sits over the real one, a lead drops to the card */
+.probe-eye { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border: 1px solid var(--edge); background: rgba(5,2,3,.85); box-shadow: 0 0 12px rgba(224,65,63,.25); animation: lock .18s ease-out; }
+.probe-eye svg { width: 100%; height: 100%; fill: #fff3e6; }
+.probe.failed .probe-eye svg { fill: var(--red); }
+.probe-eye::after { content: ""; position: absolute; left: 8px; top: 33px; width: 1px; height: 30px; background: var(--edge); }
+.probe-card { position: absolute; left: -9px; top: 62px; width: max-content; max-width: calc(100vw - 40px); padding: 8px 14px 9px 14px; border-top: 1px solid var(--edge); border-left: 1px solid var(--edge); background: linear-gradient(180deg, rgba(8,3,4,.92), rgba(8,3,4,.6)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); animation: scan .22s ease-out; }
+.probe-card::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(233,217,201,.04) 0 1px, transparent 1px 3px); pointer-events: none; }
+.probe-tag { display: block; font-size: 9px; letter-spacing: .28em; color: var(--dim); text-transform: uppercase; }
+.probe-host { display: flex; align-items: center; gap: 8px; margin: 2px 0 4px; }
+.probe-host svg { width: 28px; height: 20px; overflow: visible; }
+.probe-host .globe { fill: #0a0304; stroke: var(--ink); stroke-width: 1.4; }
+.probe-host .ring { fill: none; stroke: var(--ink); stroke-width: 1; opacity: .8; }
+.probe-host b { font-family: var(--title); font-weight: 400; font-size: 26px; line-height: 1; letter-spacing: .04em; color: var(--fg); }
+.probe-state { margin: 0; font-size: 12px; letter-spacing: .08em; color: var(--ink); }
+.probe-state::before { content: "▸ "; }
+.probe.building .probe-state::after { content: "_"; animation: alarm 1s steps(2) infinite; }
+.probe-meta { display: block; margin-top: 2px; font-size: 10px; letter-spacing: .14em; color: var(--dim); }
+.probe-meta:empty { display: none; }
+/* near the right edge the card hangs to the left; near the floor, above */
+.probe.flip .probe-card { left: auto; right: -9px; border-left: 0; border-right: 1px solid var(--edge); clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.probe.flip .probe-eye::after { left: 25px; }
+.probe.up .probe-card { top: auto; bottom: 62px; border-top: 0; border-bottom: 1px solid var(--edge); }
+.probe.up .probe-eye::after { top: auto; bottom: 33px; }
+@keyframes lock { from { transform: scale(1.8); opacity: 0; } }
+@keyframes scan { from { opacity: 0; transform: translateY(-6px); } }
+
 /* ---- type: the pixel face for every label ---- */
 .frame-tag, .label, .panel::before, .meta, .row time, .ident nav a, .strip, .tags, .more, .foot, .pager span, .toc summary, .plate figcaption, .filter span, .prose th, .cloud, .reenter { font-family: var(--label); }
 
 /* an old desktop's pointer everywhere: a white arrow with a black edge, and a
    pointing hand on anything you can press. Drawn for this site. */
 *, *::before, *::after { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='29' viewBox='0 0 12 19' shape-rendering='crispEdges'%3E%3Cpath d='M.5 .5 V16 L4 12.5 L7 18.5 L9.5 17.5 L6.5 11.5 H11 Z' fill='%23fff' stroke='%23000'/%3E%3C/svg%3E") 1 1, auto !important; }
-a, a *, button, summary, label, .knob, .knob *, [role="slider"], .scene .tv .hit { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='26' viewBox='0 0 14 17' shape-rendering='crispEdges'%3E%3Cpath d='M4.5 .5 H6.5 V6.5 H8.5 V5.5 H10.5 V6.5 H12.5 V7.5 H13.5 V12.5 H12.5 V14.5 H11.5 V16.5 H4.5 V14.5 H3.5 V12.5 H2.5 V11.5 H1.5 V10.5 H.5 V8.5 H2.5 V9.5 H4.5 Z' fill='%23fff' stroke='%23000'/%3E%3Cpath d='M8.5 7 V10 M10.5 7 V10' stroke='%23000'/%3E%3C/svg%3E") 8 1, pointer !important; }
+a, a *, button, summary, .scene .host .hit, label, .knob, .knob *, [role="slider"], .scene .tv .hit { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='21' height='26' viewBox='0 0 14 17' shape-rendering='crispEdges'%3E%3Cpath d='M4.5 .5 H6.5 V6.5 H8.5 V5.5 H10.5 V6.5 H12.5 V7.5 H13.5 V12.5 H12.5 V14.5 H11.5 V16.5 H4.5 V14.5 H3.5 V12.5 H2.5 V11.5 H1.5 V10.5 H.5 V8.5 H2.5 V9.5 H4.5 Z' fill='%23fff' stroke='%23000'/%3E%3Cpath d='M8.5 7 V10 M10.5 7 V10' stroke='%23000'/%3E%3C/svg%3E") 8 1, pointer !important; }
 input[type="search"], .voice input { cursor: text !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .mach .turn, .mach .aura, .mach .eye .ball, .mach .core .heart, .scene .tv .screen { animation: none; transition: none; }
-  .scene .cloud, .scene .stars .tw, .scene .lampglow, .scene .tv .tvglow, .foot .watch .ball, .panel::before { animation: none; }
+  .scene .cloud, .scene .stars .tw, .scene .host .halo, .scene .host .flare, .scene .host .core, .frame-tag.tr, .probe-eye, .probe-card, .scene .lampglow, .scene .tv .tvglow, .foot .watch .ball, .panel::before { animation: none; }
   .scene .tv .ch, .scene .tv .ch * { animation: none !important; }
   .js .panel { opacity: 1; transform: none; transition: none; }
   .row, .row::before { transition: none; }
