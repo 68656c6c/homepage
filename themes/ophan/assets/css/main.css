@@ -361,21 +361,29 @@ h1, h2, h3 { font-weight: 400; line-height: 1.3; }
 .frame-tag.tr.building { color: #ffb36b; }
 .frame-tag.tr.failed { color: var(--red); text-shadow: 0 0 8px rgba(224,65,63,.6); animation: alarm 1.6s steps(2) infinite; }
 @keyframes alarm { 50% { opacity: .45; } }
-.scene .host { outline: none; }
+/* the stars sit deep in the sky, so the scene in front lets the pointer
+   through; only the stars and the television knobs catch it */
+.scene * { pointer-events: none; }
+.scene .host { outline: none; color: #fff3e6; }
+.scene .host.building { color: #ffc98f; }
+.scene .host.failed { color: #ff5a55; }
+.scene .host.stalled, .scene .host.unknown { color: #a89684; }
 .scene .host .hit { fill: transparent; pointer-events: all; }
-.scene .host .halo { fill: url(#glow); opacity: .35; animation: halo 4.5s ease-in-out infinite; animation-delay: var(--d); }
-.scene .host .glint { fill: #fff3e6; transform-box: fill-box; transform-origin: center; animation: glint 4.5s ease-in-out infinite; animation-delay: var(--d); }
-.scene .host .core { fill: #fff; filter: drop-shadow(0 0 3px #ffd9d4); }
-.scene .host.building .glint { fill: #ffd2a1; animation-duration: 1.4s; }
-.scene .host.building .core { filter: drop-shadow(0 0 4px #ffb36b); }
-.scene .host.failed .glint, .scene .host.failed .core { fill: var(--red); }
-.scene .host.failed .core { filter: drop-shadow(0 0 4px var(--red)); }
-.scene .host.failed .glint { animation: stutter 2.3s steps(1) infinite; animation-delay: var(--d); }
-.scene .host.stalled .glint, .scene .host.unknown .glint { fill: var(--dim); }
-.scene .host:hover .halo, .scene .host:focus-visible .halo { opacity: .9; animation: none; }
-.scene .host:hover .glint, .scene .host:focus-visible .glint { scale: 1.5; }
-@keyframes glint { 0%, 100% { scale: .55; rotate: 0deg; opacity: .7; } 50% { scale: 1.05; rotate: 45deg; opacity: 1; } }
-@keyframes halo { 50% { opacity: .6; } }
+.scene .host .halo { fill: url(#hostglow); transform-box: fill-box; transform-origin: center; animation: pulse 3.6s ease-in-out infinite; animation-delay: var(--d); }
+.scene .host .flare { fill: currentColor; transform-box: fill-box; transform-origin: center; animation: glimmer 3.6s ease-in-out infinite; animation-delay: var(--d); }
+.scene .host .flare.short { animation-name: glimmer2; }
+.scene .host .core { fill: #fff; animation: core 3.6s ease-in-out infinite; animation-delay: var(--d); }
+.scene .host.building .halo, .scene .host.building .flare, .scene .host.building .core { animation-duration: 1.5s; }
+.scene .host.failed .core { fill: #ffb3ad; }
+.scene .host.failed .halo, .scene .host.failed .flare, .scene .host.failed .core { animation-name: stutter; animation-duration: 2.6s; animation-timing-function: steps(1); }
+.scene .host.stalled .flare, .scene .host.unknown .flare { animation: none; scale: .45; opacity: .5; }
+.scene .host:hover .halo, .scene .host:focus-visible .halo { scale: 1.6; opacity: 1; animation: none; }
+.scene .host:hover .flare, .scene .host:focus-visible .flare { scale: 1.25; opacity: 1; animation: none; }
+/* a slow breath with a quick glint at its peak */
+@keyframes pulse { 0%, 100% { scale: .7; opacity: .45; } 50% { scale: 1.15; opacity: .95; } }
+@keyframes glimmer { 0%, 100% { scale: .35; opacity: .55; } 46% { scale: .85; opacity: .9; } 52% { scale: 1.15; opacity: 1; } 60% { scale: .8; opacity: .85; } }
+@keyframes glimmer2 { 0%, 100% { scale: .5; opacity: .3; } 52% { scale: 1; opacity: .8; } }
+@keyframes core { 0%, 100% { scale: .85; } 52% { scale: 1.2; } }
 @keyframes stutter { 0%, 100% { opacity: 1; scale: .9; } 12% { opacity: .15; } 18% { opacity: 1; } 61% { opacity: .3; scale: .6; } 64% { opacity: 1; } }
 
 .probe { position: absolute; z-index: 3; pointer-events: none; font-family: var(--label); --ink: var(--fg-2); --edge: var(--red-dim); }
@@ -421,7 +429,7 @@ input[type="search"], .voice input { cursor: text !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .mach .turn, .mach .aura, .mach .eye .ball, .mach .core .heart, .scene .tv .screen { animation: none; transition: none; }
-  .scene .cloud, .scene .stars .tw, .scene .host .halo, .scene .host .glint, .frame-tag.tr, .probe-eye, .probe-card, .scene .lampglow, .scene .tv .tvglow, .foot .watch .ball, .panel::before { animation: none; }
+  .scene .cloud, .scene .stars .tw, .scene .host .halo, .scene .host .flare, .scene .host .core, .frame-tag.tr, .probe-eye, .probe-card, .scene .lampglow, .scene .tv .tvglow, .foot .watch .ball, .panel::before { animation: none; }
   .scene .tv .ch, .scene .tv .ch * { animation: none !important; }
   .js .panel { opacity: 1; transform: none; transition: none; }
   .row, .row::before { transition: none; }
