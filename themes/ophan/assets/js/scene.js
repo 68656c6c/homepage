@@ -43,6 +43,13 @@ export const draw = (seed, opts = {}) => {
     const big = rand() < 0.12;
     stars += `<circle${rand() < 0.14 ? ` class="tw" style="--d:-${n(rnd(0, 9))}s"` : ""} cx="${n(rnd(0, 1600))}" cy="${n(rnd(0, 410) ** 1.0)}" r="${n(big ? rnd(0.9, 1.5) : rnd(0.25, 0.7))}" opacity="${rnd(0.25, 0.9).toFixed(2)}"/>`;
   }
+  // a second, fainter field from its own generator, so adding it leaves
+  // every seed's moon, clouds and machine where they were
+  const dust = seeded(seed ^ 0x51a7);
+  for (let i = 0; i < 320; i++) {
+    const x = dust() * 1600, y = dust() * 420, big = dust() < 0.06, tw = dust() < 0.22;
+    stars += `<circle${tw ? ` class="tw" style="--d:-${n(dust() * 9)}s"` : ""} cx="${n(x)}" cy="${n(y)}" r="${n(big ? 0.9 + dust() * 0.6 : 0.2 + dust() * 0.45)}" opacity="${n(0.25 + dust() * 0.6 * (1 - y / 520))}"/>`;
+  }
   o.push(`<g class="stars">${stars}</g>`);
   // a moon low in the sky behind everything, to one side of the machine
   {
@@ -241,7 +248,7 @@ export const draw = (seed, opts = {}) => {
   }
   // Televisions left out on the floor. Each is a boxy set seen slightly from
   // the side, with its own channel; none overlaps another or the road's centre.
-  // Five sets, always: every free floor tile is tried in a shuffled order and
+  // Four sets at most: every free floor tile is tried in a shuffled order and
   // a set is placed only where its whole outline (aerial to feet, side panel
   // included) is clear of the others on screen.
   const cells = [];
@@ -249,7 +256,7 @@ export const draw = (seed, opts = {}) => {
   for (let i = cells.length - 1; i > 0; i--) { const k = int(i + 1); [cells[i], cells[k]] = [cells[k], cells[i]]; }
   const sets = [];
   for (const [x, z] of cells) {
-    if (sets.length === 5) break;
+    if (sets.length === 4) break;
     const s = F / z / 105, px = gx(x, z), py = gy(z), side = x < 0 ? 1 : -1;
     const box = { l: px - (side < 0 ? 96 : 70) * s, r: px + (side > 0 ? 96 : 70) * s, t: py - 196 * s, b: py + 4 * s };
     if (box.l < 6 || box.r > 1594) continue;

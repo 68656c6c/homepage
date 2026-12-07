@@ -68,15 +68,53 @@ const heartbeat = async (heart) => {
     heart.style.opacity = ""; heart.style.animation = ""; heart.setAttribute("r", 7);
   }
 };
+// The seed readout rewrites itself like a divergence meter: every digit
+// spins through glyphs, then they lock in one by one from the left, each
+// with a flash as the tube catches. The first draw of a page just shows it.
+const GLYPHS = "0123456789abcdef";
+let rolling = 0;
+const rewrite = (out, text) => {
+  const run = ++rolling;
+  if (still || !out.dataset.drawn) { out.dataset.drawn = "1"; out.textContent = text; return; }
+  out.setAttribute("aria-label", text);
+  out.textContent = "";
+  const cells = [...text].map((ch, i) => {
+    const c = document.createElement("span");
+    c.className = i < 2 ? "tube" : "tube spin";
+    c.setAttribute("aria-hidden", "true");
+    c.textContent = i < 2 ? ch : GLYPHS[Math.floor(Math.random() * 16)];
+    out.append(c);
+    return c;
+  });
+  const start = performance.now();
+  const tick = () => {
+    if (run !== rolling) return;
+    const t = performance.now() - start;
+    let spinning = false;
+    cells.forEach((c, i) => {
+      if (i < 2 || !c.classList.contains("spin")) return;
+      if (t >= 420 + (i - 2) * 190) {
+        c.textContent = text[i];
+        c.className = "tube lock";
+      } else {
+        spinning = true;
+        c.textContent = GLYPHS[Math.floor(Math.random() * 16)];
+      }
+    });
+    if (spinning) setTimeout(tick, 45);
+    else setTimeout(() => { if (run === rolling) { out.textContent = text; out.removeAttribute("aria-label"); } }, 500);
+  };
+  tick();
+};
 const render = (seed) => {
   if (!scene) return;
   scene.innerHTML = draw(seed, { inner: document.body.classList.contains("is-inner") });
-  if (seedOut) seedOut.textContent = `0x${seed.toString(16).padStart(4, "0")}`;
+  if (seedOut) rewrite(seedOut, `0x${seed.toString(16).padStart(4, "0")}`);
   const lines = {};
   if (!still) for (const z of scene.querySelectorAll(".zap")) (lines[z.dataset.run] ??= []).push(z);
   runs = Object.values(lines).map((l) => l.sort((a, b) => a.dataset.k - b.dataset.k));
   queueMicrotask(() => hauntAll());
-  mountHosts(scene);
+  mountHosts(scene, seed);
   const heart = scene.querySelector(".mach .core .heart");
   if (heart && !still) heartbeat(heart);
   for (const run of runs)

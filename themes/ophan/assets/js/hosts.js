@@ -89,9 +89,9 @@ const view = (scene) => {
   return { x0: 800 - vw / 2, x1: 800 + vw / 2, y0: 350 - vh / 2, y1: 350 + vh / 2 };
 };
 // Open sky only: not behind the wheels and their rays, the wings or the
-// moon, which would hide a star. The name picks the order the candidates are
-// tried in, so a host keeps its place unless the scene in front of it moves.
-const spots = (names, v, scene) => {
+// moon, which would hide a star. Each scene seed scatters the hosts afresh;
+// the same page and seed put them back in the same places.
+const spots = (names, v, scene, seed) => {
   const wings = [...scene.querySelectorAll(".mach .feather")];
   const moon = scene.querySelector(".moon .disc");
   const mx = moon ? +moon.getAttribute("cx") : -1e3, my = moon ? +moon.getAttribute("cy") : -1e3, mr = moon ? +moon.getAttribute("r") + 14 : 0;
@@ -103,7 +103,7 @@ const spots = (names, v, scene) => {
     ![[0, 0], [7, 0], [-7, 0], [0, 7], [0, -7]].some(([dx, dy]) => wings.some((w) => w.isPointInFill(pt(x + dx, y + dy))));
   const taken = [];
   return names.map((name) => {
-    const r = rng(hash(name));
+    const r = rng(hash(name) ^ Math.imul(seed, 0x9e3779b1));
     let best = null;
     for (let i = 0; i < 160; i++) {
       const x = x0 + r() * (x1 - x0), y = y0 + r() * (y1 - y0);
@@ -127,9 +127,9 @@ const ago = (iso) => {
 };
 
 // a long thin cross for the flare, a short one turned 45 degrees under it
-const FLARE = "M0 -8 L.5 -.5 L8 0 L.5 .5 L0 8 L-.5 .5 L-8 0 L-.5 -.5Z";
-const FLARE2 = "M0 -3.4 L.4 -.4 L3.4 0 L.4 .4 L0 3.4 L-.4 .4 L-3.4 0 L-.4 -.4Z";
-const STAR_SVG = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${FLARE}" transform="scale(1.3)"/><path d="${FLARE2}" transform="rotate(45) scale(1.3)"/><circle r="1.6"/></svg>`;
+const FLARE = "M0 -11 L.65 -.65 L11 0 L.65 .65 L0 11 L-.65 .65 L-11 0 L-.65 -.65Z";
+const FLARE2 = "M0 -4.6 L.5 -.5 L4.6 0 L.5 .5 L0 4.6 L-.5 .5 L-4.6 0 L-.5 -.5Z";
+const STAR_SVG = `<svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${FLARE}" /><path d="${FLARE2}" transform="rotate(45)"/><circle r="1.6"/></svg>`;
 const PLANET_SVG = `<svg viewBox="-14 -10 28 20" aria-hidden="true"><circle class="globe" r="6"/><ellipse class="ring" rx="12" ry="3.4" transform="rotate(-18)"/></svg>`;
 
 const el = (tag, attrs = {}, ns) => {
@@ -169,7 +169,8 @@ const show = (star) => {
 };
 const hide = () => { if (probe) probe.hidden = true; };
 
-const mount = async (scene) => {
+const mount = async (scene, seed = scene.__seed ?? 16) => {
+  scene.__seed = seed;
   const frame = scene.closest(".frame");
   if (!frame) return;
   ensureChrome(frame);
@@ -189,19 +190,19 @@ const mount = async (scene) => {
   summary.className = `frame-tag tr ${bad ? "failed" : busy ? "building" : ok === d.hosts.length ? "ok" : "unknown"}`;
 
     const g = el("g", { class: "hosts" }, true);
-  spots(d.hosts.map((h) => h.name), view(scene), scene).forEach((p, i) => {
+  spots(d.hosts.map((h) => h.name), view(scene), scene, seed).forEach((p, i) => {
     const h = d.hosts[i];
     const a = el("a", { class: `host ${h.state}`, href: h.url, target: "_blank", rel: "noopener", "aria-label": `${h.name}: ${STATES[h.state]}`, transform: `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`, style: `--d:-${((hash(h.name) % 70) / 10).toFixed(1)}s` }, true);
-    a.innerHTML = `<circle class="halo" r="7"/><path class="flare" d="${FLARE}"/><path class="flare short" d="${FLARE2}" transform="rotate(45)"/><circle class="core" r="1.25"/><circle class="hit" r="16"/>`;
+    a.innerHTML = `<circle class="halo" r="11"/><path class="flare" d="${FLARE}"/><path class="flare short" d="${FLARE2}" transform="rotate(45)"/><circle class="core" r="1.7"/><circle class="hit" r="16"/>`;
     a.__host = h;
     g.append(a);
   });
-  // in the sky, not on top of it: behind the clouds, the machine and the
-  // poles, which let the pointer through to it (see .scene * in main.css)
+  // in the sky, in front of the clouds and behind the machine and the poles,
+  // which let the pointer through to it (see .scene * in main.css)
   g.prepend(el("defs", {}, true));
   g.firstChild.innerHTML = `<radialGradient id="hostglow"><stop offset="0" stop-color="currentColor" stop-opacity=".9"/><stop offset=".35" stop-color="currentColor" stop-opacity=".25"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>`;
-  const behind = scene.querySelector(".moon") ?? scene.querySelector(".stars");
-  if (behind) behind.after(g); else scene.prepend(g);
+  const mach = scene.querySelector(".mach");
+  if (mach) mach.before(g); else scene.append(g);
 };
 
 // one set of listeners for every scene drawn: the stars come and go with seeds
@@ -218,4 +219,4 @@ export const hosts = (scene) => {
   let t;
   addEventListener("resize", () => { hide(); clearTimeout(t); t = setTimeout(() => mount(scene), 250); });
 };
-export const mountHosts = (scene) => { if (scene) mount(scene); };
+export const mountHosts = (scene, seed) => { if (scene) mount(scene, seed); };
