@@ -219,6 +219,12 @@ a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 
 /* the words keep their room; the dial scale gives way instead */
 .heard { flex: none; color: var(--hot); }
 .seed b { font-weight: 400; color: var(--fg); }
+/* the seed being rewritten: spinning tubes glow, each flashes as it locks */
+.seed .tube { display: inline-block; min-width: 1ch; text-align: center; }
+.seed .tube.spin { color: var(--hot); text-shadow: 0 0 4px rgba(255,138,128,.9), 0 0 12px rgba(224,65,63,.7); filter: blur(.3px); animation: flick .09s steps(2) infinite; }
+.seed .tube.lock { animation: catch .5s ease-out; }
+@keyframes flick { 50% { opacity: .55; } }
+@keyframes catch { 0% { color: #fff; text-shadow: 0 0 6px #fff, 0 0 16px var(--red); transform: translateY(-1px); } 30% { opacity: .5; } 45% { opacity: 1; } 100% { color: var(--fg); text-shadow: none; transform: none; } }
 .reenter { margin-left: auto; background: none; border: 1px solid var(--red-dim); color: var(--red); font: inherit; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 3px 9px; cursor: pointer; }
 .reenter:hover { background: var(--red); color: var(--bg); }
 /* the voice: opens under the strip while the dial sits on a station */
