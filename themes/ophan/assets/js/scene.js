@@ -248,7 +248,7 @@ export const draw = (seed, opts = {}) => {
   }
   // Televisions left out on the floor. Each is a boxy set seen slightly from
   // the side, with its own channel; none overlaps another or the road's centre.
-  // Five sets, always: every free floor tile is tried in a shuffled order and
+  // Four sets at most: every free floor tile is tried in a shuffled order and
   // a set is placed only where its whole outline (aerial to feet, side panel
   // included) is clear of the others on screen.
   const cells = [];
@@ -256,7 +256,7 @@ export const draw = (seed, opts = {}) => {
   for (let i = cells.length - 1; i > 0; i--) { const k = int(i + 1); [cells[i], cells[k]] = [cells[k], cells[i]]; }
   const sets = [];
   for (const [x, z] of cells) {
-    if (sets.length === 5) break;
+    if (sets.length === 4) break;
     const s = F / z / 105, px = gx(x, z), py = gy(z), side = x < 0 ? 1 : -1;
     const box = { l: px - (side < 0 ? 96 : 70) * s, r: px + (side > 0 ? 96 : 70) * s, t: py - 196 * s, b: py + 4 * s };
     if (box.l < 6 || box.r > 1594) continue;

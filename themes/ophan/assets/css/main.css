@@ -19,7 +19,8 @@
   --label: "Departure Mono", ui-monospace, Menlo, Consolas, monospace;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   --title: "Anton", "Impact", "Haettenschweiler", sans-serif;
-  --col: 820px;
+  /* one column for everything under the frame: title, nav, strip, panels, footer */
+  --col: 960px;
   color-scheme: dark;
 }
 
@@ -203,7 +204,7 @@ a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 
 @keyframes hjit { 50% { transform: translateX(6px) skewX(-8deg); } }
 
 /* ---- the control strip ---- */
-.strip { display: flex; flex-wrap: wrap; gap: 0; max-width: var(--col); margin: 0 auto; border: 1px solid var(--line); border-top: 0; font-size: 12px; }
+.strip { display: flex; flex-wrap: wrap; gap: 0; max-width: min(var(--col), calc(100% - 32px)); margin: 0 auto; border: 1px solid var(--line); border-top: 0; font-size: 12px; }
 .cell { flex: 1 1 auto; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-right: 1px solid var(--line); min-height: 40px; white-space: nowrap; }
 .cell:last-child { border-right: 0; }
 .cell.radio { flex: 3 1 320px; }
@@ -232,13 +233,13 @@ a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 
 .voice input:focus { outline: none; border-bottom-color: var(--red); }
 .voice input:focus-visible { outline: 1px dashed var(--red); outline-offset: 3px; }
 /* the strip needs more room than the text column to hold its cells on one line */
-@media (min-width: 900px) { .strip { max-width: min(1100px, calc(100% - 32px)); } .strip .cell { flex: 1 1 auto; min-width: 0; } .strip .cell.radio { flex: 2 1 auto; } }
+@media (min-width: 900px) { .strip .cell { flex: 1 1 auto; min-width: 0; } .strip .cell.radio { flex: 2 1 auto; } }
 @media (max-width: 640px) { .cell { border-right: 0; border-bottom: 1px solid var(--line); flex-basis: 100%; } .cell:last-child { border-bottom: 0; } }
 /* heard only by screen readers */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---- panels: nothing behind the words ---- */
-main, .foot { max-width: var(--col); margin: 0 auto; padding: 0 16px; }
+main, .foot { max-width: calc(var(--col) + 32px); margin: 0 auto; padding: 0 16px; }
 main { padding-top: 36px; }
 .panel { position: relative; background: var(--panel); border: 1px solid var(--red-dim); padding: 38px 20px 28px; margin-bottom: 30px; }
 @media (min-width: 720px) { .panel { padding: 44px 40px 34px; } }
