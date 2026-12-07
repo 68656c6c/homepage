@@ -90,13 +90,6 @@ export const draw = (seed, opts = {}) => {
     rays += `M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}`;
   }
   m.push(`<path class="rays" d="${rays}"/>`);
-  for (const side of [-1, 1])
-    for (let i = 0; i < 9; i++) {
-      const a = ((-70 + i * 13 + rnd(-2, 2)) * Math.PI) / 180, len = 250 - Math.abs(i - 3) * 22 + rnd(-8, 8);
-      const ox = mx + side * R * 0.86, oy = my + 26, ex = ox + side * len * Math.cos(a), ey = oy + len * Math.sin(a);
-      const nx = -Math.sin(a) * 15, ny = Math.cos(a) * 15 * side, hx = (ox + ex) / 2, hy = (oy + ey) / 2;
-      m.push(`<path class="feather" d="M${n(ox)} ${n(oy)} Q${n(hx + side * nx)} ${n(hy + ny)} ${n(ex)} ${n(ey)} Q${n(hx - side * nx)} ${n(hy - ny)} ${n(ox)} ${n(oy)}"/>`);
-    }
   let teeth = "";
   for (let i = 0; i < 48; i++) {
     const a = (i / 48) * Math.PI * 2, b = a + 0.04;
@@ -136,18 +129,18 @@ export const draw = (seed, opts = {}) => {
     for (let i = 0; i < 4; i++) {
       const p = phases[i];
       const tr = (tilt * Math.PI) / 180, ox = rx * Math.cos(p), oy = ry * Math.sin(p);
-      // Each star-eye is drawn twice at the same spot: one under the wings and
-      // wheels, one over them. The near twin fades in as the eye comes round
-      // the front, so it slides out from behind the wings instead of popping.
+      // Each star-eye is drawn twice at the same spot: one under the wheels,
+      // one over them. The near twin fades in as the eye comes round the
+      // front, so it slides out from behind the wheels instead of popping.
       const at = `transform="translate(${n(mx + ox * Math.cos(tr) - oy * Math.sin(tr))} ${n(my + ox * Math.sin(tr) + oy * Math.cos(tr))}) scale(${(1 + Math.sin(p) * 0.32).toFixed(3)})" data-rx="${n(rx)}" data-ry="${n(ry)}" data-tilt="${n(tilt)}" data-p="${p.toFixed(3)}" data-period="${n(period)}"`;
       const body = `<path class="star" transform="rotate(${n(rnd(-20, 20))})" d="M0 -34 Q4 -4 34 0 Q4 4 0 34 Q-4 4 -34 0 Q-4 -4 0 -34Z"/>${eye(0, 0, 0.5, 0)}`;
       back.push(`<g class="orbiter far" ${at}>${body}</g>`);
       front.push(`<g class="orbiter near" style="opacity:${nearness(Math.sin(p)).toFixed(2)}" ${at}>${body}</g>`);
     }
   });
-  // far halves go under the wings and the wheels, near halves over them
-  const wings = m.findIndex((s) => s.startsWith(`<path class="feather"`));
-  m.splice(wings, 0, `<g class="orbit-back">${back.join("")}</g>`);
+  // far halves go under the wheels, near halves over them
+  const wheels = m.findIndex((s) => s.startsWith(`<g class="turn t1">`));
+  m.splice(wheels, 0, `<g class="orbit-back">${back.join("")}</g>`);
   m.push(`<g class="core"><circle cx="${mx}" cy="${my}" r="22"/><circle class="heart" cx="${mx}" cy="${my}" r="7"/></g>`);
   m.push(`<g class="orbit-front">${front.join("")}</g>`);
   o.push(`<g class="mach">${m.join("")}</g>`);
@@ -250,13 +243,16 @@ export const draw = (seed, opts = {}) => {
   // the side, with its own channel; none overlaps another or the road's centre.
   // Four sets at most: every free floor tile is tried in a shuffled order and
   // a set is placed only where its whole outline (aerial to feet, side panel
-  // included) is clear of the others on screen.
+  // included) is clear of the others on screen. They stand back from the
+  // viewer, and only one may take the nearest row, so none looms.
+  const depths = opts.inner ? [8.3, 10.3, 12.3, 14.3, 16.3] : [6.3, 8.3, 10.3, 12.3, 14.3];
   const cells = [];
-  for (const x of [-5, -3, -1, 1, 3, 5]) for (const z of opts.inner ? [8.3, 10.3, 12.3, 14.3, 16.3] : [4.3, 6.3, 8.3, 10.3, 12.3]) cells.push([x, z]);
+  for (const x of [-5, -3, -1, 1, 3, 5]) for (const z of depths) cells.push([x, z]);
   for (let i = cells.length - 1; i > 0; i--) { const k = int(i + 1); [cells[i], cells[k]] = [cells[k], cells[i]]; }
   const sets = [];
   for (const [x, z] of cells) {
     if (sets.length === 4) break;
+    if (z === depths[0] && sets.some((t) => t.z === z)) continue;
     const s = F / z / 105, px = gx(x, z), py = gy(z), side = x < 0 ? 1 : -1;
     const box = { l: px - (side < 0 ? 96 : 70) * s, r: px + (side > 0 ? 96 : 70) * s, t: py - 196 * s, b: py + 4 * s };
     if (box.l < 6 || box.r > 1594) continue;

@@ -88,19 +88,20 @@ const view = (scene) => {
   const vw = w / k, vh = h / k;
   return { x0: 800 - vw / 2, x1: 800 + vw / 2, y0: 350 - vh / 2, y1: 350 + vh / 2 };
 };
-// Open sky only: not behind the wheels and their rays, the wings or the
-// moon, which would hide a star. Each scene seed scatters the hosts afresh;
-// the same page and seed put them back in the same places.
+// Open sky only: not behind the wheels and their rays, the moon, a pole, a
+// streetlight, a crow or a television, all of which would hide a star. The
+// test runs on screen, so it holds for whatever the scene drew. Each scene
+// seed scatters the hosts afresh; the same page and seed put them back.
 const spots = (names, v, scene, seed) => {
-  const wings = [...scene.querySelectorAll(".mach .feather")];
-  const moon = scene.querySelector(".moon .disc");
-  const mx = moon ? +moon.getAttribute("cx") : -1e3, my = moon ? +moon.getAttribute("cy") : -1e3, mr = moon ? +moon.getAttribute("r") + 14 : 0;
+  const ctm = scene.getScreenCTM();
+  const blocks = [...scene.querySelectorAll(".moon .disc, .pole:not(.refl), .lamp, .crow, .tv")].map((e) => e.getBoundingClientRect());
   const x0 = v.x0 + 24, x1 = v.x1 - 24, y0 = Math.max(30, v.y0 + 44), y1 = Math.max(y0 + 40, Math.min(400, v.y1 - 40));
-  const pt = (x, y) => { const q = scene.createSVGPoint(); q.x = x; q.y = y; return q; };
-  const open = (x, y) =>
-    Math.hypot(x - 800, y - 228) > 236 &&
-    Math.hypot(x - mx, y - my) > mr &&
-    ![[0, 0], [7, 0], [-7, 0], [0, 7], [0, -7]].some(([dx, dy]) => wings.some((w) => w.isPointInFill(pt(x + dx, y + dy))));
+  const open = (x, y) => {
+    if (Math.hypot(x - 800, y - 228) < 236) return false;
+    if (!ctm) return true;
+    const p = new DOMPoint(x, y).matrixTransform(ctm);
+    return !blocks.some((r) => p.x > r.left - 12 && p.x < r.right + 12 && p.y > r.top - 12 && p.y < r.bottom + 12);
+  };
   const taken = [];
   return names.map((name) => {
     const r = rng(hash(name) ^ Math.imul(seed, 0x9e3779b1));
@@ -155,8 +156,10 @@ const ensureChrome = (frame) => {
 
 const show = (star) => {
   const h = star.__host, frame = probe.parentNode;
-  const fr = frame.getBoundingClientRect(), sr = star.getBoundingClientRect();
-  const x = sr.left + sr.width / 2 - fr.left, y = sr.top + sr.height / 2 - fr.top;
+  // the star's own centre, not its box: the halo and flare are animating
+  const fr = frame.getBoundingClientRect(), ctm = star.getScreenCTM();
+  const c = ctm ? new DOMPoint(0, 0).matrixTransform(ctm) : { x: 0, y: 0 };
+  const x = c.x - fr.left - frame.clientLeft, y = c.y - fr.top - frame.clientTop;
   probe.className = `probe ${h.state}${x > fr.width - 260 ? " flip" : ""}${y > fr.height - 150 ? " up" : ""}`;
   probe.style.left = `${x.toFixed(0)}px`;
   probe.style.top = `${y.toFixed(0)}px`;
