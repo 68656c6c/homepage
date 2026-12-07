@@ -84,7 +84,9 @@ a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 
 
 /* ---- the machine ---- */
 .mach circle, .mach ellipse, .mach path { fill: none; stroke: #c0393b; stroke-width: 1.4; }
-.mach .aura { stroke: none; opacity: .5; animation: breathe 12s ease-in-out infinite; }
+/* .mach circle above clears every fill, so the glow names its own */
+.mach .aura { fill: url(#glow); stroke: none; opacity: .5; animation: breathe 12s ease-in-out infinite; }
+.mach .aura.tuned-glow { opacity: 0; animation: none; transition: opacity 1.6s ease-in-out; }
 @keyframes breathe { 50% { opacity: .32; } }
 .mach .thin { stroke: #7d2426; stroke-width: .8; }
 .mach .dash { stroke-dasharray: 12 6 2 6; }
@@ -112,7 +114,7 @@ a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 
 .mach .orbit-back .eye .lid, .mach .orbit-back .eye .rim { stroke: #8a2426; }
 .mach .orbit-back .eye .iris { fill: #a89684; }
 /* tuned to a station: the machine brightens while the voice is on */
-.tuned .mach .aura { opacity: .9; animation: none; }
+.tuned .mach .aura.tuned-glow { opacity: .45; }
 
 /* ---- televisions ---- */
 .scene .tv rect, .scene .tv circle, .scene .tv path, .scene .tv ellipse { stroke: none; fill: none; stroke-width: 2; }

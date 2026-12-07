@@ -82,7 +82,9 @@ export const draw = (seed, opts = {}) => {
   const mx = CX, my = 228, R = 178;
   const pol = (r, a) => [mx + r * Math.cos(a), my + r * Math.sin(a)];
   const eye = (x, y, s, rot) => `<g class="eye" style="--d:-${n(rnd(0, 19))}s" transform="translate(${n(x)} ${n(y)}) rotate(${n(rot)}) scale(${s.toFixed(2)})"><path class="lid" d="M-22 0 Q0 -17 22 0 Q0 17 -22 0Z"/><g clip-path="url(#lidclip)"><g class="ball"><circle class="iris" r="7.5"/><circle class="pupil" r="3.2"/></g></g><path class="rim" d="M-22 0 Q0 -17 22 0 Q0 17 -22 0Z"/></g>`;
-  const m = [`<circle class="aura" cx="${mx}" cy="${my}" r="${R * 1.9}" fill="url(#glow)"/>`];
+  // a glow behind the wheels that breathes, and a second one that comes up
+  // slowly while the radio is on a station
+  const m = [`<circle class="aura" cx="${mx}" cy="${my}" r="${R * 1.9}"/><circle class="aura tuned-glow" cx="${mx}" cy="${my}" r="${R * 1.9}"/>`];
   let rays = "";
   for (let i = 0; i < 72; i++) {
     const a = (i / 72) * Math.PI * 2, len = i % 4 === 0 ? 34 : i % 2 === 0 ? 20 : 10;
