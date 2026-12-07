@@ -20,7 +20,7 @@
   --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
   --title: "Anton", "Impact", "Haettenschweiler", sans-serif;
   /* one column for everything under the frame: title, nav, strip, panels, footer */
-  --col: 960px;
+  --col: 1000px;
   color-scheme: dark;
 }
 
@@ -205,7 +205,7 @@ a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 
 
 /* ---- the control strip ---- */
 .strip { display: flex; flex-wrap: wrap; gap: 0; max-width: min(var(--col), calc(100% - 32px)); margin: 0 auto; border: 1px solid var(--line); border-top: 0; font-size: 12px; }
-.cell { flex: 1 1 auto; display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-right: 1px solid var(--line); min-height: 40px; white-space: nowrap; }
+.cell { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-right: 1px solid var(--line); min-height: 40px; white-space: nowrap; }
 .cell:last-child { border-right: 0; }
 .cell.radio { flex: 3 1 320px; }
 .label { font-size: 9px; letter-spacing: .26em; text-transform: uppercase; color: var(--dim); }
@@ -214,9 +214,10 @@ a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 
 .tuned .freq { color: var(--red); }
 .knob { --turn: -150deg; position: relative; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--red-dim); background: repeating-conic-gradient(#2a0b0d 0 8deg, #120405 8deg 16deg); transform: rotate(var(--turn)); cursor: grab; touch-action: none; flex: none; }
 .knob i { position: absolute; left: 50%; top: 1px; width: 2px; height: 7px; margin-left: -1px; background: var(--red); }
-.needle { position: relative; flex: 0 1 110px; min-width: 50px; height: 8px; background: repeating-linear-gradient(90deg, var(--red-dim) 0 1px, transparent 1px 6px) bottom / 100% 4px no-repeat; border-bottom: 1px solid var(--red-dim); }
+.needle { position: relative; flex: 0 1 110px; min-width: 36px; height: 8px; background: repeating-linear-gradient(90deg, var(--red-dim) 0 1px, transparent 1px 6px) bottom / 100% 4px no-repeat; border-bottom: 1px solid var(--red-dim); }
 .needle i { position: absolute; left: var(--at, 0%); bottom: 0; width: 1px; height: 8px; background: var(--hot); }
-.heard { color: var(--hot); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* the words keep their room; the dial scale gives way instead */
+.heard { flex: none; color: var(--hot); }
 .seed b { font-weight: 400; color: var(--fg); }
 .reenter { margin-left: auto; background: none; border: 1px solid var(--red-dim); color: var(--red); font: inherit; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: 3px 9px; cursor: pointer; }
 .reenter:hover { background: var(--red); color: var(--bg); }
