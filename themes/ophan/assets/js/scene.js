@@ -43,6 +43,13 @@ export const draw = (seed, opts = {}) => {
     const big = rand() < 0.12;
     stars += `<circle${rand() < 0.14 ? ` class="tw" style="--d:-${n(rnd(0, 9))}s"` : ""} cx="${n(rnd(0, 1600))}" cy="${n(rnd(0, 410) ** 1.0)}" r="${n(big ? rnd(0.9, 1.5) : rnd(0.25, 0.7))}" opacity="${rnd(0.25, 0.9).toFixed(2)}"/>`;
   }
+  // a second, fainter field from its own generator, so adding it leaves
+  // every seed's moon, clouds and machine where they were
+  const dust = seeded(seed ^ 0x51a7);
+  for (let i = 0; i < 320; i++) {
+    const x = dust() * 1600, y = dust() * 420, big = dust() < 0.06, tw = dust() < 0.22;
+    stars += `<circle${tw ? ` class="tw" style="--d:-${n(dust() * 9)}s"` : ""} cx="${n(x)}" cy="${n(y)}" r="${n(big ? 0.9 + dust() * 0.6 : 0.2 + dust() * 0.45)}" opacity="${n(0.25 + dust() * 0.6 * (1 - y / 520))}"/>`;
+  }
   o.push(`<g class="stars">${stars}</g>`);
   // a moon low in the sky behind everything, to one side of the machine
   {

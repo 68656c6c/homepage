@@ -88,8 +88,7 @@ a:hover { color: var(--hot); text-decoration: underline; text-underline-offset: 
 .mach .thin { stroke: #7d2426; stroke-width: .8; }
 .mach .dash { stroke-dasharray: 12 6 2 6; }
 .mach .rays { stroke: #7d2426; stroke-width: .8; }
-/* the wings have body: what passes behind them is mostly hidden */
-.mach .feather { stroke: #9a2c2e; stroke-width: .9; fill: rgba(34,8,9,.86); }
+.mach .feather { stroke: #9a2c2e; stroke-width: .9; fill: rgba(224,65,63,.06); }
 .mach .script { font: 10px var(--label); letter-spacing: 0; fill: #e9d9c9; opacity: .8; }
 .mach .star { fill: #050203; stroke: #9a2c2e; }
 .mach .core circle { fill: #050203; }
@@ -373,7 +372,7 @@ h1, h2, h3 { font-weight: 400; line-height: 1.3; }
 .scene .host .halo { fill: url(#hostglow); transform-box: fill-box; transform-origin: center; animation: pulse 3.6s ease-in-out infinite; animation-delay: var(--d); }
 .scene .host .flare { fill: currentColor; transform-box: fill-box; transform-origin: center; animation: glimmer 3.6s ease-in-out infinite; animation-delay: var(--d); }
 .scene .host .flare.short { animation-name: glimmer2; }
-.scene .host .core { fill: #fff; animation: core 3.6s ease-in-out infinite; animation-delay: var(--d); }
+.scene .host .core { fill: #fff; filter: drop-shadow(0 0 2px currentColor); animation: core 3.6s ease-in-out infinite; animation-delay: var(--d); }
 .scene .host.building .halo, .scene .host.building .flare, .scene .host.building .core { animation-duration: 1.5s; }
 .scene .host.failed .core { fill: #ffb3ad; }
 .scene .host.failed .halo, .scene .host.failed .flare, .scene .host.failed .core { animation-name: stutter; animation-duration: 2.6s; animation-timing-function: steps(1); }
@@ -381,9 +380,9 @@ h1, h2, h3 { font-weight: 400; line-height: 1.3; }
 .scene .host:hover .halo, .scene .host:focus-visible .halo { scale: 1.6; opacity: 1; animation: none; }
 .scene .host:hover .flare, .scene .host:focus-visible .flare { scale: 1.25; opacity: 1; animation: none; }
 /* a slow breath with a quick glint at its peak */
-@keyframes pulse { 0%, 100% { scale: .7; opacity: .45; } 50% { scale: 1.15; opacity: .95; } }
-@keyframes glimmer { 0%, 100% { scale: .35; opacity: .55; } 46% { scale: .85; opacity: .9; } 52% { scale: 1.15; opacity: 1; } 60% { scale: .8; opacity: .85; } }
-@keyframes glimmer2 { 0%, 100% { scale: .5; opacity: .3; } 52% { scale: 1; opacity: .8; } }
+@keyframes pulse { 0%, 100% { scale: .75; opacity: .6; } 50% { scale: 1.2; opacity: 1; } }
+@keyframes glimmer { 0%, 100% { scale: .5; opacity: .75; } 46% { scale: .85; opacity: .9; } 52% { scale: 1.15; opacity: 1; } 60% { scale: .8; opacity: .85; } }
+@keyframes glimmer2 { 0%, 100% { scale: .6; opacity: .5; } 52% { scale: 1; opacity: .95; } }
 @keyframes core { 0%, 100% { scale: .85; } 52% { scale: 1.2; } }
 @keyframes stutter { 0%, 100% { opacity: 1; scale: .9; } 12% { opacity: .15; } 18% { opacity: 1; } 61% { opacity: .3; scale: .6; } 64% { opacity: 1; } }
 

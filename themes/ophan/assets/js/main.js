@@ -76,7 +76,7 @@ const render = (seed) => {
   if (!still) for (const z of scene.querySelectorAll(".zap")) (lines[z.dataset.run] ??= []).push(z);
   runs = Object.values(lines).map((l) => l.sort((a, b) => a.dataset.k - b.dataset.k));
   queueMicrotask(() => hauntAll());
-  mountHosts(scene);
+  mountHosts(scene, seed);
   const heart = scene.querySelector(".mach .core .heart");
   if (heart && !still) heartbeat(heart);
   for (const run of runs)
