@@ -4,7 +4,9 @@ Notes go from the vault to the site with the [Enveloppe](https://enveloppe.githu
 
 ## Enveloppe settings
 
-**GitHub**
+In the order the settings window shows them. Anything not listed stays at its default.
+
+### GitHub config
 
 | Setting | Value |
 | --- | --- |
@@ -12,39 +14,86 @@ Notes go from the vault to the site with the [Enveloppe](https://enveloppe.githu
 | Main branch | `master` |
 | Automatically merge pull request | on |
 
-**Upload**
+### File paths
 
 | Setting | Value |
 | --- | --- |
-| Folder reception | Property key |
-| Frontmatter key | `category` |
-| Root folder | `content` |
+| File tree in repository | Property key |
 | Default folder | `content/post` |
-| Frontmatter title (file name) | on, key `title` |
-| Attachment folder | `content/images` |
-| Auto clean-up | **off** (the work pages and older posts only exist in this repository, clean-up would delete them) |
+| Property key | `category` |
+| Root folder | `content` |
+| Set the key where to get the value of the filename | on, `title` |
+| Apply edit on the folder path or the filename | none |
+| Folder note | off |
 
 `category: post` lands in the blog, `category: work` on the work page. A note without the key goes to the blog.
 
-**Content**
+### Content
 
-| Setting | Value |
-| --- | --- |
-| Internal links | on |
-| Wikilinks to Markdown link | on |
-| Text replacement | see below |
+**Links**
 
-Hugo resolves links to other notes by their path, so a converted `[[Other note]]` lands on that note's page, whatever its URL.
+| Setting | Value | Why |
+| --- | --- | --- |
+| Internal links | on | |
+| Convert internal links pointing to unpublished notes | off | |
+| Unlink unshared files | on | a link to a note that isn't published becomes plain text, not a dead link |
+| Relative path | on | Hugo resolves `../post/Other note.md` to that note's page, whatever its URL |
+| [[Wikilinks]] to [MDlinks](links) | on | |
+| Wiki display text | on | `[[note\|my words]]` keeps "my words" as the link text |
+| Sluglify markdown links | Disable | files are named after their titles, spaces included; slugified links would point at files that don't exist |
+| Slugify anchor markdown link | Disable | |
 
-### Text replacement: spaces in links
+**Main text**
 
-Obsidian names pasted images `Pasted image 20261219110000.png`. Markdown does not allow a space in a link, so the image silently disappears. Add one text replacement, run **after** the other conversions:
+| Setting | Value | Why |
+| --- | --- | --- |
+| Markdown hard line break | off | the site already treats a single line break as a new line, like Obsidian |
+| Dataview | off | |
+| Text replacer | one entry, see below | |
+
+Obsidian names pasted images `Pasted image 20261219110000.png`. Markdown does not allow a space in a link, so the image would silently disappear. The text replacer wraps any link target that contains a space in `<…>`, which Markdown accepts:
 
 | Replace | With |
 | --- | --- |
 | `/\]\(([^)<>"]*\s[^)<>"]*)\)/g` | `](<$1>)` |
 
-It wraps any link target that contains a space in `<…>`, which Markdown accepts. CI fails the pull request if an image or link still does not resolve.
+Run it after the other conversions. CI fails the pull request if an image or link still does not resolve.
+
+**Tags**
+
+| Setting | Value |
+| --- | --- |
+| Inline tags | off |
+| Convert properties/dataview fields into tags | empty |
+| Exclude value from conversion | empty |
+
+### Attachment & embeds
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Send linked files | on | |
+| Forced updates | **off** | on, it re-uploads every linked note on each push and overwrites changes made in the repository, such as a post's `slug` or `aliases` |
+
+**Attachments**
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Transfer attachments | on | |
+| Structure | off | |
+| Default attachment folder | `content/images` | the grey `docs/images` is only a placeholder: type the value in |
+| Override attachments path | none | sorting images into sub-folders gains the site nothing; worth a rule only for non-image files, such as PDFs |
+| Allow extensions not natively supported by Obsidian | empty | |
+| Send files using a metadata field | empty | |
+
+**Embed notes**
+
+| Setting | Value |
+| --- | --- |
+| Transfer embedded notes | off |
+
+### Plugin settings
+
+Defaults are fine. If your version has **auto clean-up** (deleting files from the repository that are not in the vault), keep it **off**: the work pages and older posts only exist in this repository.
 
 ## Frontmatter
 
