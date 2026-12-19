@@ -88,7 +88,10 @@ export const draw = (seed, opts = {}) => {
   let rays = "";
   for (let i = 0; i < 72; i++) {
     const a = (i / 72) * Math.PI * 2, len = i % 4 === 0 ? 34 : i % 2 === 0 ? 20 : 10;
-    const [x1, y1] = pol(R + 14, a), [x2, y2] = pol(R + 14 + len, a);
+    const [x1, y1] = pol(R + 14, a);
+    let [x2, y2] = pol(R + 14 + len, a);
+    // the lowest rays would reach past the horizon and lie on the floor: stop them at it
+    if (y2 > HZ) [x2, y2] = [x1 + ((x2 - x1) * (HZ - y1)) / (y2 - y1), HZ];
     rays += `M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}`;
   }
   m.push(`<path class="rays" d="${rays}"/>`);
