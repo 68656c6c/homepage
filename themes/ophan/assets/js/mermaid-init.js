@@ -38,7 +38,8 @@ window.mermaid.initialize({
 
 async function render() {
   await document.fonts.ready;
-  const blocks = [...document.querySelectorAll("pre.mermaid")];
+  const blocks = [...document.querySelectorAll("pre.mermaid:not([data-processed])")];
+  if (!blocks.length) return;
   for (const b of blocks) b.textContent = reserveTitleRows(b.textContent);
   await window.mermaid.run({ nodes: blocks });
   titleBlocks();
@@ -64,4 +65,6 @@ function titleBlocks() {
     rect.parentNode.parentNode.appendChild(rect.parentNode.cloneNode(false)).appendChild(label);
   }
 }
+// main.js calls this again after every page swap
+window.renderDiagrams = render;
 render();

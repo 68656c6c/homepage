@@ -367,6 +367,7 @@ addEventListener("scroll", read, { passive: true });
 const page = () => {
   document.querySelectorAll(".panel:not(.seen)").forEach((p) => seen.observe(p));
   read();
+  window.renderDiagrams?.();
   const input = $("[data-filter]");
   if (input) {
     const rows = [...document.querySelectorAll(input.dataset.filter)], empty = $(".empty");

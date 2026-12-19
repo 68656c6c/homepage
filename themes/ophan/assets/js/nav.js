@@ -63,6 +63,17 @@ export const navigation = ({ main, before, after }) => {
 
     before?.({ inner: document.body.classList.contains("is-inner"), changed: wasInner !== document.body.classList.contains("is-inner") });
     main.replaceChildren(...[...next.childNodes].map((n) => document.importNode(n, true)));
+    // scripts only some pages carry (the diagram renderer) are not in this
+    // document yet: load them in order, once
+    for (const s of doc.querySelectorAll("body script[src]")) {
+      const src = s.getAttribute("src");
+      if ([...document.scripts].some((m) => m.getAttribute("src") === src)) continue;
+      const el = document.createElement("script");
+      el.src = src;
+      if (s.integrity) el.integrity = s.integrity;
+      el.async = false;
+      document.body.append(el);
+    }
 
     const target = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)));
     if (scroll !== null) window.scrollTo({ top: scroll, behavior: "instant" });
