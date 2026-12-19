@@ -43,6 +43,9 @@ enableGitInfo = true
     lineNumbersInTable = false
   [markup.goldmark.renderer]
     unsafe = true
+  # resolve links to other notes by path, e.g. [x](<../post/Other note.md>) from Obsidian
+  [markup.goldmark.renderHooks.link]
+    useEmbedded = "always"
   [markup.tableOfContents]
     startLevel = 2
     endLevel = 3
