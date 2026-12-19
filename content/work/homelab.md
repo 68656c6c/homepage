@@ -12,12 +12,12 @@ block-beta
   columns 7
   block:A["SITE A"]:3
     columns 3
-    a1["node 1"] a2["node 2"] a3["node 3"]
+    a1["pve1<br><small>M720q</small>"] a2["pve2<br><small>M720q</small>"] a3["pve3<br><small>M720q</small>"]
   end
   vpn<["vpn"]>(x)
   block:B["SITE B"]:3
     columns 3
-    b1["node 1"] b2["node 2"] b3["node 3"]
+    b1["pve4<br><small>M720q</small>"] b2["pve5<br><small>M720q</small>"] b3["pve6<br><small>M720q</small>"]
   end
   block:chain:7
     columns 7
