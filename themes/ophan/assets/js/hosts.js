@@ -161,6 +161,9 @@ const show = (star) => {
   const c = ctm ? new DOMPoint(0, 0).matrixTransform(ctm) : { x: 0, y: 0 };
   const x = c.x - fr.left - frame.clientLeft, y = c.y - fr.top - frame.clientTop;
   probe.className = `probe ${h.state}${x > fr.width - 260 ? " flip" : ""}${y > fr.height - 150 ? " up" : ""}`;
+  // the hovered halo is r 11 scaled 1.6 in scene units: make the box wide enough to hold it on screen
+  const glow = 11 * 1.6 * (ctm ? Math.hypot(ctm.a, ctm.b) : 1);
+  probe.style.setProperty("--eye", `${Math.max(48, Math.ceil(glow * 2 + 12))}px`);
   probe.style.left = `${x.toFixed(0)}px`;
   probe.style.top = `${y.toFixed(0)}px`;
   probe.querySelector(".probe-tag").textContent = `host // 0x${(hash(h.name) & 0xffff).toString(16).padStart(4, "0")}`;

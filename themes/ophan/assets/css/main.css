@@ -394,18 +394,19 @@ h1, h2, h3 { font-weight: 400; line-height: 1.3; }
 @keyframes core { 0%, 100% { scale: .85; } 52% { scale: 1.2; } }
 @keyframes stutter { 0%, 100% { opacity: 1; scale: .9; } 12% { opacity: .15; } 18% { opacity: 1; } 61% { opacity: .3; scale: .6; } 64% { opacity: 1; } }
 
-.probe { position: absolute; z-index: 3; pointer-events: none; font-family: var(--label); --ink: var(--fg-2); --edge: var(--red-dim); }
+.probe { position: absolute; z-index: 3; pointer-events: none; font-family: var(--label); --ink: var(--fg-2); --edge: var(--red-dim); --eye: 48px; }
 .probe[hidden] { display: none; }
 .probe.ok { --ink: #9fd8b0; }
 .probe.building { --ink: #ffb36b; }
 .probe.failed { --ink: var(--red); --edge: var(--red); }
 .probe.stalled, .probe.unknown, .probe.offline { --ink: var(--dim); }
-/* the magnified star sits over the real one, a lead drops to the card */
-.probe-eye { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border: 1px solid var(--edge); background: rgba(5,2,3,.85); box-shadow: 0 0 12px rgba(224,65,63,.25); animation: lock .18s ease-out; }
+/* the magnified star sits over the real one, a lead drops to the card. --eye is set per star
+   in hosts.js so the box always covers the star's hover glow, however large the frame draws it */
+.probe-eye { position: absolute; left: calc(var(--eye) / -2); top: calc(var(--eye) / -2); width: var(--eye); height: var(--eye); border: 1px solid var(--edge); background: rgba(5,2,3,.85); box-shadow: 0 0 12px rgba(224,65,63,.25); animation: lock .18s ease-out; }
 .probe-eye svg { width: 100%; height: 100%; fill: #fff3e6; }
 .probe.failed .probe-eye svg { fill: var(--red); }
-.probe-eye::after { content: ""; position: absolute; left: 8px; top: 33px; width: 1px; height: 30px; background: var(--edge); }
-.probe-card { position: absolute; left: -9px; top: 62px; width: max-content; max-width: calc(100vw - 40px); padding: 8px 14px 9px 14px; border-top: 1px solid var(--edge); border-left: 1px solid var(--edge); background: linear-gradient(180deg, rgba(8,3,4,.92), rgba(8,3,4,.6)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); animation: scan .22s ease-out; }
+.probe-eye::after { content: ""; position: absolute; left: 8px; top: calc(var(--eye) - 1px); width: 1px; height: 30px; background: var(--edge); }
+.probe-card { position: absolute; left: -9px; top: calc(var(--eye) / 2 + 45px); width: max-content; max-width: calc(100vw - 40px); padding: 8px 14px 9px 14px; border-top: 1px solid var(--edge); border-left: 1px solid var(--edge); background: linear-gradient(180deg, rgba(8,3,4,.92), rgba(8,3,4,.6)); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); animation: scan .22s ease-out; }
 .probe-card::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(233,217,201,.04) 0 1px, transparent 1px 3px); pointer-events: none; }
 .probe-tag { display: block; font-size: 9px; letter-spacing: .28em; color: var(--dim); text-transform: uppercase; }
 .probe-host { display: flex; align-items: center; gap: 8px; margin: 2px 0 4px; }
@@ -420,9 +421,9 @@ h1, h2, h3 { font-weight: 400; line-height: 1.3; }
 .probe-meta:empty { display: none; }
 /* near the right edge the card hangs to the left; near the floor, above */
 .probe.flip .probe-card { left: auto; right: -9px; border-left: 0; border-right: 1px solid var(--edge); clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
-.probe.flip .probe-eye::after { left: 25px; }
-.probe.up .probe-card { top: auto; bottom: 62px; border-top: 0; border-bottom: 1px solid var(--edge); }
-.probe.up .probe-eye::after { top: auto; bottom: 33px; }
+.probe.flip .probe-eye::after { left: calc(var(--eye) - 9px); }
+.probe.up .probe-card { top: auto; bottom: calc(var(--eye) / 2 + 45px); border-top: 0; border-bottom: 1px solid var(--edge); }
+.probe.up .probe-eye::after { top: auto; bottom: calc(var(--eye) - 1px); }
 @keyframes lock { from { transform: scale(1.25); opacity: 0; } }
 @keyframes scan { from { opacity: 0; transform: translateY(-6px); } }
 
