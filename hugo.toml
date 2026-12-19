@@ -43,6 +43,8 @@ enableGitInfo = true
     lineNumbersInTable = false
   [markup.goldmark.renderer]
     unsafe = true
+    # a single line break is a new line, as in Obsidian
+    hardWraps = true
   # resolve links to other notes by path, e.g. [x](<../post/Other note.md>) from Obsidian
   [markup.goldmark.renderHooks.link]
     useEmbedded = "always"
