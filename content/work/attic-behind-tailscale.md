@@ -16,36 +16,27 @@ GitHub's runners sit in someone else's datacentre, on addresses I don't control,
 
 ## How it fits together
 
-<figure class="diagram">
-<svg viewBox="0 0 760 290" role="img" aria-labelledby="d1t">
-  <title id="d1t">GitHub runner joins the tailnet as tag:github-ci and pushes to attic on port 443. Lab hosts read from attic directly; remote hosts read through Pangolin.</title>
-  <defs>
-    <marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow push" d="M0,0 L10,5 L0,10 z"/></marker>
-    <marker id="al" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow pull" d="M0,0 L10,5 L0,10 z"/></marker>
-  </defs>
-  <rect class="box net" x="10" y="14" width="560" height="120" rx="3"/>
-  <text class="net" x="24" y="34">TAILNET</text>
-  <rect class="box" x="30" y="56" width="180" height="58" rx="2"/>
-  <text x="46" y="81">github runner</text>
-  <text class="small" x="46" y="99">ephemeral, tag:github-ci</text>
-  <rect class="box hot" x="410" y="56" width="140" height="58" rx="2"/>
-  <text x="426" y="81">attic</text>
-  <text class="small" x="426" y="99">port 443 only</text>
-  <path class="edge push" d="M210 85 L406 85" marker-end="url(#ap)"/>
-  <text class="small" x="236" y="76">attic push</text>
-  <text class="small" x="236" y="104">WireGuard</text>
-  <rect class="box" x="410" y="214" width="140" height="58" rx="2"/>
-  <text x="426" y="239">lab hosts</text>
-  <text class="small" x="426" y="257">same LAN</text>
-  <rect class="box" x="596" y="214" width="150" height="58" rx="2"/>
-  <text x="612" y="239">remote hosts</text>
-  <text class="small" x="612" y="257">via Pangolin</text>
-  <path class="edge pull" d="M480 116 L480 210" marker-end="url(#al)"/>
-  <path class="edge pull" d="M552 100 C 640 110, 668 160, 671 210" marker-end="url(#al)"/>
-  <text class="small" x="490" y="170">substitute</text>
-</svg>
-<figcaption>Red is the push from CI, the dashed lines are hosts reading. Nothing in this picture listens on a public address.</figcaption>
-</figure>
+```mermaid
+block-beta
+  %% caption: Red is the push from CI, the dashed lines are hosts reading. Nothing in this picture listens on a public address.
+  columns 3
+  block:net["TAILNET"]:3
+    columns 3
+    gh["github runner"] space at["attic"]
+  end
+  block:readers:3
+    columns 3
+    space:3
+    space lab["lab hosts"] rem["remote hosts"]
+  end
+  gh -- "push" --> at
+  at -.-> lab
+  at -.-> rem
+  class at hot
+  classDef hot stroke:#e0413f
+  style net fill:none,stroke:#9c7c76,stroke-dasharray:4 4
+  style readers fill:none,stroke:none
+```
 
 For the length of one job the runner joins my tailnet as a temporary device tagged `tag:github-ci`. The tailnet policy only lets that tag reach attic on port 443, and when the job ends the device disappears again.
 

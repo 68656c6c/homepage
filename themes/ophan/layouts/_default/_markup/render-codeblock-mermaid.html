@@ -1,0 +1,8 @@
+{{- .Page.Store.Set "mermaid" true -}}
+{{- /* caption from a Mermaid comment, "%% caption: …", so Obsidian still previews the block; {caption="…"} works too */ -}}
+{{- $caption := .Attributes.caption -}}
+{{- with findRESubmatch `(?m)^\s*%%\s*caption:\s*(.+?)\s*$` .Inner 1 }}{{ $caption = index (index . 0) 1 }}{{ end -}}
+<figure class="plate diagram mermaid-plate">
+  <pre class="mermaid">{{ .Inner }}</pre>
+  {{- with $caption }}<figcaption>{{ . }}</figcaption>{{ end }}
+</figure>
