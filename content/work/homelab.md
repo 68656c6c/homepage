@@ -4,10 +4,40 @@ date: 2026-11-30
 weight: 5
 label: homelab
 stack: [proxmox, nixos, opentofu, ansible, forgejo]
-figure: homelab
-figure_caption: "FIG. 01 // two sites, six machines, three copies"
 description: "What my homelab looks like these days, how it all lives in one repository and how I back it up."
 ---
+```mermaid
+block-beta
+  %% caption: FIG. 01 // two sites, six machines, three copies
+  columns 7
+  block:A["SITE A"]:3
+    columns 3
+    a1["pve1<br><small>M720q</small>"] a2["pve2<br><small>M720q</small>"] a3["pve3<br><small>M720q</small>"]
+  end
+  vpn<["vpn"]>(x)
+  block:B["SITE B"]:3
+    columns 3
+    b1["pve4<br><small>M720q</small>"] b2["pve5<br><small>M720q</small>"] b3["pve6<br><small>M720q</small>"]
+  end
+  block:chain:7
+    columns 7
+    space:3 bk["backup server"] space:3
+    space:7
+    space:3 off["off-site"] space:3
+    space:7
+    space:3 fr["friend"] space:3
+  end
+  A --> bk
+  B --> bk
+  bk --> off
+  off --> fr
+  class bk hot
+  classDef hot stroke:#e0413f
+  style A fill:none,stroke:#9c7c76,stroke-dasharray:4 4
+  style B fill:none,stroke:#9c7c76,stroke-dasharray:4 4
+  style chain fill:none,stroke:none
+```
+
 I've run a homelab for more than eight years. For most of that it lived in my own server rack, full-size servers and all, with the noise and the power bill that come with them. A lot of what I know about infrastructure I learned by breaking something in there first.
 
 It also stopped being a test environment a long time ago. I use it for a lot of my day-to-day work, and it holds my documentation, my password manager and most of how I organise my life.

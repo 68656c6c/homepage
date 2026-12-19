@@ -4,12 +4,29 @@ date: 2026-11-29
 weight: 30
 label: nixos / systemd
 stack: [nix, systemd, bash]
-figure: following-main
-figure_caption: "FIG. 03 // one run of the upgrade unit"
 repo: https://github.com/68656c6c/celestial/blob/main/diy-modules/host_upgrade.nix
 toc: true
 description: "How my machines keep themselves up to date by following main, and why they only ever download what CI already built."
 ---
+```mermaid
+block-beta
+  %% caption: FIG. 03 // one run of the upgrade unit
+  columns 6
+  s1["1 where is main?"] s2["2 which system?"] s3["3 already on it?"] s4["4 made by hand?"] s5["5 download it"] s6["6 next boot"]
+  space:6
+  space:2 x3["stop"] x4["leave it, notify"] x5["try later"] space
+  s1 --> s2
+  s2 --> s3
+  s3 --> s4
+  s4 --> s5
+  s5 --> s6
+  s3 -- "yes" --> x3
+  s4 -- "yes" --> x4
+  s5 -- "not built yet" --> x5
+  class s5 hot
+  classDef hot stroke:#e0413f
+```
+
 This is the part of [celestial](/work/celestial/) I notice least, which is exactly the point. Twice a day every machine checks main, downloads the system CI built for it and makes that the default for the next boot. Nothing gets compiled, there's no central box SSHing into things, and there's no deploy tool. It's one module, `diy-modules/host_upgrade.nix`, switched on with `host.upgrade.enable`.
 
 ## Why each machine pulls

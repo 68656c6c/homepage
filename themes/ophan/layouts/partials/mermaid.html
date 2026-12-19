@@ -1,0 +1,4 @@
+{{/* loaded only on pages that contain a ```mermaid block; colours are the ophan tokens */}}
+<script src="/js/vendor/mermaid.min.js" defer></script>
+{{ $js := resources.Get "js/mermaid-init.js" | js.Build (dict "minify" true) | fingerprint }}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>

@@ -4,12 +4,32 @@ date: 2026-11-29
 weight: 10
 label: nixos
 stack: [nix, home-manager, github actions, sops]
-figure: celestial
-figure_caption: "FIG. 02 // built once, downloaded everywhere"
 repo: https://github.com/68656c6c/celestial
 toc: true
 description: "The flake behind my desktop and three laptops, how I put it together and why none of them compile anything themselves."
 ---
+```mermaid
+block-beta
+  %% caption: FIG. 02 // built once, downloaded everywhere
+  columns 4
+  block:flow:4
+    columns 4
+    ce["celestial"] ci["CI"] ca["cache"] space
+    space:4
+  end
+  block:hosts["HOSTS"]:4
+    columns 4
+    io["io"] ga["ganymedes"] ny["nymphe"] ap["aphrodite"]
+  end
+  ce --> ci
+  ci --> ca
+  ca -.-> hosts
+  class ce hot
+  classDef hot stroke:#e0413f
+  style flow fill:none,stroke:none
+  style hosts fill:none,stroke:#9c7c76,stroke-dasharray:4 4
+```
+
 Celestial is the repository behind every machine I use day to day: one desktop and three laptops, all NixOS, all from one flake. They're named io, ganymedes, nymphe and aphrodite, because I needed names and Jupiter has plenty of moons.
 
 This page is about how it's put together and why. Installing, keys and Secure Boot are covered in the [README](https://github.com/68656c6c/celestial#readme).
