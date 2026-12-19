@@ -165,5 +165,7 @@ block-beta
 - `block:ID["TITLE"]:N` is a titled group spanning N columns; the title is placed in its top-left corner.
 - `class X hot` with the `classDef hot` line highlights a box in red.
 - In flowcharts `==>` draws a red push arrow and `-.->` a dashed pull arrow.
+- Lines between boxes in `block-beta`: `-->` arrow, `---` plain line, `<-->` both ends, `-.->` dashed, `==>` thick, `--o` circle end, `--x` cross end. A label goes in the middle: `A -- "vpn" --> B`. The `-->|vpn|` form is silently dropped, and a label on `<-->` loses the start arrow.
+- A block arrow is a box shaped like an arrow, taking a grid cell: `id<["vpn"]>(x)`. Directions are `right`, `left`, `up`, `down`, `x` (both ways, horizontal) and `y` (both ways, vertical). The site stretches its shaft so the label sits clear of the heads.
 
 Mermaid (`themes/ophan/static/js/vendor/mermaid.min.js`, version 11.17.2) only loads on pages that contain a diagram.

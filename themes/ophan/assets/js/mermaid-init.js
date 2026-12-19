@@ -43,6 +43,7 @@ async function render() {
   for (const b of blocks) b.textContent = reserveTitleRows(b.textContent);
   await window.mermaid.run({ nodes: blocks });
   titleBlocks();
+  roomyArrows();
 }
 
 // A titled group (block:id["Title"]) gets an empty first row, so the title has room above its children.
@@ -65,6 +66,31 @@ function titleBlocks() {
     rect.parentNode.parentNode.appendChild(rect.parentNode.cloneNode(false)).appendChild(label);
   }
 }
+
+// A block arrow (id<["label"]>(x)) is sized so its label runs into the heads.
+// Stretch the shaft along the arrow's axis until the label has 12px either side.
+function roomyArrows() {
+  for (const poly of document.querySelectorAll('svg[aria-roledescription="block"] g.node > polygon.label-container')) {
+    const pts = poly.getAttribute("points").trim().split(/\s+/).map((p) => p.split(",").map(Number));
+    if (pts.length !== 7 && pts.length !== 10) continue;
+    const label = poly.parentNode.querySelector(":scope > g.label foreignObject");
+    if (!label) continue;
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+    const flat = w >= h, a = flat ? 0 : 1, b = 1 - a;
+    const along = pts.map((p) => p[a]), across = pts.map((p) => p[b]);
+    const lo = Math.min(...across), hi = Math.max(...across), mid = (lo + hi) / 2;
+    const shaft = along.filter((_, i) => across[i] > lo && across[i] < hi && Math.abs(across[i] - mid) > 0.5);
+    const len = shaft.length ? Math.max(...shaft) - Math.min(...shaft) : 0;
+    const need = Number(label.getAttribute(flat ? "width" : "height")) + 24;
+    const grow = Math.max(0, need - len) / 2;
+    if (!grow) continue;
+    const c = (Math.min(...along) + Math.max(...along)) / 2;
+    for (const p of pts) p[a] += p[a] < c ? -grow : p[a] > c ? grow : 0;
+    poly.setAttribute("points", pts.map((p) => p.join(",")).join(" "));
+  }
+}
+
 // main.js calls this again after every page swap
 window.renderDiagrams = render;
 render();
