@@ -1,10 +1,13 @@
 ---
+share: true
+category: work
 title: "How my NixOS machines upgrade themselves"
 date: 2026-11-29
+slug: following-main
 weight: 30
 label: nixos / systemd
 stack: [nix, systemd, bash]
-repo: https://github.com/68656c6c/celestial/blob/main/diy-modules/host_upgrade.nix
+source: https://github.com/68656c6c/celestial/blob/main/diy-modules/host_upgrade.nix
 toc: true
 description: "How my machines keep themselves up to date by following main, and why they only ever download what CI already built."
 ---

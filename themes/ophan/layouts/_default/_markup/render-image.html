@@ -1,7 +1,8 @@
 {{- /* Obsidian pastes images as "Pasted image 2026….png" and uses the file name as alt text: that says nothing, so leave it empty and let the author write ![[image.png|what it shows]] */ -}}
 {{- $alt := .Text -}}
 {{- if findRE `(?i)\.(png|jpe?g|gif|webp|svg|avif)$` $alt -}}{{- $alt = "" -}}{{- end -}}
-{{- $src := .Destination | safeURL -}}
+{{- /* Enveloppe links attachments relative to the note's file ("../images/x.png"), which is not where the page ends up: point them at /images/ */ -}}
+{{- $src := .Destination | replaceRE `^(\.\.?/)+images/` "/images/" | safeURL -}}
 {{- with .Page.Resources.Get .Destination -}}{{- $src = .RelPermalink -}}{{- end -}}
 <img src="{{ $src }}" alt="{{ $alt }}" loading="lazy" decoding="async"{{ with .Title }} title="{{ . }}"{{ end }}>
 {{- /**/ -}}

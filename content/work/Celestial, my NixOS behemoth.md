@@ -1,10 +1,13 @@
 ---
+share: true
+category: work
 title: "Celestial, my NixOS behemoth"
 date: 2026-11-29
+slug: celestial
 weight: 10
 label: nixos
 stack: [nix, home-manager, github actions, sops]
-repo: https://github.com/68656c6c/celestial
+source: https://github.com/68656c6c/celestial
 toc: true
 description: "The flake behind my desktop and three laptops, how I put it together and why none of them compile anything themselves."
 ---

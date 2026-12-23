@@ -1,6 +1,9 @@
 ---
+share: true
+category: work
 title: "My homelab"
 date: 2026-11-30
+slug: homelab
 weight: 5
 label: homelab
 stack: [proxmox, nixos, opentofu, ansible, forgejo]

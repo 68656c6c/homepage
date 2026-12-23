@@ -3,7 +3,7 @@
   <header class="head">
     <h1>{{ .Title }}</h1>
     {{ if or (eq .Section "post") (eq .Section "work") }}
-    <p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span>::</span>{{ .ReadingTime }} min{{ with .Params.repo }}<span>::</span><a href="{{ . }}">source</a>{{ end }}</p>
+    <p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time><span>::</span>{{ .ReadingTime }} min{{ with .Params.source }}<span>::</span><a href="{{ . }}">source</a>{{ end }}</p>
     {{ partial "tags.html" . }}
     {{ end }}
   </header>

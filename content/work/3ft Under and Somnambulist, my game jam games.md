@@ -1,13 +1,16 @@
 ---
+share: true
+category: work
 title: "3ft Under and Somnambulist, my game jam games"
 date: 2025-10-17
+slug: game-jams
 weight: 50
 label: game development
 stack: [godot, gdscript, fmod]
 plates:
   - { src: /img/3ftunder.png, alt: "Three Feet Under title card, dithered in red", caption: "FIG. 04 // 3ft Under" }
   - { src: /img/somnambulist.png, alt: "Somnambulist cover, dithered in red", caption: "FIG. 05 // Somnambulist" }
-repo: https://artesia-dev.itch.io/
+source: https://artesia-dev.itch.io/
 description: "The two games I made in Godot for game jams, a 3D sneaking game and a horror game, both playable on itch.io."
 ---
 When I'm not doing infrastructure I make small games. These two were both made in Godot 4 for game jams, which means a deadline and a lot of ideas that didn't survive it.
