@@ -1,10 +1,13 @@
 ---
+share: true
+category: work
 title: "Pushing to my Attic cache from GitHub Actions over Tailscale"
 date: 2026-11-29
+slug: attic-behind-tailscale
 weight: 20
 label: ci / networking
 stack: [attic, tailscale, github actions, nix]
-repo: https://github.com/68656c6c/celestial/blob/main/.github/actions/attic/action.yml
+source: https://github.com/68656c6c/celestial/blob/main/.github/actions/attic/action.yml
 toc: true
 description: "How I get GitHub Actions to push my NixOS builds into my own Attic cache without putting it on the internet."
 ---

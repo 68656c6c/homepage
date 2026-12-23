@@ -7,7 +7,7 @@ and the image never renders. Run after `hugo`, with the output folder as the onl
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "public")
 
@@ -33,10 +33,12 @@ class Page(HTMLParser):
             self.raw.append(data.strip()[:80])
 
 
-def exists(ref):
-    parts = urlsplit(ref)
+def exists(ref, page):
+    if not urlsplit(ref).path:
+        return True  # #anchor on the page itself
+    parts = urlsplit(urljoin(f"/{page}", ref))
     if parts.scheme or parts.netloc or not parts.path.startswith("/"):
-        return True  # external, mailto:, #anchor or relative: not ours to check
+        return True  # external, mailto: or #anchor: not ours to check
     target = root / unquote(parts.path).lstrip("/")
     return target.is_file() or (target / "index.html").is_file()
 
@@ -46,7 +48,7 @@ for html in sorted(root.rglob("*.html")):
     page = Page()
     page.feed(html.read_text(encoding="utf-8"))
     rel = html.relative_to(root)
-    problems += [f"{rel}: missing {r}" for r in page.refs if not exists(r)]
+    problems += [f"{rel}: missing {r}" for r in page.refs if not exists(r, rel.as_posix())]
     problems += [f"{rel}: unrendered image syntax: {t}" for t in page.raw]
 
 print("\n".join(problems) or "all local links and images resolve")

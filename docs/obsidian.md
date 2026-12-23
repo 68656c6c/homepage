@@ -93,7 +93,7 @@ Run it after the other conversions. CI fails the pull request if an image or lin
 
 ### Plugin settings
 
-Defaults are fine. If your version has **auto clean-up** (deleting files from the repository that are not in the vault), keep it **off**: the work pages and older posts only exist in this repository.
+Defaults are fine. If your version has **auto clean-up** (deleting files from the repository that are not in the vault), keep it **off**: anything published here but missing from the vault would be deleted.
 
 ## Frontmatter
 
@@ -124,7 +124,7 @@ slug: homelab
 weight: 5
 label: homelab
 stack: [proxmox, nixos]
-repo: https://github.com/68656c6c/example
+source: https://github.com/68656c6c/example
 description: One sentence for the work list and link previews.
 ---
 ```
@@ -132,6 +132,8 @@ description: One sentence for the work list and link previews.
 - `share: true` publishes the note; remove it to unpublish.
 - `draft: true` keeps a published note off the site.
 - `slug` sets the URL. Without it the URL comes from the title, and renaming the note changes the URL; if that happens, add the old path under `aliases` so it redirects.
+- `title` is also the file name in this repository. After changing a published title, delete the file with the old name, or both stay online.
+- `source` links to the code behind a work page. Don't call it `repo`: Enveloppe reads that key as the repository to publish to.
 - `weight` orders the work page, lowest first.
 - `toc: true` adds a contents box to long pages.
 
